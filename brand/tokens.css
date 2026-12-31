@@ -1,0 +1,32 @@
+/* Leporo · light reading surface */
+@font-face {
+  font-family: "Jersey 10";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jersey-10.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("fonts/dm-sans.woff2") format("woff2");
+}
+:root {
+  color-scheme: light;
+  --lp-paper: #FFFFFF;
+  --lp-wash: #F7F7F7;
+  --lp-ink: #171717;
+  --lp-muted: #626262;
+  --lp-line: #E3E3E3;
+  --lp-control: #8A8A8A;
+  --lp-selected: #EEEEEE;
+  --lp-good: #32694E;
+  --lp-error: #A32E36;
+  --lp-display: "Jersey 10", monospace;
+  --lp-reading: var(--lp-ui);
+  --lp-ui: "DM Sans", system-ui, "Noto Sans CJK SC", sans-serif;
+  --lp-radius: 0;
+  --lp-measure: 844px;
+  --lp-body: 1.125rem;
+  --lp-leading: 1.6;
+}

@@ -1,0 +1,225 @@
+{
+  "title": "Finding a fraction of a quantity",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Introduction",
+      "body": [
+        "You have a sheet of 24 paper stamps arranged in 4 rows of 6. You want to use 3/4 of the sheet on a set of invitations. How many stamps should you peel off?",
+        "@stamps",
+        "You could count the stamps in the first 3 rows one by one. On a sheet with hundreds of stamps, it would be quicker to count just one row and use what you know about the others.",
+        "Recall that dividing a collection into equal groups tells you how many items go in each group. Here the collection is the whole sheet. The fraction tells you how to group its stamps and how many groups to take.",
+        "The bottom number of a fraction is the **denominator**. In 3/4, the 4 tells you to make 4 equal groups. Each row makes one such group because all the rows hold the same number of stamps.",
+        "Divide 24 stamps by 4 to get 6 stamps per row. That gives you 1/4 of the sheet.",
+        "The top number is the **numerator**. In 3/4, the 3 tells you to take 3 of those equal groups. Each selected row contributes 6 stamps, so you have 3 × 6 = 18 stamps for the invitations.",
+        "The same calculation works with loose stamps. You can imagine sorting them into equal piles even when there are no rows to guide you."
+      ],
+      "method": [
+        "Divide the whole quantity by the denominator to find one equal part.",
+        "Multiply that part by the numerator to find the quantity you need."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Finding a fraction of a collection",
+      "body": [
+        "A box holds 35 postcards. Of these, 2/5 show a lighthouse. How many postcards show a lighthouse?"
+      ],
+      "solution": [
+        "We want the number of lighthouse postcards. All 35 postcards in the box make up the whole collection.",
+        "The denominator is 5, so imagine dealing the postcards into 5 equal piles. Each pile holds 35 ÷ 5 = 7 postcards.",
+        "The numerator is 2, so the lighthouse postcards fill 2 of those piles. Together they contain 2 × 7 = 14 postcards.",
+        "Three piles account for the other designs. Together the two sets of postcards add up to all 35 in the box."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A box holds 45 postcards. Of these, 2/5 show a bridge. How many postcards show a bridge?"
+      ],
+      "options": [
+        "9 postcards",
+        "18 postcards",
+        "27 postcards",
+        "30 postcards"
+      ],
+      "answer": 1,
+      "solution": [
+        "Divide the 45 postcards into 5 equal groups. Each group holds 45 ÷ 5 = 9 postcards.",
+        "The bridge design accounts for 2 groups, so there are 2 × 9 = 18 bridge postcards. Choosing 9 postcards would count only 1/5 of the box."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Of the 56 postcards in a display, 3/7 show a mountain. How many postcards show a mountain?"
+      ],
+      "options": [
+        "8 postcards",
+        "21 postcards",
+        "32 postcards",
+        "24 postcards"
+      ],
+      "answer": 3,
+      "solution": [
+        "One seventh of the display contains 56 ÷ 7 = 8 postcards.",
+        "The mountain design accounts for 3 of those sevenths. That gives 3 × 8 = 24 mountain postcards. The 32 remaining postcards show other designs. We need just the cards that show the mountain."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Reading the whole and the fraction",
+      "body": [
+        "A printer often records the size of a job and the fraction that needs special ink in separate columns. Read the headings to see what the numbers describe. The total gives you the whole collection. The fraction tells you how many equal parts to make and how many to count."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Finding a fraction from a table",
+      "body": [
+        "A printer records the details of a booklet in this table. How many pages use color ink?"
+      ],
+      "table": [
+        [
+          "Total pages",
+          "Fraction printed in color"
+        ],
+        [
+          "48",
+          "5/8"
+        ]
+      ],
+      "solution": [
+        "The first column gives the size of the whole booklet, 48 pages. The second tells us that 5/8 of those pages use color ink.",
+        "The denominator is 8. Dividing the booklet into 8 equal parts gives 48 ÷ 8 = 6 pages per part.",
+        "The numerator is 5. Counting 5 parts gives 5 × 6 = 30 pages printed in color.",
+        "That is more than half the booklet, as we would expect when 5 of the 8 parts use color ink."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "How many pages in this order are printed in color?"
+      ],
+      "options": [
+        "40 pages",
+        "8 pages",
+        "24 pages",
+        "48 pages"
+      ],
+      "answer": 0,
+      "solution": [
+        "The whole booklet has 64 pages. Divide by the denominator to find 64 ÷ 8 = 8 pages in each eighth.",
+        "The order calls for 5 eighths in color, so the printer needs color ink for 5 × 8 = 40 pages."
+      ],
+      "table": [
+        [
+          "Total pages",
+          "Fraction in color"
+        ],
+        [
+          "64",
+          "5/8"
+        ]
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "How many pages in this order are printed in black and white?"
+      ],
+      "options": [
+        "8 pages",
+        "16 pages",
+        "56 pages",
+        "63 pages"
+      ],
+      "answer": 2,
+      "solution": [
+        "Split the 72 pages into 9 equal groups. Each group has 72 ÷ 9 = 8 pages.",
+        "Count the 7 groups printed in black and white. They contain 7 × 8 = 56 pages. The 16 pages left over belong to the other 2 groups."
+      ],
+      "table": [
+        [
+          "Total pages",
+          "Fraction in black and white"
+        ],
+        [
+          "72",
+          "7/9"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Choosing the right whole",
+      "body": [
+        "A shop might keep several kinds of paper in the same drawer. A fraction can describe just one kind. Read the words after “of” to see which collection to divide. For example, a fraction of the blue sheets uses all the blue sheets as its whole, even if the drawer also holds white sheets."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Finding a fraction of just one collection",
+      "body": [
+        "A drawer holds 36 red labels and 24 silver labels. A designer uses 5/6 of the red labels. How many red labels does the designer use?"
+      ],
+      "solution": [
+        "The fraction describes the red labels. The whole for this calculation is the set of 36 red labels. We can leave the 24 silver labels in the drawer.",
+        "The denominator is 6. Divide the red labels into 6 equal piles to get 36 ÷ 6 = 6 red labels per pile.",
+        "The numerator is 5. The designer uses 5 × 6 = 30 red labels.",
+        "One pile of 6 red labels remains, along with all the silver labels."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A drawer holds 54 green labels and 18 gold labels. A designer uses 5/6 of the green labels. How many green labels does the designer use?"
+      ],
+      "options": [
+        "9 labels",
+        "15 labels",
+        "45 labels",
+        "60 labels"
+      ],
+      "answer": 2,
+      "solution": [
+        "Only the 54 green labels form the whole. Each sixth contains 54 ÷ 6 = 9 green labels.",
+        "The designer uses 5 × 9 = 45 green labels. Counting the gold labels as well would give 60 labels, more green labels than the drawer holds."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A shop has 32 small envelopes and 56 large envelopes. A customer buys 3/8 of the large envelopes. How many large envelopes does the customer buy?"
+      ],
+      "options": [
+        "12 envelopes",
+        "21 envelopes",
+        "33 envelopes",
+        "35 envelopes"
+      ],
+      "answer": 1,
+      "solution": [
+        "The customer selects from the 56 large envelopes. One eighth of that collection is 56 ÷ 8 = 7 envelopes.",
+        "Three eighths give 3 × 7 = 21 large envelopes. Using 32 as the whole would give the count for the small envelopes instead."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "A studio has 28 sheets of plain paper and 63 sheets of patterned paper. An artist cuts 4/7 of the patterned sheets into strips. How many sheets of patterned paper does the artist cut?"
+    ],
+    "options": [
+      "36 sheets",
+      "16 sheets",
+      "27 sheets",
+      "52 sheets"
+    ],
+    "answer": 0,
+    "solution": [
+      "The whole is the set of 63 patterned sheets. Divide it into 7 equal groups to get 63 ÷ 7 = 9 sheets per group.",
+      "The artist cuts 4 of these groups, or 4 × 9 = 36 patterned sheets. The 28 plain sheets stay out of the calculation."
+    ]
+  }
+}

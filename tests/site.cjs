@@ -1,0 +1,54 @@
+const assert = require('node:assert/strict');
+const { resolve } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const home = pathToFileURL(resolve(__dirname, '../index.html')).href;
+const repo = 'https://github.com/migarci2/leporo';
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 800 }, offline: true, reducedMotion: 'reduce',
+        permissions: ['clipboard-read', 'clipboard-write']
+      });
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('requestfailed', req => errors.push(req.url()));
+      await page.goto(home);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('.running').count(), 0);
+      assert.equal(await page.getByRole('link', { name: 'GitHub' }).getAttribute('href'), repo);
+      const prompt = await page.locator('#prompt').inputValue();
+      assert(prompt.includes(repo) && prompt.includes('lesson.html'));
+      await page.click('#setup');
+      await page.getByText('Prompt copied', { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), prompt);
+
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+      await page.click('#setup');
+      assert(await page.locator('#prompt').isVisible());
+      assert.equal(await page.evaluate(() => window.getSelection().toString()), prompt);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      await page.click('summary');
+      assert(await page.locator('#prompt').isHidden());
+      await page.getByRole('link', { name: 'Try a lesson' }).click();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Escape');
+      await page.locator('#pause a').click();
+      assert.equal(page.url(), home);
+      await page.click('#hare');
+      await page.locator('#hare.running').waitFor();
+      await page.locator('#hare.running').waitFor({ state: 'detached' });
+      await page.locator('a[href="lesson.html"]').click();
+      assert.equal(await page.locator('#steps > section').count(), 2);
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(width + 'px passed');
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

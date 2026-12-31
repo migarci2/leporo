@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leporo — Keep what you learn.</title>
+  <meta name="description" content="An open-source learning app that runs on your computer. Try a lesson in your browser or copy a setup prompt for Claude Code, Codex or any coding agent.">
+  <meta property="og:title" content="Leporo — Keep what you learn.">
+  <meta property="og:description" content="Open lessons for any subject, on your own computer.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://migarci2.github.io/leporo/brand/share.png">
+  <meta property="og:image:alt" content="Leporo’s pixel hare sits above the word leporo.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="brand/app-icon-192.png">
+  <link rel="stylesheet" href="brand/tokens.css">
+  <link rel="stylesheet" href="site/style.css">
+  <script defer src="site/setup.js"></script>
+  <script defer src="site/hare.js"></script>
+</head>
+<body>
+  <main>
+    <div class="cover">
+      <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
+        <img src="brand/hare.svg" width="80" height="80" alt="">
+      </button>
+      <h1><img src="brand/wordmark.svg" width="216" height="60" alt="Leporo"></h1>
+      <p class="intro">A local, open-source app for learning anything.</p>
+      <div class="actions">
+        <button id="setup" class="button" hidden type="button" title="Copy setup prompt for Claude Code, Codex or any coding agent">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"/></svg>
+          <span>Set up with your agent</span>
+        </button>
+        <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
+      </div>
+      <div class="links">
+        <details id="agent">
+          <summary><span>View prompt</span><span>Hide prompt</span></summary>
+          <label for="prompt">Paste into Claude Code, Codex or any coding agent.</label>
+          <textarea id="prompt" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run python3 examples/check.py. Open lesson.html in my browser or give me its absolute path. Explain how to resume. No installs, server, API keys or admin rights are needed.</textarea>
+        </details>
+        <span aria-hidden="true">·</span>
+        <a href="lesson.html">Try a lesson <span aria-hidden="true">→</span></a>
+      </div>
+      <p id="feedback" role="status"></p>
+    </div>
+  </main>
+</body>
+</html>

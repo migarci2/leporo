@@ -1,0 +1,40 @@
+# Leporo
+
+**Keep what you learn.** In Spanish, *Quédate con lo que aprendes.*
+
+[Leporo means hare in Esperanto](https://esperantopedia.org/dictionary/leporo/). Say *le-PO-ro*. Use **Leporo** in prose and the lowercase lettering in the logo.
+
+Open the [identity sheet](identity.html) or the [standard lesson](lesson.html) offline. The learner should be able to read a whole lesson without interruption.
+
+## Visual identity
+
+Use one ink on white. Keep the hare, lettering and actions on a single centre line. The hare runs in once, slows down and settles into the mark. Allow a deliberate replay. When reduced motion is requested, start with the seated hare.
+
+| Asset | Use |
+| --- | --- |
+| [Hare](brand/hare.svg) | A 16 × 16 silhouette. Keep its pixels square and leave four pixels of clear space around it. |
+| [Wordmark](brand/wordmark.svg) | Hand-drawn 72 × 20 lettering. On the cover, place it below the hare. |
+| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the complete lockup where space is limited. |
+| [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
+| [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
+| [Running hare](brand/art/run.svg) | Fourteen 32 × 20 frames. Ten form one bound. Four take the hare back to the mark. |
+| [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. |
+| [Identity sheet](brand/identity.png) · [Link preview](brand/share.png) | Static exports for reference and sharing. |
+
+The [design tokens](brand/tokens.css) define Ink `#171717` and Paper `#FFFFFF`. Use `#626262` for secondary text. Reserve green and red for written answer feedback with a symbol. Use **Jersey 10** for lesson headings and **DM Sans** for reading and controls. The bundled fonts cover Latin text. Check glyphs and readability when introducing another script.
+
+## The standard lesson
+
+The reading flow takes inspiration from Learn. Leporo's sample uses original text, artwork and code.
+
+1. Teach one observable skill. Begin with a concrete case, a figure and a short method.
+2. Keep the reading column at most 844 px wide, including side padding. Leave an exit control and a small progress strip.
+3. Append each step below the last. Leave past steps readable. Reveal example solutions on request and show reasoning beside the learner’s answer.
+4. Vary one thing at a time across three examples. Give two practice questions after each. Keep an additional question unseen until the separate check.
+5. Support touch and keyboard. Number keys select, Enter checks or continues, and Escape leaves the reader. A visible button performs each action. Honour reduced motion.
+
+Keep labels short. “Show solution” reveals an explanation. “Check answer” commits an attempt. Feedback should name the step the learner can change. For instance, “You found one fifth. The question asks for two fifths.”
+
+The sample stores a position and answers locally when browser storage is available. The answer key is embedded for offline use. The separate check is for self-assessment.
+
+See [licences and credits](NOTICE.md) before reusing materials.
