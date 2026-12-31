@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="brand/app-icon-192.png">
+  <link id="frames" rel="preload" href="brand/art/run.svg" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
   <script defer src="site/setup.js"></script>
@@ -22,13 +23,14 @@
   <main>
     <div class="cover">
       <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
-        <img src="brand/hare.svg" width="80" height="80" alt="">
+        <img src="brand/hare.svg" width="130" height="130" alt="">
       </button>
       <h1><img src="brand/wordmark.svg" width="216" height="60" alt="Leporo"></h1>
       <p class="intro">A local, open-source app for learning anything.</p>
       <div class="actions">
-        <button id="setup" class="button" hidden type="button" title="Copy setup prompt for Claude Code, Codex or any coding agent">
+        <button id="setup" class="button" disabled type="button" title="Copy setup prompt for Claude Code, Codex or any coding agent">
           <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"/></svg>
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"/></svg>
           <span>Set up with your agent</span>
         </button>
         <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
@@ -36,8 +38,9 @@
       <div class="links">
         <details id="agent">
           <summary><span>View prompt</span><span>Hide prompt</span></summary>
-          <label for="prompt">Paste into Claude Code, Codex or any coding agent.</label>
-          <textarea id="prompt" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run python3 examples/check.py. Open lesson.html in my browser or give me its absolute path. Explain how to resume. No installs, server, API keys or admin rights are needed.</textarea>
+          <div class="prompt-panel">
+            <textarea id="prompt" aria-label="Setup prompt for Claude Code, Codex or any coding agent" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run python3 examples/check.py. Open lesson.html in my browser or give me its absolute path. Explain how to resume. No installs, server, API keys or admin rights are needed.</textarea>
+          </div>
         </details>
         <span aria-hidden="true">·</span>
         <a href="lesson.html">Try a lesson <span aria-hidden="true">→</span></a>

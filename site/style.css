@@ -4,79 +4,114 @@ body {
   background: var(--lp-paper);
   color: var(--lp-ink);
   text-align: center;
-  font: 400 1rem/1.5 var(--lp-ui);
+  font: var(--lp-weight-normal) 1rem/1.5 var(--lp-ui);
 }
 main {
   display: grid;
   place-items: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 3rem 1rem;
-  overflow: clip;
+  padding: 3rem max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  overflow-x: clip;
 }
-.cover { width: min(100%, 34rem); min-width: 0 }
+.cover { width: min(100%, 34rem); min-width: 0; position: relative }
+button, a, summary { touch-action: manipulation }
 button, summary { cursor: pointer; border: 0; padding: 0; background: none; font: inherit; color: inherit }
+button:disabled { cursor: default }
 a { color: inherit; text-decoration: none }
 img { display: block; max-width: 100%; height: auto }
-[hidden] { display: none !important }
+img, svg, .links > span { pointer-events: none; user-select: none }
 :focus-visible { outline: 2px solid var(--lp-ink); outline-offset: 4px }
-#hare { display: block; margin: auto; position: relative; width: 80px; height: 80px }
-#hare:disabled { cursor: default }
+#hare { display: block; margin: auto; position: relative; width: 130px; height: 130px }
 #hare img { width: 100%; image-rendering: pixelated }
-h1 { margin: 1.35rem auto 0; width: min(216px, 58vw) }
+/* Reveal the static mark if the script or the frames never arrive. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  #hare:disabled img { animation: wait-for-run 1.6s step-end }
+  @keyframes wait-for-run { from { visibility: hidden } }
+}
+h1 { margin: 1.25rem auto 0; width: min(216px, 58vw) }
 .intro { margin: 1.55rem 0 1.7rem; color: #525252; font-size: 1.08rem; letter-spacing: -.018em; text-wrap: balance }
 .actions, .button, .links { display: flex; align-items: center; justify-content: center; gap: .75rem }
 .button {
   gap: .56rem;
   font-size: .96rem;
-  font-weight: 580;
+  font-weight: var(--lp-weight-semibold);
   letter-spacing: -.012em;
   line-height: 1.25;
-  min-height: 3rem;
-  padding: .8rem 1.22rem;
+  min-height: max(44px, 3rem);
+  padding: .8rem 1rem .8rem calc(1rem - 2px);
   border: 1px solid #cecece;
   border-radius: 6px;
+  user-select: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
 }
-#setup { color: white; background: var(--lp-ink); border-color: var(--lp-ink); min-width: 14.55rem }
-.button:active { transform: translateY(1px) }
-.links { flex-wrap: wrap; gap: 0 .85rem; margin-top: .75rem; color: var(--lp-muted); font: 500 .9rem/1.5 var(--lp-ui) }
+.button svg, .button img { flex: none }
+#setup { color: var(--lp-paper); background: var(--lp-ink); border-color: var(--lp-ink); flex-basis: 14.55rem }
+#setup:not(.copied) svg + svg, #setup.copied svg:first-child { display: none }
+a.button { flex: 0 0 7.4rem }
+.links {
+  flex-wrap: wrap;
+  gap: 0 .85rem;
+  margin-top: .75rem;
+  color: var(--lp-muted);
+  font: var(--lp-weight-medium) .9rem/1.5 var(--lp-ui);
+}
 .links > span { color: #aaa }
-.links a, summary { padding: .75rem 0 }
-.links a span { color: #222; margin-left: .14rem }
-details { display: contents }
-details::details-content { display: contents }
-details:not([open]) > :not(summary), details:not([open]) summary span:last-child, details[open] summary span:first-child { display: none }
-summary { list-style: none }
+.links a, summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  transition: color 150ms ease-out, transform 150ms ease-out;
+}
+.links a span { color: var(--lp-ink); margin-left: .4rem }
+summary { list-style: none; min-width: 6.25em; user-select: none }
 summary::-webkit-details-marker { display: none }
-label, textarea { width: 100%; order: 1 }
-label { margin: 1rem 0 .65rem }
+details:not([open]) summary span:last-child, details[open] summary span:first-child { display: none }
+#feedback { min-height: 22px; line-height: 22px; margin: .2rem 0 0; color: var(--lp-muted); font-size: .9rem; text-wrap: balance }
+/* Keep the cover anchored as the disclosure opens below it. */
+.prompt-panel { position: absolute; inset: 100% 0 auto; padding: .5rem 0 max(1.5rem, env(safe-area-inset-bottom)) }
 textarea {
-  min-height: 10rem;
-  font: 400 1rem/1.5 var(--lp-ui);
+  display: block;
+  width: 100%;
+  min-height: 9rem;
+  max-height: max(9rem, 50svh - 15rem);
+  font: var(--lp-weight-normal) 1rem/1.5 var(--lp-ui);
   color: var(--lp-ink);
   background: var(--lp-wash);
-  border: 1px solid var(--lp-line);
+  border: 1px solid var(--lp-control);
   border-radius: 6px;
   resize: vertical;
   padding: 1rem;
+  scroll-margin-block: 1rem;
 }
-#feedback { min-height: 1.5em; margin: .2rem 0 0; color: var(--lp-muted); font-size: .9rem; text-wrap: balance }
+textarea::selection { color: var(--lp-ink); background: #dce5ef }
 @media (hover: hover) {
-  #setup:hover { background: #333 }
+  #setup:enabled:hover { background: #333 }
   a.button:hover { background: var(--lp-wash); border-color: #aaa }
   .links a:hover, summary:hover { color: var(--lp-ink); text-decoration: underline; text-underline-offset: .23em }
 }
+@media (prefers-reduced-motion: no-preference) {
+  #hare { transition: transform 150ms ease-out }
+  :is(button:enabled, a, summary):active { transform: scale(.96) }
+}
 @media (max-width: 440px) {
-  #hare { width: 64px; height: 64px }
-  h1 { width: 180px; margin-top: 1.1rem }
+  #hare { width: 104px; height: 104px }
+  h1 { width: 180px; margin-top: 1rem }
   .intro { font-size: 1rem }
   .actions { gap: .5rem }
-  .button { font-size: .9rem; gap: .42rem; padding-inline: .82rem }
-  #setup { min-width: 0; flex: 0 1 13.35rem }
+  .button { font-size: .9rem; gap: .42rem; padding-inline: .7rem .82rem }
+  #setup { flex-basis: 13.35rem }
+  a.button { flex-basis: 6.35rem }
 }
 @media (max-width: 360px) {
-  .button { font-size: .84rem; padding-inline: .5rem; gap: .3rem }
-  .button img, .button svg { width: 16px; flex-shrink: 0 }
+  .button { font-size: .84rem; padding-inline: .38rem .5rem; gap: .3rem }
+  .button img, .button svg { width: 16px }
+  a.button { flex-basis: 5.38rem }
+}
+@media (max-width: 19.5rem) {
+  .actions { flex-direction: column }
+  #setup, a.button { flex-basis: auto; width: min(100%, 14.55rem) }
 }
 #hare.running img { visibility: hidden }
 #hare.running::before {
@@ -85,7 +120,7 @@ textarea {
   pointer-events: none;
   inset: auto auto 0 -50%;
   width: 200%;
-  height: 125%;
+  height: calc(100% * 32 / 26);
   background: url("../brand/art/run.svg") var(--frame) 0 / 1400% 100% no-repeat;
   transform: translateX(var(--x));
   image-rendering: pixelated;

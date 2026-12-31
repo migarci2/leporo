@@ -7,7 +7,7 @@
 }
 @font-face {
   font-family: "DM Sans";
-  font-weight: 100 1000;
+  font-weight: 400 650;
   font-display: swap;
   src: url("fonts/dm-sans.woff2") format("woff2");
 }
@@ -25,8 +25,15 @@
   --lp-display: "Jersey 10", monospace;
   --lp-reading: var(--lp-ui);
   --lp-ui: "DM Sans", system-ui, "Noto Sans CJK SC", sans-serif;
+  --lp-numeric: system-ui, sans-serif;
+  --lp-weight-normal: 400;
+  --lp-weight-medium: 500;
+  --lp-weight-semibold: 550;
+  --lp-weight-bold: 650;
   --lp-radius: 0;
+  --lp-z-sticky: 1;
   --lp-measure: 844px;
   --lp-body: 1.125rem;
   --lp-leading: 1.6;
 }
+body { -webkit-font-smoothing: antialiased }

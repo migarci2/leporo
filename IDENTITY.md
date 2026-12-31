@@ -12,12 +12,12 @@ Use one ink on white. Keep the hare, lettering and actions on a single centre li
 
 | Asset | Use |
 | --- | --- |
-| [Hare](brand/hare.svg) | A 16 × 16 silhouette. Keep its pixels square and leave four pixels of clear space around it. |
+| [Hare](brand/hare.svg) | Use the 26 × 26 original above the lettering. The [16 × 16 version](brand/hare-16.svg) is drawn separately for browser tabs and small stamps. |
 | [Wordmark](brand/wordmark.svg) | Hand-drawn 72 × 20 lettering. On the cover, place it below the hare. |
 | [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the complete lockup where space is limited. |
 | [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
 | [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
-| [Running hare](brand/art/run.svg) | Fourteen 32 × 20 frames. Ten form one bound. Four take the hare back to the mark. |
+| [Running hare](brand/art/run.svg) | Fourteen 52 × 32 frames. Ten form one bound. Four take the hare back to the mark. |
 | [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. |
 | [Identity sheet](brand/identity.png) · [Link preview](brand/share.png) | Static exports for reference and sharing. |
 
