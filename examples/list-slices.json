@@ -1,0 +1,215 @@
+{
+  "title": "Reading Python list slices",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Introduction",
+      "body": [
+        "A printer has five jobs waiting. Their ticket numbers, in order, are jobs = [42, 17, 83, 26, 51]. A colleague asks which tickets appear in jobs[1:4].",
+        "The numbers in brackets tell you where to look. Each item has a position called an **index**. Python starts counting at 0, so ticket 42 is at index 0 and ticket 17 is at index 1.",
+        "A **slice** gives you a new list containing a stretch of the original one. In jobs[1:4], the 1 is the **start** and the 4 is the **stop**.",
+        "Imagine putting a divider just before ticket 17, at index 1. Put a second divider just before ticket 51, at index 4. The tickets between the dividers are 17, 83 and 26.",
+        "That makes jobs[1:4] equal to [17, 83, 26]. The ticket at the start goes in. The ticket at the stop stays out. The original queue still holds all five jobs."
+      ],
+      "method": [
+        "Label the items from left to right, starting at index 0.",
+        "Take the items from the start index up to, but excluding, the stop index.",
+        "Keep their order and put the result in square brackets."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Reading a slice of ticket numbers",
+      "body": [
+        "The next batch is jobs = [31, 64, 28, 95, 72]. What does jobs[1:3] return?"
+      ],
+      "solution": [
+        "Ticket 31 has index 0, so the start index 1 points to ticket 64.",
+        "Move one place to the right. Ticket 28 has index 2 and still belongs in the slice.",
+        "The next ticket, 95, has index 3. That’s our stopping point. Leave it in the queue and write the two selected tickets in order.",
+        "The result is [64, 28]. Including 95 would take us one place too far."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Given jobs = [18, 53, 24, 76, 49], what does jobs[1:3] return?"
+      ],
+      "options": [
+        "[18, 53]",
+        "[53, 24, 76]",
+        "[53, 24]",
+        "[24, 76]"
+      ],
+      "answer": 2,
+      "solution": [
+        "Index 1 holds 53 and index 2 holds 24. Stop before index 3, which holds 76. The result is [53, 24].",
+        "Starting with 18 would count the first item as index 1. Python gives it index 0."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A new queue is jobs = [86, 21, 54, 37, 92, 63]. What does jobs[2:5] return?"
+      ],
+      "options": [
+        "[21, 54, 37]",
+        "[54, 37, 92]",
+        "[54, 37, 92, 63]",
+        "[37, 92, 63]"
+      ],
+      "answer": 1,
+      "solution": [
+        "Skip the items at indices 0 and 1. The items at indices 2, 3 and 4 give [54, 37, 92].",
+        "The 5 tells us where to stop. Ticket 63 is at that index, so it stays out."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Following the index column",
+      "body": [
+        "When someone has already labeled the positions in a table, you can go straight to the start row. Read down the item column until you reach the stop row. Copy the items in that order, including the quotation marks around any strings."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Reading a slice of letter tags",
+      "body": [
+        "The table shows a list called tags. What does tags[2:4] return?"
+      ],
+      "table": [
+        ["Index", "Item"],
+        ["0", "'R'"],
+        ["1", "'A'"],
+        ["2", "'M'"],
+        ["3", "'B'"],
+        ["4", "'L'"]
+      ],
+      "solution": [
+        "Find 2 in the index column. The item in that row is 'M', so it comes first in the new list.",
+        "The next row has index 3 and contributes 'B'. Stop before row 4, which holds 'L'.",
+        "The result is ['M', 'B']. The order comes from the original list. Sorting the letters would change it."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Which items does tags[2:4] return from this list?"
+      ],
+      "options": [
+        "['E', 'P']",
+        "['E', 'P', 'N']",
+        "['S', 'E']",
+        "['P', 'E']"
+      ],
+      "answer": 0,
+      "solution": [
+        "Begin with 'E' at index 2. Take 'P' at index 3 and stop before 'N' at index 4. This gives ['E', 'P'].",
+        "The indices tell us which rows to read. Reversing the letters would put the later row first."
+      ],
+      "table": [
+        ["Index", "Item"],
+        ["0", "'T'"],
+        ["1", "'S'"],
+        ["2", "'E'"],
+        ["3", "'P'"],
+        ["4", "'N'"]
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "One tag appears twice. What does tags[1:4] return?"
+      ],
+      "options": [
+        "['K', 'D']",
+        "['D', 'K', 'V']",
+        "['K', 'D', 'K', 'V']",
+        "['K', 'D', 'K']"
+      ],
+      "answer": 3,
+      "solution": [
+        "Read indices 1, 2 and 3. They hold 'K', 'D' and 'K'. The result is ['K', 'D', 'K'].",
+        "Both copies of 'K' occupy positions inside the slice. Dropping the second one would lose an item."
+      ],
+      "table": [
+        ["Index", "Item"],
+        ["0", "'H'"],
+        ["1", "'K'"],
+        ["2", "'D'"],
+        ["3", "'K'"],
+        ["4", "'V'"]
+      ]
+    },
+    {
+      "type": "text",
+      "title": "When the dividers are close together",
+      "body": [
+        "If the stop comes one position after the start, there’s room for exactly one item. Keep the square brackets around it. If the two positions are equal, the dividers sit in the same gap. Nothing fits between them, so the result is the empty list, written []."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Reading a slice with one item",
+      "body": [
+        "A tray holds cards = [12, 48, 36, 75, 29]. What does cards[3:4] return?"
+      ],
+      "solution": [
+        "Count from 0. The fourth card, 75, sits at index 3. That is where the slice begins.",
+        "The very next card, 29, sits at index 4. The slice stops just before it. Only 75 fits between the two dividers.",
+        "Write [75] for the result. The brackets matter because a slice returns a list even when it contains a single number."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Given cards = [27, 62, 14, 53], what does cards[2:3] return?"
+      ],
+      "options": [
+        "14",
+        "[62]",
+        "[14, 53]",
+        "[14]"
+      ],
+      "answer": 3,
+      "solution": [
+        "The card at index 2 is 14. The next card is already at the stop index 3, so we take only the 14.",
+        "The slice returns [14]. The bare number 14 would be the result of reading one item with cards[2]."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Given cards = [39, 68, 51, 24, 87], what does cards[3:3] return?"
+      ],
+      "options": [
+        "[24]",
+        "[]",
+        "[51]",
+        "[51, 24]"
+      ],
+      "answer": 1,
+      "solution": [
+        "Both dividers go immediately before the card at index 3. There are no cards between them, so the slice returns [].",
+        "To take the 24, you would have to move the stop one place farther, to index 4."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "The readings are levels = [16, 43, 82, 43, 79, 25]. What does levels[1:5] return?"
+    ],
+    "options": [
+      "[16, 43, 82, 43]",
+      "[43, 82, 79]",
+      "[43, 82, 43, 79]",
+      "[43, 82, 43, 79, 25]"
+    ],
+    "answer": 2,
+    "solution": [
+      "Indices 1 through 4 hold 43, 82, 43 and 79. Both readings of 43 belong in the result, [43, 82, 43, 79].",
+      "The reading 25 sits at index 5. Including it would cross the stop boundary."
+    ]
+  }
+}

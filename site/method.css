@@ -1,0 +1,138 @@
+/* Each illustration follows a choice made by the reader. */
+.method, .join { width: min(100% - 2rem, 42rem); margin-inline: auto }
+.method section, .join { padding-block: clamp(3.75rem, 9svh, 6.5rem); border-top: 1px solid var(--lp-line) }
+.intro-screen:has(#agent[open]) + main { padding-top: max(0px, 28rem - 50svh) }
+.method h2, .join h2 {
+  margin: 0;
+  font: var(--lp-weight-normal) clamp(2.6rem, 6.5vw, 3.65rem)/1 var(--lp-display);
+  text-wrap: balance;
+}
+.method .lede { max-width: 32rem }
+.method .caption {
+  font-size: 1.07rem;
+  font-weight: var(--lp-weight-semibold);
+  letter-spacing: -.012em;
+  margin: 1.1rem auto 0;
+  text-wrap: balance;
+}
+.learn-link, .evidence summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-weight: var(--lp-weight-medium);
+  color: var(--lp-muted);
+  font-size: .94rem;
+  text-underline-offset: .24em;
+  gap: .45rem;
+}
+.example-actions { display: flex; justify-content: center; gap: 1.65rem; margin-top: .2rem }
+.learn-link span { color: var(--lp-ink) }
+.sheet { margin: 2rem auto 1.4rem; width: min(100%, 16.875rem) }
+.sheet svg { display: block; width: 100%; aspect-ratio: 5/4; overflow: visible }
+.stamp-row { color: var(--lp-paper); fill: var(--lp-ink) }
+.stamp-row.blank { color: var(--lp-ink); fill: var(--lp-paper) }
+.quarters, .choices { display: flex; align-items: center; justify-content: center; gap: .55rem }
+.quarters button, .choices button {
+  min-height: 46px;
+  min-width: 3.75rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  padding: .35rem .85rem;
+  font-weight: var(--lp-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.quarters button { font-size: 1.35rem; line-height: 1 }
+.quarters [aria-pressed=true], .choices [aria-pressed=true] {
+  background: var(--lp-ink);
+  color: var(--lp-paper);
+  border-color: var(--lp-ink);
+}
+.branches, .timeline { margin: 2rem auto 0; width: min(100%, 25.5rem) }
+.root-fraction {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 3.75rem;
+  margin-inline: auto;
+  border: 2px solid currentColor;
+  font: var(--lp-weight-semibold) 1.8rem/1 var(--lp-ui);
+}
+.paths { display: block; width: 100%; height: 3.25rem }
+.paths g path { opacity: 0 }
+.branches[data-selected="0"] .paths g path:nth-child(1),
+.branches[data-selected="1"] .paths g path:nth-child(2),
+.branches[data-selected="2"] .paths g path:nth-child(3) { opacity: 1 }
+.subjects, .days { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.subjects button, .days button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: var(--lp-weight-medium) .95rem/1.35 var(--lp-ui);
+  color: var(--lp-muted);
+}
+.subjects button { gap: .55rem; padding: 10px 0 }
+.subjects svg { width: 36px; height: 36px; fill: currentColor; shape-rendering: crispEdges }
+.subjects [aria-pressed=true], .days [aria-pressed=true] { color: var(--lp-ink); text-decoration: underline; text-underline-offset: .32rem }
+.example .caption { margin-top: 1.5rem }
+#stamp-count { font-variant-numeric: tabular-nums }
+.traveler { width: calc(100% / 3); pointer-events: none; user-select: none }
+.traveler span { display: block; overflow: hidden; width: 104px; height: 64px; margin: auto }
+.traveler img { max-width: none; image-rendering: pixelated; transform: translateX(calc(-100% * 13 / 14)) }
+.traveler.backward span { transform: scaleX(-1) }
+.days { position: relative; margin-top: .5rem; padding-bottom: .5rem }
+.days::before {
+  content: "";
+  position: absolute;
+  inset: 5px calc(100% / 6) auto;
+  height: 2px;
+  background: repeating-linear-gradient(to right,#ccc 0 4px,transparent 4px 8px);
+  pointer-events: none;
+}
+.days button { position: relative; gap: .65rem; min-height: 52px }
+.days button::before { content: ""; width: 8px; height: 8px; border: 2px solid currentColor; background: white }
+.days button[aria-pressed=true]::before { background: currentColor }
+.recall { max-width: 30rem; margin-inline: auto }
+.choices { margin-top: 1rem }
+#review-feedback {
+  max-width: 26rem;
+  margin: .95rem auto 0;
+  min-height: 3em;
+  font-size: .95rem;
+  text-wrap: balance;
+  color: var(--lp-muted);
+}
+.evidence { margin: .65rem auto 0; max-width: 29rem }
+.evidence summary { list-style: none }
+.evidence summary::after { content: "+"; color: var(--lp-ink) }
+.evidence[open] summary::after { content: "−" }
+.evidence p { text-align: left; text-wrap: pretty; line-height: 1.6 }
+.evidence p a { text-decoration: underline; text-underline-offset: .18em }
+.join img { width: min(100%, 38rem); margin: 0 auto 1.8rem; image-rendering: pixelated }
+.join a { width: fit-content; margin: 1.75rem auto 0; padding-inline: 1.25rem }
+@media (hover: hover) and (pointer: fine) {
+  .learn-link:hover, .evidence summary:hover { color: var(--lp-ink); text-decoration: underline }
+  .subjects button:hover, .days button:hover { color: var(--lp-ink) }
+  .quarters button:hover, .choices button:hover { border-color: var(--lp-ink) }
+  .join a.button:hover { background: #333 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .method :is(a, button, summary) { transition: color 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out, transform 150ms ease-out }
+  .traveler { transition: transform 480ms cubic-bezier(.37, 0, .35, 1) }
+}
+@media (max-width: 510px) {
+  #stamp-count { min-height: 3em; display: grid; align-items: center; margin-top: .35rem }
+  .example-actions { margin-top: 0 }
+  .sheet { width: 224px }
+  .method .caption { font-size: 1rem }
+  .example .caption { min-height: 3em }
+  .recall .caption { min-height: 3em; display: grid; align-items: center }
+  .subjects button, .days button { font-size: .89rem }
+  .quarters button, .choices button { min-width: 3.25rem }
+  .choices button { padding-inline: .65rem }
+}
+@media (max-width: 350px) {
+  .timeline { width: 100% }
+  .example-actions { gap: .9rem }
+  .traveler span { width: 78px; height: 48px }
+  .traveler img { width: 1092px }
+}

@@ -1,0 +1,202 @@
+{
+  "title": "Reading fractions in Spanish",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Introduction",
+      "body": [
+        "You’re making pancakes. The recipe says “Añade media taza de leche.” Your measuring cup has marks at 1/4, 1/3 and 1/2. Which line should the milk reach?",
+        "If you read the fraction 1/2 aloud on its own, you can say **un medio**. In a recipe, the word for half usually goes right before the unit. You’ll see **media taza** for half a cup and **medio litro** for half a liter.",
+        "The ending changes to match the unit. Taza is feminine and litro is masculine. Both phrases ask for half, so in the pancake recipe you pour milk up to the 1/2 mark.",
+        "For a third or a quarter, listen for a little word between the fraction and the unit. **Un tercio de taza** means a third of a cup. **Un cuarto de taza** means a quarter of a cup.",
+        "You can hear de twice in “un cuarto de taza de leche.” The first de links the fraction to the cup. The second tells you what goes in it."
+      ],
+      "method": [
+        "Find the ingredient and the unit that goes with it.",
+        "Read the words just before the unit. Medio or media means half. For thirds and quarters, count how many parts the phrase names."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Reading one part of a cup",
+      "body": [
+        "“Mide un tercio de taza de aceite.” Which mark on the cup should the oil reach?"
+      ],
+      "solution": [
+        "Aceite is oil. The words taza de aceite tell us to measure the oil in a cup.",
+        "Read back from taza. The phrase un tercio de tells us to take one of three equal parts of the cup. Fill it to the 1/3 mark.",
+        "The 1/4 mark would give you less oil. That amount would be un cuarto de taza."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "“Añade un cuarto de taza de azúcar.” What fraction of a cup of sugar do you add?"
+      ],
+      "options": [
+        "1/3",
+        "1/2",
+        "1/4",
+        "3/4"
+      ],
+      "answer": 2,
+      "solution": [
+        "Taza de azúcar gives the unit and the ingredient. Un cuarto means one of four equal parts, so you need 1/4 of a cup.",
+        "A third of a cup would be un tercio de taza."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "“Calienta medio litro de caldo.” What fraction of a liter of broth do you heat?"
+      ],
+      "options": [
+        "1/2",
+        "1/3",
+        "1/4",
+        "1"
+      ],
+      "answer": 0,
+      "solution": [
+        "Medio goes directly before litro and cuts the amount in half. Heat 1/2 of a liter of broth.",
+        "The phrase de caldo tells you what to heat. Reading just litro de caldo would miss the word that sets the amount."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Counting more than one part",
+      "body": [
+        "Imagine a cup marked in thirds. Fill it to the first line for un tercio and to the second for **dos tercios**. The word dos counts two parts. The ending on tercios changes because there’s more than one.",
+        "The same pattern gives **tres cuartos** for three quarters. The unit stays singular in tres cuartos de taza because you’re measuring parts of one cup."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Reading an amount in an ingredient list",
+      "body": [
+        "The recipe lists oats, or avena. How much of a cup should you scoop out?"
+      ],
+      "table": [
+        ["Ingredient", "Amount"],
+        ["Avena", "Dos tercios de taza"]
+      ],
+      "solution": [
+        "The amount ends in de taza, so a cup is the whole measure.",
+        "Tercios divides that cup into thirds. Dos tells us to take two of them. Scoop out 2/3 of a cup of oats.",
+        "The 1/3 line marks just the first part. You need to reach the next line to get both thirds."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "What fraction of a cup of milk does the recipe call for?"
+      ],
+      "options": [
+        "1/3",
+        "1/2",
+        "3/4",
+        "2/3"
+      ],
+      "answer": 3,
+      "solution": [
+        "The unit is taza. The word tercios names thirds and dos asks for two, so measure 2/3 of a cup of milk.",
+        "The number dos counts the parts you take. To ask for half a cup, the recipe would say media taza."
+      ],
+      "table": [
+        ["Ingredient", "Amount"],
+        ["Leche", "Dos tercios de taza"]
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "What fraction of a cup of flour should you measure?"
+      ],
+      "options": [
+        "1/4",
+        "3/4",
+        "1/3",
+        "2/3"
+      ],
+      "answer": 1,
+      "solution": [
+        "Cuartos tells you to use the quarter marks on the cup. Tres takes you to the third mark, 3/4 of a cup of flour.",
+        "Stopping at 1/4 would give you only un cuarto."
+      ],
+      "table": [
+        ["Ingredient", "Amount"],
+        ["Harina", "Tres cuartos de taza"]
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Following one ingredient through a sentence",
+      "body": [
+        "A cook may give two amounts in one breath. Pick out the ingredient you need, then read back to its measure. In “media taza de leche y un cuarto de taza de agua,” the word y joins two ingredients. Everything before y describes the milk. The water has its own measure."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Choosing the amount for the oil",
+      "body": [
+        "“Mezcla tres cuartos de taza de aceite con un cuarto de taza de vinagre.” How much oil (aceite) should you measure?"
+      ],
+      "solution": [
+        "Find aceite in the instruction. The measure immediately before it is tres cuartos de taza.",
+        "The cook wants three of the four equal parts of a cup. Measure 3/4 of a cup of oil.",
+        "The word con means “with” and introduces the vinegar. The 1/4 cup belongs to the vinegar, even though it’s the last amount you hear."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "“Mezcla media taza de yogur con un tercio de taza de miel.” What fraction of a cup of yogurt (yogur) do you need?"
+      ],
+      "options": [
+        "1/3",
+        "1/2",
+        "2/3",
+        "1/4"
+      ],
+      "answer": 1,
+      "solution": [
+        "The first measure, media taza, goes with yogur. That gives 1/2 of a cup of yogurt.",
+        "Un tercio de taza comes after con and belongs to miel, the honey. That’s where the 1/3 cup goes."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "“Añade un cuarto de taza de nueces y dos tercios de taza de avena.” What fraction of a cup of oats (avena) do you add?"
+      ],
+      "options": [
+        "1/4",
+        "1/3",
+        "3/4",
+        "2/3"
+      ],
+      "answer": 3,
+      "solution": [
+        "Avena follows dos tercios de taza. Dos counts two parts, each a third of a cup. Add 2/3 of a cup of oats.",
+        "The earlier 1/4 cup measures the nuts, or nueces."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "“Pon tres cuartos de taza de yogur y un tercio de taza de fresas en la batidora.” What fraction of a cup of strawberries (fresas) goes into the blender?"
+    ],
+    "options": [
+      "1/3",
+      "3/4",
+      "1/4",
+      "2/3"
+    ],
+    "answer": 0,
+    "solution": [
+      "Look just before fresas. The measure is un tercio de taza, one of three equal parts of a cup. Use 1/3 of a cup of strawberries.",
+      "The 3/4 cup belongs to the yogurt. The word y separates the two measures."
+    ]
+  }
+}

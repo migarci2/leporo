@@ -1,0 +1,223 @@
+{
+  "title": "Splitting a list into equal parts",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Introduction",
+      "body": [
+        "Two people are sharing a list of jobs. One will do the first half and the other will do the second half. The job numbers in the Python list are out of order.",
+        "jobs = [14, 8, 21, 6, 9, 3]",
+        "Where should you cut the list? Count the items with **len(jobs)**. There are 6 jobs, so each person gets 6 // 2 = 3 jobs.",
+        "In Python, **//** divides and rounds down to a whole number. All the lists here split evenly, so nothing is left over.",
+        "A slice includes its start index and stops just before its stop index. The first person gets jobs[0:3], which gives [14, 8, 21]. The second gets jobs[3:6], which gives [6, 9, 3].",
+        "Index 3 is the cut. The item at that index goes to the second person. Each job appears exactly once."
+      ],
+      "method": [
+        "Divide the list length by the number of equal parts with // to get the width of one part.",
+        "Count how many items to skip for the start. Add the number of items you want to get the stop.",
+        "Write the slice as items[start:stop]. Check that stop minus start gives the length you wanted."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Cutting a list in half",
+      "body": [
+        "A list called files holds 10 filenames. Which two slices give the first and second halves in order?"
+      ],
+      "solution": [
+        "The cut is at len(files) // 2, which gives 10 // 2 = 5.",
+        "The first half is files[0:5]. It contains the filenames at indices 0 through 4.",
+        "The second half is files[5:10]. It starts at the same boundary where the first half stopped, so it includes index 5. Both halves contain 5 filenames."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A playlist called songs holds 8 tracks. Which slice gives the second half?"
+      ],
+      "options": [
+        "songs[0:4]",
+        "songs[3:8]",
+        "songs[4:7]",
+        "songs[4:8]"
+      ],
+      "answer": 3,
+      "solution": [
+        "Each half contains 8 // 2 = 4 tracks. Skip 4 tracks, then take 4 more with songs[4:8].",
+        "The last track has index 7. A stop of 7 would leave that track out, so the stop is 8."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The list photos has 14 items. Which slice gives the first half?"
+      ],
+      "options": [
+        "photos[0:6]",
+        "photos[0:7]",
+        "photos[1:8]",
+        "photos[7:14]"
+      ],
+      "answer": 1,
+      "solution": [
+        "The first half contains 14 // 2 = 7 items. Start at 0 and stop at 7 with photos[0:7].",
+        "Starting at 1 and stopping at 8 also gives 7 items, but it skips the first photo and takes one from the second half."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Finding a quarter",
+      "body": [
+        "To split a list into quarters, use len(items) // 4. This gives the width of each quarter.",
+        "To reach the second quarter, skip one width. To reach the third quarter, skip two widths. The first quarter starts at index 0."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Skipping one part",
+      "body": [
+        "A list called cards is split into 4 equal piles in order. Which slice gives the second pile?"
+      ],
+      "table": [
+        [
+          "Total cards",
+          "Pile wanted"
+        ],
+        [
+          "12",
+          "Second"
+        ]
+      ],
+      "solution": [
+        "Each pile contains 12 // 4 = 3 cards. The first pile takes indices 0, 1 and 2.",
+        "Skip those 3 cards to reach the second pile. Start at 3 and add 3 to get a stop of 6.",
+        "The slice cards[3:6] takes indices 3, 4 and 5. Index 6 starts the third pile."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The list tickets is split into 4 equal batches in order. Which slice gives the batch shown?"
+      ],
+      "table": [
+        [
+          "Total tickets",
+          "Batch wanted"
+        ],
+        [
+          "16",
+          "Second"
+        ]
+      ],
+      "options": [
+        "tickets[4:8]",
+        "tickets[0:4]",
+        "tickets[4:7]",
+        "tickets[8:12]"
+      ],
+      "answer": 0,
+      "solution": [
+        "Each batch holds 16 // 4 = 4 tickets. Skip the first 4 and take the next 4 with tickets[4:8].",
+        "Starting at 8 would skip two batches and give you the third one."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The list names is split into 4 equal teams in order. Which slice gives the team shown?"
+      ],
+      "table": [
+        [
+          "Total names",
+          "Team wanted"
+        ],
+        [
+          "28",
+          "Fourth"
+        ]
+      ],
+      "options": [
+        "names[14:21]",
+        "names[21:27]",
+        "names[21:28]",
+        "names[7:28]"
+      ],
+      "answer": 2,
+      "solution": [
+        "Each team has 28 // 4 = 7 names. Three teams come before the fourth, so skip 3 × 7 = 21 names.",
+        "Add 7 to reach 28. The slice names[21:28] includes index 27, the final name. Stopping at 27 would leave the team one person short."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Taking several quarters together",
+      "body": [
+        "A single slice can take several groups that sit next to each other. Find the start of the first group you want. For the stop, add the combined width of all the groups you want.",
+        "For example, three quarters of a list take up three times the width of one quarter."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Selecting the first three quarters",
+      "body": [
+        "You want to print the first three quarters of a list called labels. It contains 12 items. Which slice do you need?"
+      ],
+      "solution": [
+        "One quarter contains 12 // 4 = 3 labels. Three quarters contain 3 × 3 = 9 labels.",
+        "Start at 0 and stop at 9. The slice labels[0:9] gives the first 9 labels.",
+        "The last quarter is labels[9:12]. Together the two slices account for all 12 labels."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The list rows has 32 items. Which slice gives the first three quarters?"
+      ],
+      "options": [
+        "rows[0:8]",
+        "rows[8:32]",
+        "rows[0:24]",
+        "rows[0:23]"
+      ],
+      "answer": 2,
+      "solution": [
+        "A quarter holds 32 // 4 = 8 rows. The first three quarters contain 3 × 8 = 24 rows, starting at 0. Use rows[0:24].",
+        "The slice rows[8:32] also contains 24 rows, but it leaves out the first quarter."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A list called clips holds 20 recordings. Which slice gives the last three quarters?"
+      ],
+      "options": [
+        "clips[5:20]",
+        "clips[0:15]",
+        "clips[5:15]",
+        "clips[15:20]"
+      ],
+      "answer": 0,
+      "solution": [
+        "Each quarter contains 20 // 4 = 5 clips. Skip the first 5 and take 3 × 5 = 15 clips.",
+        "The stop is 5 + 15 = 20, so use clips[5:20]. A stop of 15 would take just 10 items because the slice starts at 5."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "A list called frames holds 36 images in order. You split it into 4 equal parts and keep the two middle parts together. Which slice gives those images?"
+    ],
+    "options": [
+      "frames[0:18]",
+      "frames[9:27]",
+      "frames[9:18]",
+      "frames[18:36]"
+    ],
+    "answer": 1,
+    "solution": [
+      "Each part has 36 // 4 = 9 images. Skip the first 9 and take 2 × 9 = 18 images. The stop is 9 + 18 = 27.",
+      "The slice frames[9:27] leaves 9 images at each end. Stopping at 18 would give only the second part."
+    ]
+  }
+}

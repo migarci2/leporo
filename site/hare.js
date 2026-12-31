@@ -10,6 +10,7 @@
 
   function run() {
     finishRun();
+    try { sessionStorage.setItem('leporo.intro', 'seen'); } catch { /* Playback also works without storage. */ }
     const pixel = hare.offsetWidth / 26;
     const distance = Math.min(hare.getBoundingClientRect().left / pixel + 39, 370);
     const strides = Math.max(1, Math.round((distance - 22) / 60));
@@ -48,6 +49,8 @@
   hare.addEventListener('click', () => play(false));
   reduced.addEventListener('change', finishRun);
   window.addEventListener('resize', finishRun);
-  if (reduced.matches) hare.disabled = false;
+  let seen = false;
+  try { seen = sessionStorage.getItem('leporo.intro') === 'seen'; } catch { /* Storage is optional. */ }
+  if (seen || reduced.matches || location.hash === '#method') hare.disabled = false;
   else play(true);
 })();

@@ -1,0 +1,38 @@
+{
+  "courses": {
+    "kitchen-spanish": {
+      "title": "Cooking in Spanish",
+      "stamp": "languages",
+      "units": ["equal-parts", "recipes"]
+    },
+    "python-lists": {
+      "title": "Working with lists in Python",
+      "stamp": "code",
+      "units": ["equal-parts", "slicing"]
+    }
+  },
+  "units": {
+    "equal-parts": {
+      "title": "Equal parts of a whole",
+      "stamp": "mathematics",
+      "lessons": ["fractions"]
+    },
+    "recipes": {
+      "title": "Reading and scaling a recipe",
+      "stamp": "languages",
+      "lessons": ["spanish-portions", "scaling-recipes"]
+    },
+    "slicing": {
+      "title": "Slices and boundaries",
+      "stamp": "code",
+      "lessons": ["list-slices", "splitting-lists"]
+    }
+  },
+  "lessons": {
+    "fractions": {"stamp": "mathematics"},
+    "spanish-portions": {"stamp": "languages"},
+    "scaling-recipes": {"stamp": "mathematics"},
+    "list-slices": {"stamp": "code"},
+    "splitting-lists": {"stamp": "code"}
+  }
+}

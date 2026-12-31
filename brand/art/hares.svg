@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" viewBox="0 0 868 91"><defs><path id="hare" stroke="#fff" stroke-width="2" paint-order="stroke fill" d="M7 0h2v1H7ZM7 1h4v1H7ZM14 1h2v1H14ZM8 2h4v1H8ZM14 2h3v1H14ZM9 3h4v1H9ZM14 3h4v1H14ZM10 4h4v1H10ZM15 4h3v1H15ZM11 5h3v1H11ZM15 5h4v1H15ZM12 6h3v1H12ZM16 6h3v1H16ZM13 7h6v1H13ZM13 8h8v1H13ZM12 9h10v1H12ZM12 10h6v1H12ZM19 10h4v1H19ZM12 11h11v1H12ZM13 12h9v1H13ZM13 13h8v1H13ZM13 14h6v1H13ZM11 15h9v1H11ZM9 16h11v1H9ZM7 17h13v1H7ZM6 18h6v1H6ZM15 18h5v1H15ZM5 19h6v1H5ZM12 19h3v1H12ZM16 19h4v1H16ZM5 20h5v1H5ZM11 20h5v1H11ZM17 20h2v1H17ZM3 21h13v1H3ZM17 21h2v1H17ZM2 22h14v1H2ZM17 22h2v1H17ZM2 23h14v1H2ZM17 23h2v1H17ZM3 24h3v1H3ZM7 24h8v1H7ZM17 24h2v1H17ZM7 25h9v1H7ZM17 25h3v1H17Z"/></defs>
+<use href="#hare" fill="#ba673b" transform="translate(0 61) scale(1 1)"/>
+<use href="#hare" fill="#e9bb29" transform="translate(26 35) scale(2 2)"/>
+<use href="#hare" fill="#ec6352" transform="translate(74 35) scale(2 2)"/>
+<use href="#hare" fill="#26a1b0" transform="translate(148 61) scale(-1 1)"/>
+<use href="#hare" fill="#5c63dd" transform="translate(148 35) scale(2 2)"/>
+<use href="#hare" fill="#1ca77d" transform="translate(274 9) scale(-3 3)"/>
+<use href="#hare" fill="#e88b24" transform="translate(266 35) scale(2 2)"/>
+<use href="#hare" fill="#9756cd" transform="translate(392 9) scale(-3 3)"/>
+<use href="#hare" fill="#d75bad" transform="translate(436 35) scale(-2 2)"/>
+<use href="#hare" fill="#4187e8" transform="translate(432 35) scale(2 2)"/>
+<use href="#hare" fill="#ec6352" transform="translate(480 9) scale(3 3)"/>
+<use href="#hare" fill="#e9bb29" transform="translate(602 35) scale(-2 2)"/>
+<use href="#hare" fill="#1ca77d" transform="translate(598 35) scale(2 2)"/>
+<use href="#hare" fill="#ea6781" transform="translate(646 61) scale(1 1)"/>
+<use href="#hare" fill="#5c63dd" transform="translate(724 35) scale(-2 2)"/>
+<use href="#hare" fill="#e88b24" transform="translate(720 35) scale(2 2)"/>
+<use href="#hare" fill="#26a1b0" transform="translate(794 61) scale(-1 1)"/>
+<use href="#hare" fill="#9756cd" transform="translate(846 35) scale(-2 2)"/>
+<use href="#hare" fill="#ec6352" transform="translate(868 61) scale(-1 1)"/>
+</svg>

@@ -2,7 +2,7 @@
 
 Copyright © 2026 Leporo contributors.
 
-The original lessons in this directory are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). This covers the explanations, worked examples, exercises, solutions and assessments in [fractions.json](fractions.json), including the copy embedded in [lesson.html](../lesson.html).
+The original courses, units and lessons in this directory are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). This covers the [catalogue](catalog.json), explanations, worked examples, exercises, solutions and assessments, including the copies in [the reader](../lesson.html) and [Community](../community.html).
 
 When sharing the lesson, credit the authors and include the source and licence. An unchanged copy can use the following credit.
 

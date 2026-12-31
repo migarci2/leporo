@@ -1,0 +1,220 @@
+{
+  "title": "Scaling a recipe",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Introduction",
+      "body": [
+        "A jug of lemonade fills 8 glasses. The recipe calls for 160 mL of lemon juice. You only need 4 glasses, but you want each glass to taste the same.",
+        "You want 4 out of the original 8 servings. Divide 4 by 8 to get 1/2. This is the **scale factor** for the recipe.",
+        "Half the glasses need half the juice. That gives 160 × 1/2 = 80 mL. Each glass still gets 20 mL of juice.",
+        "Use the same factor for the water and sugar. Halving just the juice would change the flavor."
+      ],
+      "method": [
+        "Divide the number of servings you want by the number the recipe makes.",
+        "Multiply each original amount by that scale factor. Keep the unit for each ingredient."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Making half a batch",
+      "body": [
+        "A pancake recipe serves 6 and uses 240 g of flour and 360 mL of milk. How much of each do you need for 3 servings?"
+      ],
+      "solution": [
+        "The scale factor is 3 ÷ 6 = 1/2. You can find half of each amount by dividing it by 2.",
+        "For the flour, 240 ÷ 2 = 120 g. For the milk, 360 ÷ 2 = 180 mL.",
+        "Doubling these amounts gives the original recipe for 6 servings."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A soup recipe uses 600 g of carrots for 10 bowls. How many grams of carrots do you need for 5 bowls?"
+      ],
+      "options": [
+        "60 g",
+        "120 g",
+        "300 g",
+        "1200 g"
+      ],
+      "answer": 2,
+      "solution": [
+        "The scale factor is 5 ÷ 10 = 1/2. Half of 600 g is 300 g.",
+        "Dividing 600 g by 10 gives 60 g for one bowl. You need that amount for each of the 5 bowls."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "For 8 fruit cups, a recipe uses 320 g of pears and 160 g of grapes. How much of each do you need for 4 cups?"
+      ],
+      "options": [
+        "160 g pears, 80 g grapes",
+        "160 g pears, 160 g grapes",
+        "80 g pears, 40 g grapes",
+        "320 g pears, 80 g grapes"
+      ],
+      "answer": 0,
+      "solution": [
+        "You need 4 ÷ 8 = 1/2 of the recipe. Divide both amounts by 2 to get 160 g of pears and 80 g of grapes.",
+        "If you kept all 160 g of grapes, each cup would get twice as many grams of grapes as before."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Making three quarters of a batch",
+      "body": [
+        "Suppose a recipe serves 8 and you need 6 servings. The scale factor is 6/8. Pair up the servings and you can see that you need 3 of the 4 pairs.",
+        "That makes the factor 3/4. Divide each amount by 4 to find one quarter, then multiply by 3 to keep three quarters."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Scaling an ingredient list",
+      "body": [
+        "This rice salad serves 8. How many grams of each ingredient do you need for 6 servings?"
+      ],
+      "table": [
+        [
+          "Cooked rice",
+          "Cooked beans"
+        ],
+        [
+          "480 g",
+          "320 g"
+        ]
+      ],
+      "solution": [
+        "The scale factor is 6 ÷ 8 = 3/4. One quarter of this recipe serves 2.",
+        "For the rice, 480 ÷ 4 = 120 g per quarter. Three quarters take 3 × 120 = 360 g.",
+        "For the beans, 320 ÷ 4 = 80 g per quarter. Three quarters take 3 × 80 = 240 g."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "This tart recipe makes 12 slices. You want 9 slices of the same size. How much flour do you need?"
+      ],
+      "table": [
+        [
+          "Flour",
+          "Butter"
+        ],
+        [
+          "240 g",
+          "120 g"
+        ]
+      ],
+      "options": [
+        "60 g",
+        "90 g",
+        "120 g",
+        "180 g"
+      ],
+      "answer": 3,
+      "solution": [
+        "The factor is 9/12 = 3/4. Take the flour amount from the first column. One quarter of 240 g is 60 g.",
+        "You need 3 × 60 = 180 g. The 60 g you leave out accounts for the 3 slices you dropped."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "This dressing serves 4. How much oil and vinegar do you need for 3 servings?"
+      ],
+      "table": [
+        [
+          "Oil",
+          "Vinegar"
+        ],
+        [
+          "60 mL",
+          "20 mL"
+        ]
+      ],
+      "options": [
+        "15 mL oil, 5 mL vinegar",
+        "45 mL oil, 15 mL vinegar",
+        "30 mL oil, 10 mL vinegar",
+        "45 mL oil, 20 mL vinegar"
+      ],
+      "answer": 1,
+      "solution": [
+        "The scale factor is 3/4. Divide each amount by 4 to get 15 mL of oil and 5 mL of vinegar for one serving.",
+        "Multiply both by 3. You need 45 mL of oil and 15 mL of vinegar. The first pair of amounts would dress just one serving."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Making a larger batch",
+      "body": [
+        "When you want more servings, the scale factor is greater than 1. For example, going from 4 servings to 6 gives 6/4 = 3/2.",
+        "Three halves make one whole batch plus half a batch. You can use that to check that each new amount is larger than the original."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Adding half a batch",
+      "body": [
+        "A flatbread recipe for 4 people uses 300 g of flour and 180 mL of water. How much of each will serve 6?"
+      ],
+      "solution": [
+        "The scale factor is 6 ÷ 4 = 3/2. Divide each amount by 2, then take 3 of those halves.",
+        "Half the flour is 150 g. Three halves give 3 × 150 = 450 g of flour.",
+        "Half the water is 90 mL. Three halves give 3 × 90 = 270 mL of water. That is the original 180 mL plus another 90 mL."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A recipe uses 360 g of oats to make 8 bars. How many grams of oats will make 12 bars of the same size?"
+      ],
+      "options": [
+        "180 g",
+        "540 g",
+        "240 g",
+        "720 g"
+      ],
+      "answer": 1,
+      "solution": [
+        "The scale factor is 12/8 = 3/2. Half of 360 g is 180 g, so three halves weigh 3 × 180 = 540 g.",
+        "The extra 4 bars take 180 g. Add that to the 360 g for the first 8 bars to get the full amount."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A dip for 6 people uses 300 g of beans and 30 mL of lime juice. How much of each do you need for 10 people?"
+      ],
+      "options": [
+        "180 g beans, 18 mL juice",
+        "450 g beans, 45 mL juice",
+        "500 g beans, 30 mL juice",
+        "500 g beans, 50 mL juice"
+      ],
+      "answer": 3,
+      "solution": [
+        "The factor is 10/6 = 5/3. One third of the dip serves 2 people and takes 100 g of beans and 10 mL of juice.",
+        "Five such portions serve 10 people. You need 500 g of beans and 50 mL of juice. Reversing the fraction to 6/10 would shrink the batch."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "A bakery uses 400 g of flour and 150 g of raisins for 10 buns. How much of each will make 14 buns of the same size?"
+    ],
+    "options": [
+      "160 g flour, 60 g raisins",
+      "560 g flour, 150 g raisins",
+      "560 g flour, 210 g raisins",
+      "600 g flour, 225 g raisins"
+    ],
+    "answer": 2,
+    "solution": [
+      "The scale factor is 14/10 = 7/5. A fifth of the recipe makes 2 buns with 80 g of flour and 30 g of raisins.",
+      "For 7 pairs of buns, multiply both amounts by 7 to get 560 g of flour and 210 g of raisins. The extra 4 buns alone take 160 g of flour and 60 g of raisins."
+    ]
+  }
+}

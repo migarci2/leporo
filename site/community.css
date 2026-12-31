@@ -1,0 +1,148 @@
+.community {
+  width: min(100% - 2.5rem, 43.25rem);
+  margin: clamp(2.5rem, 7svh, 5.75rem) auto 4rem;
+}
+#crowd { display: block; width: 100%; height: auto; overflow: visible }
+#contribute img { margin-inline: auto; image-rendering: pixelated }
+.community h1, .community h2, dialog h2 {
+  margin: 1.15rem auto 0;
+  font: var(--lp-weight-normal) clamp(3.55rem, 9vw, 4.5rem)/.95 var(--lp-display);
+  text-wrap: balance;
+}
+.community h2 { font-size: clamp(2.5rem, 6vw, 3.5rem) }
+.library { margin: 2rem auto 0 }
+.shelves, .contributions, .tools { display: flex; align-items: center; justify-content: center; gap: 1.7rem }
+.shelves a, .tools > *, .contributions button, .source, .read, .unit {
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
+  color: var(--lp-muted);
+  font-size: .95rem;
+  min-height: 46px;
+  min-width: 44px;
+  justify-content: center;
+  font-weight: var(--lp-weight-medium);
+  text-underline-offset: .25em;
+}
+.shelves a, .contributions button { border-block: 2px solid transparent }
+.shelves a[aria-current=true], .contributions button[aria-pressed=true] {
+  border-bottom-color: var(--lp-ink);
+  color: var(--lp-ink);
+}
+#results { border-bottom: 1px solid var(--lp-line); margin-top: 1rem }
+.library details { border-top: 1px solid var(--lp-line); text-align: left; scroll-margin-block: 1rem }
+.library summary {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.4rem .5rem;
+  text-align: left;
+  font: var(--lp-weight-semibold) 1.15rem/1.35 var(--lp-ui);
+  letter-spacing: -.012em;
+}
+.library summary img { image-rendering: pixelated }
+.library summary small {
+  display: block;
+  margin-top: 4px;
+  color: var(--lp-muted);
+  font: var(--lp-weight-normal) .9rem/1.45 var(--lp-ui);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.library summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.library details[open] summary::after { background-size: 100% 2px, 0 0 }
+.contents { padding: 0 1rem .95rem calc(.5rem + 39px + 1.25rem) }
+.read, .unit { display: flex; width: fit-content }
+.unit { font-size: .9rem }
+.read { color: var(--lp-ink); font-size: 1rem; line-height: 1.35; padding: .5rem 0 }
+.read + .unit { margin-top: .8rem }
+.tools { justify-content: flex-start; flex-wrap: wrap; gap: 0 1.2rem; margin-top: .6rem }
+.tools > * { font-size: .87rem }
+#contribute { margin-top: clamp(5rem, 15vw, 9rem); scroll-margin-top: 3rem }
+#contribute img { width: 32rem }
+.contributions { margin: 1.6rem auto 1.25rem }
+#exercise-start, #agent-start { width: min(100%, 24rem); margin: 0 auto }
+select, input[type=text], input:not([type]), dialog textarea, #agent-start textarea, .choice {
+  width: 100%;
+  display: block;
+  appearance: auto;
+  background: var(--lp-paper);
+  border: 1px solid var(--lp-control);
+  border-radius: 5px;
+  min-height: 46px;
+  padding: .6rem .7rem;
+  font: var(--lp-weight-normal) 1rem/1.45 var(--lp-ui);
+  color: var(--lp-ink);
+  resize: vertical;
+}
+label, legend { display: block; font-size: .92rem; font-weight: var(--lp-weight-medium); margin-bottom: .45rem; text-align: left }
+#contribute .button { width: 100%; margin-top: .85rem }
+.source { margin-top: .55rem; font-size: .9rem; text-decoration: underline }
+.status, .note, #editor-lesson { color: var(--lp-muted); font-size: .9rem }
+.status:empty { margin: 0 }
+dialog {
+  margin: auto;
+  border: 1px solid var(--lp-line);
+  border-radius: 10px;
+  color: inherit;
+  width: min(100% - 1.5rem, 33rem);
+  max-height: 90svh;
+  padding: clamp(1.1rem, 4vw, 2rem);
+  text-align: left;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(0 0 0 / .28) }
+html:has(dialog[open]) { overflow: hidden }
+dialog header, fieldset div { display: flex; align-items: center; gap: .75rem }
+dialog header { justify-content: space-between }
+dialog h2 { margin: 0; font-size: 2.35rem }
+#close-editor { font-size: 1.6rem; width: 44px; height: 44px; margin-right: -.55rem }
+#editor-lesson { margin: .25rem 0 1.5rem }
+#draft > label, fieldset { margin-top: 1.25rem }
+fieldset, legend { border: 0; padding: 0; margin-inline: 0; min-width: 0 }
+fieldset div + div, .choice + .choice { margin-top: 8px }
+fieldset label { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; flex: none }
+input[type=radio] { cursor: pointer; margin: 0; width: 20px; height: 20px; accent-color: var(--lp-ink) }
+#draft .button { width: 100%; margin-top: 1.2rem }
+table { margin: 1rem 0; border-collapse: collapse }
+td, th { padding: .35em .6em; border: 1px solid var(--lp-control) }
+.choice { text-align: left; overflow-wrap: anywhere }
+.choice[aria-pressed=true] { border-color: var(--lp-ink); background: var(--lp-wash) }
+#result, #preview, table { overflow-wrap: anywhere }
+#result:not(:empty) { margin-top: 1rem }
+#trial .actions { justify-content: start; flex-wrap: wrap }
+#trial .button { font-size: .9rem; padding-inline: .8rem }
+@media (hover:hover) and (pointer:fine) {
+  .library summary:hover::after { color: var(--lp-muted) }
+  .read:hover, .source:hover, .tools :is(a,button):hover, .unit:hover { color: var(--lp-ink); text-decoration: underline }
+  .shelves a:hover, .contributions button:hover { color: var(--lp-ink) }
+  .choice:hover { border-color: var(--lp-ink) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .community :is(a,button), dialog :is(a,button) { transition: transform 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out }
+}
+@media (max-width: 500px) {
+  .community { width: calc(100% - 2rem); margin-top: 1.8rem }
+  .library summary { font-size: 1.03rem; gap: .85rem; padding: 1.1rem 0 }
+  .library summary img { width: 26px; height: 32px }
+  .contents { padding: 0 0 .75rem calc(.85rem + 26px) }
+  .library summary small { font-size: .83rem }
+  .tools { gap: 0 .9rem }
+  .contributions { gap: 1.2rem }
+  .contributions button { font-size: .9rem }
+  .tools > * { font-size: .81rem }
+}
+@media (max-width: 359px) {
+  .contributions { gap: .75rem }
+  .contents { padding-left: 0 }
+  .tools { gap: 0 1.25rem }
+  #trial .button { width: 100% }
+}

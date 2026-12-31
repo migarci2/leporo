@@ -8,42 +8,42 @@
 <p align="center"><b>Keep what you learn.</b><br>
 Open lessons for any subject, on your own computer.</p>
 
-<p align="center"><a href="https://migarci2.github.io/leporo/">Set up with your agent</a> · <a href="https://migarci2.github.io/leporo/lesson.html">Try a lesson</a></p>
+<p align="center"><a href="https://migarci2.github.io/leporo/">Set up with your agent</a> · <a href="https://migarci2.github.io/leporo/#method">How it works</a> · <a href="https://migarci2.github.io/leporo/community.html">Community</a></p>
 
 ## What works today
 
-Try a complete lesson on finding a fraction of a quantity. Start with a sheet of 24 stamps, reveal three worked examples at your own pace, answer six practice questions and finish with an independent check. Explanations stay beside your answers.
+Start with [a sheet of 24 stamps](https://migarci2.github.io/leporo/lesson.html). Work through three examples at your own pace, try six practice questions and finish with a separate check. Explanations stay beside your answers.
 
-This is the first working slice of Leporo. The longer-term goal is a shared library of lessons with a personal review schedule. A skill you learn in one course should count in another. Planned work includes prerequisites, spaced reviews, lesson plugins and optional Gemini tools for authors. This preview makes no model calls.
+In [Community](https://migarci2.github.io/leporo/community.html), **Cooking in Spanish** and **Working with lists in Python** share the same first unit. Start fractions in one course and pick up where you left off in the other. Share a course, a unit or a lesson by link. You can also edit an exercise and try it before proposing a change on GitHub.
+
+The [interactive walkthrough](https://migarci2.github.io/leporo/#method) shows how the same idea can come back in a different context after a few days. The dates are illustrative. Automatic scheduling, prerequisites, lesson plugins and Gemini integration are future work. This preview makes no model calls.
 
 ## Run locally
 
-On the [landing page](https://migarci2.github.io/leporo/), **Set up with your agent** copies instructions to paste into Claude Code, Codex or another coding agent. You can also download the [ZIP](https://github.com/migarci2/leporo/archive/refs/heads/main.zip) and unzip it, or use Git.
+On the [landing page](https://migarci2.github.io/leporo/), **Set up with your agent** copies instructions for Antigravity, Codex, Cursor, OpenCode, Claude Code or another coding agent. Each logo copies the same prompt. You can also download the [ZIP](https://github.com/migarci2/leporo/archive/refs/heads/main.zip) and unzip it, or use Git.
 
 ```sh
 git clone https://github.com/migarci2/leporo.git
 cd leporo
 ```
 
-Open [lesson.html](lesson.html) directly in a browser. The lesson includes its own fonts and artwork. No server, package installation, account or API key is required. [index.html](index.html) opens the landing page.
+Open [community.html](community.html) directly in a browser to choose a course. [lesson.html](lesson.html) contains all lessons, fonts and artwork and opens on fractions by default. [index.html](index.html) opens the landing page. No server, package installation, account or API key is required.
 
 - Use **1–4** to select an answer, **Enter** to check or continue, and **Escape** to pause. All actions also have visible controls.
 - Return to the same file or URL in the same browser profile to resume. The hosted and local copies have separate progress. Local file storage depends on the browser. If unavailable, progress lasts only in the open tab.
 - **Start over** resets this lesson. Moving the file or clearing site data can also make saved progress unavailable.
 
-## Contribute a lesson
+## Contribute
 
-Start with [the lesson source](examples/fractions.json). An improvement can be as small as a clearer explanation of one wrong answer. Keep new examples original, include a worked solution and keep the independent question unseen during practice. See the [lesson conventions](IDENTITY.md#the-standard-lesson).
+Start with [one exercise](https://migarci2.github.io/leporo/community.html#contribute) or assemble a course from existing units. Follow the [contribution guide](CONTRIBUTING.md) to prepare a pull request.
 
-Update the corresponding JSON in the `content` script in [lesson.html](lesson.html). Escape any literal less-than sign as `\u003c` in the embedded JSON. Run the content check from the repository root with Python 3.
+Check the library from the repository root with Python 3.
 
 ```sh
 python3 examples/check.py
 ```
 
-For the optional browser smoke test, run `node tests/site.cjs` with Playwright available to Node and Google Chrome installed. The test visits local files offline, checks the clipboard fallback, replays the hare and resumes the lesson.
-
-In a pull request, describe the skill, what changed and how you checked it. Keep learner data and private sources out of contributions.
+With Playwright available to Node and Google Chrome installed, run `node tests/site.cjs` and `node tests/community.cjs`. These optional offline checks cover setup, the walkthrough, shared progress, exercise previews and exports.
 
 ## Licences
 

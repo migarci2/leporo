@@ -4,31 +4,34 @@ const agent = document.querySelector('#agent');
 const promptField = document.querySelector('#prompt');
 const feedback = document.querySelector('#feedback');
 const defaultLabel = label.textContent;
-let reset;
+let reset, scrollBeforePrompt;
 
 function clearFeedback() {
   clearTimeout(reset);
   setup.classList.remove('copied');
   label.textContent = defaultLabel;
-  feedback.textContent = agent.open ? 'For Claude Code, Codex or any agent.' : '';
+  feedback.textContent = agent.open ? 'For Antigravity, Claude Code or Codex.' : '';
 }
 
 agent.addEventListener('toggle', () => {
   if (!agent.open || !feedback.textContent) clearFeedback();
-  if (agent.open) {
+  if (!agent.open) {
+    if (scrollBeforePrompt !== undefined) window.scrollTo({ top: scrollBeforePrompt, behavior: 'instant' });
+  } else {
+    scrollBeforePrompt = window.scrollY;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     promptField.scrollIntoView({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' });
   }
 });
 
-setup.disabled = false;
-setup.addEventListener('click', async () => {
+async function copySetup(event) {
+  const name = event.currentTarget.dataset.agent;
   clearFeedback();
   try {
     await navigator.clipboard.writeText(promptField.value);
     setup.classList.add('copied');
     label.textContent = 'Prompt copied';
-    feedback.textContent = 'Paste it into your coding agent.';
+    feedback.textContent = 'Paste it into ' + (name || 'your coding agent') + '.';
     reset = setTimeout(clearFeedback, 5000);
   } catch {
     feedback.textContent = 'Copy the selected prompt manually.';
@@ -37,4 +40,9 @@ setup.addEventListener('click', async () => {
     promptField.select();
     promptField.setSelectionRange(0, promptField.value.length);
   }
-});
+}
+
+for (const button of document.querySelectorAll('#setup, [data-agent]')) {
+  button.disabled = false;
+  button.addEventListener('click', copySetup);
+}
