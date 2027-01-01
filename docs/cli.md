@@ -10,6 +10,7 @@ Run `./leporo` from a trusted checkout. It uses Python 3 and the standard librar
 ./leporo unit view vector-projection
 ./leporo lesson view projection
 ./leporo lesson view slice-lab
+./leporo lesson view paired-angles
 ./leporo serve --course linear-regression --open
 ```
 
@@ -46,11 +47,11 @@ git switch -c improve/projection
 ./leporo diff
 ```
 
-The number selects a practice exercise, starting at 1. The separate assessment stays intact. The file contains a single question with four choices and a zero-based `answer`, or a code exercise with input and expected output cases. Both include a worked solution. Use `-` as the file to read JSON from standard input. See [learning experiences](experiences.md) for the formats. The CLI shows test cases, alternative text and transcripts. Run your own solutions in the reader.
+The number selects a graded practice exercise, starting at 1. Count questions, code and launches. Skip reading, video and worked examples. Each exercise has a worked solution. In a mixed lesson the edit preserves its plugin, `id` and `from`. Edit the source lesson to change the sequence, the links, the independent check or the optional review problems. Use `-` as the file to read JSON from standard input. See [learning experiences](experiences.md) for the formats. The CLI shows test cases, launch parameters, alternative text and transcripts. Run your own solutions in the reader.
 
 The edit validates the library and refreshes the offline readers when present. If you edit source JSON by hand, run `./leporo check --write` to regenerate the readers and `./leporo check` to verify them. In a folder containing only course data, both commands validate the source. Test the answers and explanation yourself before sharing.
 
-`./leporo diff` compares the current course data with `HEAD`. Use `./leporo diff --base origin/main` to compare against your local copy of the main branch. The report groups changes by course, unit, lesson, practice question or independent check. Use `git status` and `git diff` to inspect other files.
+`./leporo diff` compares the current course data with `HEAD`. Use `./leporo diff --base origin/main` to compare against your local copy of the main branch. The report groups changes by course, unit, lesson, step, exercise, independent check and numbered review. Use `git status` and `git diff` to inspect other files.
 
 ## Share a copy
 

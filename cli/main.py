@@ -75,19 +75,30 @@ def view(args, library):
             if group == "units":
                 lines.extend(f"  {name}  {library['lessons'][name]['title']}" for name in child["lessons"])
     else:
+        if item.get("experience") == "mixed":
+            lines.append("Mixed lesson")
         if "languages" in item:
             lines.append("Code · " + " · ".join(item["languages"]))
         number = 0
-        for step in [*item["steps"], item["held"]]:
+        steps = item["steps"]
+        for i, step in enumerate([*steps, item["held"], *item.get("reviews", [])]):
             lines.append("")
-            if step is item["held"]:
+            if i > len(steps):
+                lines.append(f"Review {i - len(steps)}")
+            elif i == len(steps):
                 lines.append("Independent check")
             elif step["type"] in check.EXERCISES:
                 number += 1
                 lines.append(f"Exercise {number}")
+            if "experience" in step:
+                details = [step["experience"], *(f"{k} {step[k]}" for k in ("id", "from") if k in step)]
+                lines.append(" · ".join(details))
             if "title" in step:
                 lines.append(step["title"])
             lines.extend(step["body"])
+            if step["type"] == "trajectory":
+                lines.append(f"Speed {step['speed']} m/s · angle {step['angle']}° · "
+                             f"target {step['target']} ± {step['tolerance']} m")
             for media in step.get("media", []):
                 lines.append("Image · " + media["alt"] if media["type"] == "image" else "Video · " + media["transcript"])
                 if "caption" in media:
@@ -114,12 +125,11 @@ def run(args, root):
         return server.run(args, root, check.load(root))
     if args.command == "check":
         library = content.validate(root, args.write)
-        counts = {group: len(library[group]) for group in check.GROUPS}
+        counts = check.counts(library)
         readers = (root / "lesson.html").is_file()
         if args.json:
             return dict(ok=True, readers=readers, **counts)
-        return (f"Verified {counts['courses']} courses, {counts['units']} units and {counts['lessons']} lessons"
-                + (" and both offline readers." if readers else "."))
+        return check.summary(counts, readers)
     if args.command == "exercise":
         return content.apply_exercise(args, root)
     if args.command == "course" and args.action in ("import", "export", "pack"):

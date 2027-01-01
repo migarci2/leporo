@@ -18,6 +18,7 @@ export const standard = {
   id: 'standard',
   name: 'Standard lesson',
   fields: [],
+  validStep: step => types.includes(step.type) && validStep(step, step.type),
   validate({steps, held}) {
     return steps.length === 12 && steps.every((step, i) => validStep(step, types[i % 4]))
       && list(steps[0].method, text) && validStep(held, 'question')

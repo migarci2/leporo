@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const root = process.argv[2] || pathToFileURL(resolve(__dirname, '..') + '/').href;
 const planKey = 'leporo.plan.v1';
 const a = 'Orthogonal projection onto a line', b = 'Finding a fraction of a quantity';
+const physics = 'Two angles, one target';
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -43,9 +44,9 @@ const a = 'Orthogonal projection onto a line', b = 'Finding a fraction of a quan
     await checkbox('Linear regression').uncheck();
     assert(!/Linear regression/.test(await first.innerText()));
     await checkbox('Dimensionality reduction').uncheck();
-    assert.deepEqual(await queue(), [b]);
+    assert.deepEqual(await queue(), [b, physics]);
     await open();
-    assert.deepEqual(await queue(), [b]);
+    assert.deepEqual(await queue(), [b, physics]);
     await page.clock.setFixedTime(new Date('2027-01-01T23:01Z'));
     await open();
     assert.deepEqual(await queue(), [a,b]);
@@ -75,7 +76,7 @@ const a = 'Orthogonal projection onto a line', b = 'Finding a fraction of a quan
     assert.match(await page.locator('.daily').innerText(), /1 \/ 12 steps/);
     assert.match(await first.innerText(), /Step 2 of 12/);
     await page.getByText(/Show more lessons/).click();
-    assert.deepEqual(await queue(), [b,a]);
+    assert.deepEqual(await queue(), [b, a, physics]);
     console.log('Shared study tasks, pause for one day, goals, priority and return to Today passed');
 
     await open('?plan');
@@ -109,15 +110,16 @@ const a = 'Orthogonal projection onto a line', b = 'Finding a fraction of a quan
     assert(await page.evaluate(() => document.querySelector('#app').getBoundingClientRect().bottom <=
       document.querySelector('.app-head nav').getBoundingClientRect().top + 1));
     const archive = () => page.getByRole('button', { name: /^Archive / });
-    for (let i = 0; i < 4; i++) await archive().first().click();
-    assert.equal((await plan()).archived.length, 4);
+    const total = await archive().count();
+    for (let i = 0; i < total; i++) await archive().first().click();
+    assert.equal((await plan()).archived.length, total);
     await open();
     assert.match(await page.locator('#work').innerText(), /Choose a course/);
     await open('?courses');
     await page.getByRole('button', { name: 'Restore Linear regression' }).click();
     const saved = await page.evaluate(() => localStorage.getItem(LeporoCourses.progressKey('projection')));
     assert(saved);
-    assert.equal((await plan()).archived.length, 3);
+    assert.equal((await plan()).archived.length, total - 1);
     await open('?clone=linear-regression');
     assert.match(await page.locator('#start').innerText(), /Start lesson/);
     assert.equal(await page.evaluate(() => localStorage.getItem(LeporoCourses.progressKey('projection'))), saved);

@@ -13,9 +13,9 @@ const selected=params.get('lesson');
 const slug=selected??(lessons.fractions?'fractions':Object.keys(lessons)[0]);
 const lesson=LeporoCourses.slug(slug)&&Object.hasOwn(lessons,slug)?lessons[slug]:null;
 const available=LeporoCourses.lesson(lesson);
-const plugin=available?LeporoCourses.experience(lesson):null;
-const {steps,held,title}=available?lesson:{steps:[],title:'Lesson unavailable'};
-if(available)byId('reader').dataset.experience=plugin.id;
+const {steps,title}=available?lesson:{steps:[],title:'Lesson unavailable'};
+const owner=step=>LeporoCourses.experience(lesson,step);
+if(available)byId('reader').dataset.experience=owner().id;
 document.title=title+' · Leporo';
 byId('paused-title').textContent=title;
 if(selected!==null){
@@ -41,22 +41,48 @@ const sessionKey=available?LeporoCourses.progressKey(slug,copy):null;
 const make=(tag,cls='',content='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=content;return el;
 };
-const fresh=(previous)=>({at:0,answers:{},open:false,choice:plugin?.start?.(previous)??null,check:false});
-const list=()=>state.check?[held]:steps;
-let state=fresh(),canSave=available,cancel;
+const fresh=()=>({at:0,answers:{},open:false,choice:null,check:false});
+const list=()=>state.check?[LeporoCourses.assessment(lesson,state.variant)]:steps;
+let state=fresh(),canSave=available,cancel,stored;
+function nextDraft(step,previous){
+ if(!step)return null;
+ const plugin=owner(step);
+ const draft=plugin.start?.(state.defaults?.[plugin.id]??previous);
+ return draft&&plugin.validDraft(step,draft,lesson)?draft:null;
+}
+function startCheck(){
+ const previous=state.answers[state.at-1];
+ const variant=state.check?LeporoCourses.nextVariant(lesson,state):0;
+ state={...fresh(),check:true,variant,intervalDays:state.intervalDays,defaults:state.defaults};
+ state.choice=nextDraft(list()[0],previous);
+ save();
+}
 if(available){
- try{state=LeporoCourses.progress(lesson,slug,copy)??state}catch(e){canSave=e instanceof SyntaxError}
+ try{
+  stored=localStorage.getItem(sessionKey);
+  state=LeporoCourses.progress(lesson,slug,copy,stored)??state;
+ }catch(e){canSave=e instanceof SyntaxError}
  const due=state.check && state.at===1 && (!state.reviewAt || state.reviewAt<=Date.now());
  const ready=!state.check && state.at===steps.length;
  if(course && ((params.has('review')&&due)||(params.has('check')&&ready))){
-  state={...fresh(state.answers[state.at-1]),check:true,intervalDays:state.intervalDays};
-  save();
+  startCheck();
  }
 }
 function save(){
  if(!canSave)return;
- state.updatedAt=Date.now();
- try{localStorage.setItem(sessionKey,JSON.stringify(state))}catch{canSave=false}
+ try{
+  // A video can keep reporting its position after another tab has advanced.
+  if(localStorage.getItem(sessionKey)!==stored){
+   canSave=false;
+   const notice=make('p','note','Progress changed in another tab. New work here stays in this tab. Reload to see the saved lesson.');
+   notice.setAttribute('role','alert');
+   page.before(notice);
+   return;
+  }
+  state.updatedAt=Date.now();
+  stored=JSON.stringify(state);
+  localStorage.setItem(sessionKey,stored);
+ }catch{canSave=false}
 }
 function rich(el,text){
  for(const bit of text.split(/(`[^`]+`|\*\*[^*]+\*\*|\b\d+\/\d+\b)/)){
@@ -75,16 +101,24 @@ function paragraphs(parent,lines){
   else parent.append(rich(make('p'),line));
  }
 }
-function media(parent,item){
- const figure=make('figure','media'),image=item.type==='image';
- parent.append(figure);
- const content=make(image?'img':'video');
- if(image)content.alt=item.alt;
- else{
-  content.controls=true;content.playsInline=true;content.preload='metadata';
-  content.setAttribute('aria-label',item.caption||'Lesson video');
+function media(parent,item,key){
+ if(item.type==='video'){
+  const session=state;
+  parent.append(LeporoCourses.videoPlayer(item,{
+   position:state.playback?.[key],
+   onPosition(seconds){
+    if(state!==session||!parent.isConnected)return;
+    state.playback={...state.playback,[key]:seconds};
+    save();
+   }
+  }));
+  return;
  }
- const fallback=make('p','note',image?item.alt:'This video is unavailable. Read the transcript below.');
+ const figure=make('figure','media');
+ parent.append(figure);
+ const content=make('img');
+ content.alt=item.alt;
+ const fallback=make('p','note',item.alt);
  content.onerror=()=>content.replaceWith(fallback);
  if(item.src.startsWith('https://')){
   // Opening a course never contacts a third-party host.
@@ -95,25 +129,19 @@ function media(parent,item){
    content.crossOrigin='anonymous';
    content.src=item.src;
    load.replaceWith(content);
-   if(!image)content.focus();
   };
  }else{
   content.src=item.src;
   figure.append(content);
  }
  if(item.caption)figure.append(make('figcaption','note',item.caption));
- if(!image){
-  const transcript=make('details');
-  transcript.append(make('summary','plain','Video transcript'),make('p','',item.transcript));
-  figure.append(transcript);
- }
 }
 function progress(){
  const seq=list(),n=seq.length;
  bar.setAttribute('aria-valuemax',n);
  bar.setAttribute('aria-valuenow',Math.min(n,state.at+1));
  bar.setAttribute('aria-valuetext',state.at===n?'Complete':('Step '+(state.at+1)+' of '+n));
- bar.replaceChildren(...seq.map((s,k)=>make('i',k<state.at?(plugin.graded(s)&&!plugin.correct(s,state.answers[k])?'miss':'done'):k===state.at?'now':'')));
+ bar.replaceChildren(...seq.map((s,k)=>make('i',k<state.at?(owner(s).graded(s)&&!owner(s).correct(s,state.answers[k])?'miss':'done'):k===state.at?'now':'')));
 }
 function command(card,label,hint,fn){
  const row=make('div','actions'),b=make('button','action',label);row.append(b,make('span','guide',hint));card.append(row);
@@ -142,15 +170,17 @@ function recordStep(){
 }
 function advance(event){
  if(byId('reader').hidden||!page.lastElementChild.contains(event.currentTarget))return;
+ cancel?.();
+ cancel=null;
  page.lastElementChild.querySelector('.actions')?.remove();
  if(state.check){
-  const recalled=plugin.correct(held,state.answers[0]);
+  const held=list()[0],recalled=owner(held).correct(held,state.answers[0]);
   state.intervalDays=recalled?Math.min(30,(state.intervalDays||1)*2):1;
   state.reviewAt=Date.now()+state.intervalDays*86400000;
  }
  for(const video of page.querySelectorAll('video'))video.pause();
  state.at++;state.open=false;
- state.choice=state.at<list().length?plugin.start?.(state.answers[state.at-1])??null:null;
+ state.choice=nextDraft(list()[state.at],state.answers[state.at-1]);
  save();
  if(canSave)recordStep();
  progress();add(state.at);
@@ -158,10 +188,10 @@ function advance(event){
 }
 const digits=n=>make('span','digits',String(n));
 function finish(card){
- const count=list().filter(plugin.graded).length;
- const correct=list().filter((s,i)=>plugin.graded(s)&&plugin.correct(s,state.answers[i])).length;
+ const count=list().filter(s=>owner(s).graded(s)).length;
+ const correct=list().filter((s,i)=>owner(s).graded(s)&&owner(s).correct(s,state.answers[i])).length;
  const score=make('p','prose');score.append(digits(correct),' of ',digits(count),' correct.');
- card.append(make('h2','',state.check?'Independent check complete':'Lesson complete'),score);
+ card.append(make('h2','',state.check?(state.variant?'Review complete':'Independent check complete'):'Lesson complete'),score);
  if(!state.check)card.append(make('p','note','Try a fresh problem from memory in the independent check.'));
  if(state.check && state.reviewAt && canSave){
   const date=new Date(state.reviewAt).toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
@@ -169,34 +199,49 @@ function finish(card){
  }
  if(!canSave)card.append(make('p','note','Progress is only available in this tab.'));
  command(card,state.check?'Study again':'Open independent check','Enter',()=>{
-  state={...fresh(state.answers[state.at-1]),check:!state.check};save();render();window.scrollTo(0,0);page.firstElementChild.focus({preventScroll:true});
+  if(state.check){
+   state={...fresh(),defaults:state.defaults};
+   state.choice=nextDraft(steps[0]);
+   save();
+  }else startCheck();
+  render();window.scrollTo(0,0);page.firstElementChild.focus({preventScroll:true});
  });
  card.append(document.querySelector('#pause a').cloneNode(true));
 }
 function add(i){
  const s=list()[i],card=make('section');card.tabIndex=-1;page.append(card);
  if(!s){finish(card);return}
- const active=i===state.at;
+ const active=i===state.at,plugin=owner(s);
+ card.dataset.experience=plugin.id;
  const head=make('h2','',plugin.heading(s));
  head.id='step-'+i;card.setAttribute('aria-labelledby',head.id);card.append(head);
  const prose=make('div','prose');paragraphs(prose,s.body);card.append(prose);
- for(const item of s.media??[])media(prose,item);
+ let input;
+ if(s.from){
+  const index=steps.findIndex(step=>step.id===s.from),producer=steps[index];
+  input=owner(producer).output(producer,state.answers[index]);
+  const result=make('p','note block-result','Result from “'+producer.title+'” ');
+  result.append(input===undefined?'unavailable.':make('code','',JSON.stringify(input)));
+  prose.append(result);
+ }
+ s.media?.forEach((item,index)=>media(prose,item,i+'-'+index));
  const current=()=>card===page.lastElementChild&&state.at===i&&!state.open;
  cancel=plugin.render({
-  lesson,card,head,prose,step:s,active,open:!active||state.open,check:state.check,
+  lesson,card,head,prose,step:s,input,active,open:!active||state.open,check:state.check,
   answer:state.answers[i],draft:active?state.choice:null,
   ui:{make,rich,command,paragraphs,showReasoning},
   choose(draft){if(current()){state.choice=draft;save()}},
   submit(answer){
    if(!current())return;
    if(plugin.graded(s))state.answers[i]=answer;
+   if(plugin.start)state.defaults={...state.defaults,[plugin.id]:plugin.start(answer)};
    state.choice=null;state.open=true;save();
   },
   advance
  });
 }
 function render(){
- byId('title').textContent=state.check?'Independent check':title;
+ byId('title').textContent=state.check?(state.variant?'Review':'Independent check'):title;
  page.replaceChildren();progress();
  for(let i=0;i<=state.at;i++)add(i);
  if(state.check&&state.at===1&&course)page.firstElementChild.scrollIntoView({block:'start'});
@@ -207,21 +252,25 @@ byId('exit').onclick=()=>{
  for(const video of page.querySelectorAll('video'))video.pause();
  save();byId('reader').hidden=true;byId('pause').hidden=false;
  const position=byId('position'),total=list().length;
- position.textContent=state.check?'Independent check. ':'';
+ position.textContent=state.check?(state.variant?'Review. ':'Independent check. '):'';
  if(state.at===total)position.append('Complete. ');
  else position.append('Step ',digits(state.at+1),' of ',digits(total),'. ');
  position.append(canSave?'Progress saved in this browser.':'Progress kept in this tab.');
  byId('resume').focus();
 };
-window.addEventListener('pagehide',()=>cancel?.());
+window.addEventListener('pagehide',()=>{
+ cancel?.();
+ for(const video of page.querySelectorAll('video'))video.pause();
+});
 byId('resume').onclick=()=>{byId('reader').hidden=false;byId('pause').hidden=true;reveal(page.lastElementChild)};
 byId('reset').onclick=()=>{state=fresh();save();render();byId('resume').click();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.repeat||byId('reader').hidden)return;
- if(e.key==='Escape'){byId('exit').click();return}
- if(e.target.closest('textarea,input,select,video,summary,a,button:not(.option,.action)'))return;
+ if(e.key==='Escape'){if(!document.fullscreenElement)byId('exit').click();return}
+ if(e.target.closest('textarea,input,select,video,summary,a,button:not(.option,.action),.lp-player'))return;
  const current=page.lastElementChild;
- plugin.keydown?.(e,current);
+ const step=list()[state.at];
+ if(step)owner(step).keydown?.(e,current);
  if(e.key!=='Enter'||e.defaultPrevented)return;
  if(e.target.matches('.option')&&e.target.getAttribute('aria-pressed')!=='true')return;
  const action=current.querySelector(':scope > .actions .action');

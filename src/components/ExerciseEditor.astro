@@ -7,12 +7,22 @@
     <form id="draft">
       <label for="exercise">Practice exercise</label>
       <select id="exercise"></select>
-      <label for="challenge-title" hidden>Exercise title</label>
+      <label for="challenge-title" hidden>Step title</label>
       <input id="challenge-title" type="text" required hidden disabled>
       <label for="question">Question</label>
       <textarea id="question" rows="3" maxlength="900" required></textarea>
       <div id="data-table"></div>
       <fieldset id="options"><legend>Mark the correct answer</legend></fieldset>
+      <fieldset id="trajectory" hidden disabled>
+        <legend>Trajectory</legend>
+        <div>
+          <label>Launch speed (m/s)<input name="speed" type="number" min="5" max="40" required></label>
+          <label>Starting angle (°)<input name="angle" type="number" min="5" max="85" required></label>
+          <label>Target (m)<input name="target" type="number" min="1" max="160" required></label>
+          <label>Tolerance (m)<input name="tolerance" type="number" min="1" max="10" required></label>
+        </div>
+        <p id="angle-source" class="note" hidden></p>
+      </fieldset>
       <fieldset id="code-exercise" hidden disabled>
         <legend>Test cases for <code>solve(value)</code></legend>
         <p class="note">Enter each value as JSON. For example, <code>[2, 4, 6]</code>, <code>8</code> or <code>"hello"</code>.</p>

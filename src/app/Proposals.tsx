@@ -1,22 +1,38 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { review, repository } from './github';
-import { languageNames, type Copy, type Step } from './model';
+import { languageNames, type Copy, type Lesson, type Media, type Step } from './model';
 
-function Exercise({ step }: { step: Step }) {
+function Video({ media }: { media: Media }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const player = LeporoCourses.videoPlayer(media);
+    host.current!.replaceChildren(player);
+    return () => player.remove();
+  }, [media]);
+  return <div ref={host} />;
+}
+
+function Exercise({ step, lesson }: { step: Step; lesson: Lesson }) {
   const [picked, choose] = useState<number>();
   return <div class="exercise">
     {step.title && <strong>{step.title}</strong>}
+    {step.experience && <p><small>
+      {LeporoCourses.experience(lesson, step).name}{step.experience === 'standard' && ' · ' + step.type}
+      {step.from && <> · Input from <code>{step.from}</code></>}
+      {step.id && <> · Output <code>{step.id}</code></>}
+    </small></p>}
     {step.body.map(line => <p>{line}</p>)}
+    {step.type === 'trajectory' && <p>Launch speed {step.speed} m/s · {step.from ? 'Default' : 'Starting'} angle {step.angle}° · Target {step.target} m ± {step.tolerance} m</p>}
     {step.method && <ol>{step.method.map(line => <li>{line}</li>)}</ol>}
     {step.table && <div class="table"><table><tbody>{step.table.map((row, i) =>
       <tr>{row.map(cell => i === 0 ? <th scope="col">{cell}</th> : <td>{cell}</td>)}</tr>
     )}</tbody></table></div>}
-    {step.media?.map(media => <p>
+    {step.media?.map(media => media.type === 'video' && media.src.startsWith('data:') ? <Video media={media} /> : <p>
       <strong>{media.type === 'image' ? 'Image' : 'Video'}</strong> · {media.type === 'image' ? media.alt : media.transcript}
       {media.caption && <> · {media.caption}</>}
-      <br />{!media.src.startsWith('data:') ? <small>{media.src}</small> : media.type === 'image'
+      <br />{media.type === 'image' && media.src.startsWith('data:')
         ? <img src={media.src} alt={media.alt} loading="lazy" style={{ imageRendering: 'auto' }} />
-        : <video src={media.src} controls playsInline preload="none" style={{ maxWidth: '100%' }} aria-label={media.caption ?? 'Lesson video'} />}
+        : <small>{media.src}</small>}
     </p>)}
     {step.cases && <div class="table"><table>
       <thead><tr><th scope="col">Input</th><th scope="col">Expected result</th></tr></thead>
@@ -67,20 +83,28 @@ function Changes({ before, after }: { before?: Copy; after?: Copy }) {
   }
   for (const id of all) {
     const left = before?.lessons[id], right = after?.lessons[id], lesson = right || left!;
-    let question = 0;
-    const length = Math.max(left?.steps.length ?? 0, right?.steps.length ?? 0);
-    for (let i = 0; i <= length; i++) {
-      const check = i === length;
-      const a = check ? left?.held : left?.steps[i];
-      const b = check ? right?.held : right?.steps[i];
-      const step = b || a!;
-      const name = check ? 'Independent check' : step.type === 'question' ? 'Exercise ' + ++question : step.title;
-      if (sameStep(a, b)) continue;
-      changes.push(<details key={id + '/' + i} class="change" open={!changes.length}>
+    function compare(a: Step | undefined, b: Step | undefined, name: string, kind: 'step' | 'review' | 'check', index = 0) {
+      if (sameStep(a, b)) return;
+      const added = !left ? 'New lesson' : kind === 'review' ? 'New review' : 'New step';
+      const removed = !right ? 'Lesson removed' : kind === 'review' ? 'Review removed' : 'Step removed';
+      changes.push(<details key={id + '/' + kind + index} class="change" open={!changes.length} onToggle={event => {
+        const change = event.currentTarget;
+        if (!change.open) change.querySelectorAll('video').forEach(video => video.pause());
+      }}>
         <summary>{lesson.title} · {name}</summary>
-        <h3>Before</h3>{a ? <Exercise step={a} /> : <p>{left ? 'New step' : 'New lesson'}</p>}
-        <h3>Proposed</h3>{b ? <Exercise step={b} /> : <p>{right ? 'Step removed' : 'Lesson removed'}</p>}
+        <h3>Before</h3>{a && left ? <Exercise step={a} lesson={left} /> : <p>{added}</p>}
+        <h3>Proposed</h3>{b && right ? <Exercise step={b} lesson={right} /> : <p>{removed}</p>}
       </details>);
+    }
+    let exercise = 0;
+    for (let i = 0; i < Math.max(left?.steps.length ?? 0, right?.steps.length ?? 0); i++) {
+      const a = left?.steps[i], b = right?.steps[i], step = b || a!;
+      if (LeporoCourses.experience(b ? right! : left!, step).graded(step)) exercise++;
+      compare(a, b, step.title || 'Exercise ' + exercise, 'step', i);
+    }
+    compare(left?.held, right?.held, 'Independent check', 'check');
+    for (let i = 0; i < Math.max(left?.reviews?.length ?? 0, right?.reviews?.length ?? 0); i++) {
+      compare(left?.reviews?.[i], right?.reviews?.[i], 'Review ' + (i + 1), 'review', i);
     }
   }
   return changes.length ? <section class="changes">{changes}</section> : <p>No lesson changes in this course.</p>;

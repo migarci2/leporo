@@ -1,4 +1,5 @@
-main:has([data-experience=code]){max-width:1152px}
+main:has(#reader:is([data-experience=code],[data-experience=mixed])){max-width:1152px}
+#reader[data-experience=mixed] :is(#title,.progress,#steps>section:not(.lab)){max-width:calc(var(--lp-measure) - 48px);margin-inline:auto}
 .lab{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr);gap:0 40px;padding:32px}
 .lab>.solution,.lab>.actions{grid-column:1/-1}
 .lab>.solution{margin-top:24px}

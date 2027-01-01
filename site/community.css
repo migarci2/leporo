@@ -89,6 +89,16 @@
 #outline button[aria-current=true] { border-left-color: var(--lp-ink); background: var(--lp-wash) }
 #sample { border-left: 1px solid var(--lp-line); padding-left: 2.25rem; font-size: 1.075rem; line-height: 1.55 }
 #sample-title { scroll-margin-block: 1.2rem }
+#sample-steps { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: .9rem 0 0; padding: 0; list-style: none }
+#sample-steps button {
+  min-height: 44px;
+  padding: .3rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--lp-muted);
+  font-size: .94rem;
+  font-weight: var(--lp-weight-medium);
+}
+#sample-steps button[aria-current=step] { border-color: var(--lp-ink); color: var(--lp-ink) }
 #example-title { margin-top: 1.3rem }
 #example p, #worked p { margin: .8rem 0 }
 #sample .tools { margin-top: .8rem }
@@ -103,7 +113,7 @@ details[open] > summary::before { content: "−" }
 #contribute img { width: 32rem }
 .contributions { margin: 1.6rem auto 1.25rem }
 #exercise-start, #agent-start { width: min(100%, 24rem); margin: 0 auto }
-select, input[type=text], input:not([type]), dialog textarea, #agent-start textarea, .choice {
+#contribute select, #draft select, input[type=text], input[type=number], input:not([type]), dialog textarea, #agent-start textarea, .choice {
   width: 100%;
   display: block;
   appearance: auto;
@@ -149,6 +159,8 @@ input[type=radio] { cursor: pointer; margin: 0; width: 20px; height: 20px; accen
 #edit-media { border-block: 1px solid var(--lp-line); margin-top: 1.2rem }
 #edit-media summary { width: 100% }
 #draft .note { margin-block: .35rem }
+#trajectory div { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem 1rem }
+#trajectory input { margin-top: .35rem }
 #cases fieldset div { align-items: end }
 #cases fieldset, #media-items fieldset { margin-block: .9rem 0 }
 #cases label { min-width: 0; flex: 1; margin: 0 }
@@ -161,7 +173,6 @@ input[type=radio] { cursor: pointer; margin: 0; width: 20px; height: 20px; accen
 #draft-error { color: var(--lp-error); margin: 1rem 0 0 }
 #example code { font-size: .92em }
 #example img, #preview img { image-rendering: auto }
-#example video, #preview video { max-width: 100%; display: block }
 table.cases { font-size: .9rem }
 table.cases td { font-family: monospace }
 table { margin: 1rem 0; border-collapse: collapse }

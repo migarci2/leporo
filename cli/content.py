@@ -157,6 +157,11 @@ def apply_exercise(args, root):
         draft = check.read(local(args.source))
     if not isinstance(draft, dict) or draft.get("type") != old["type"]:
         raise ValueError(f"Provide one exercise of type {old['type']}.")
+    for field in ("experience", "id", "from"):
+        if field in old:
+            draft.setdefault(field, old[field])
+        if field in draft and (field not in old or draft[field] != old[field]):
+            raise ValueError(f"Edit the lesson to change the block's {field}.")
     lesson["steps"][slot] = draft
     check.validate_library(library)
     fields = changed_fields(old, draft)
@@ -236,12 +241,15 @@ def diff(args, root, after):
                 else:
                     compare(a, b, step=i)
             compare(old["held"], new["held"], independent=True)
+            reviews = zip_longest(old.get("reviews", []), new.get("reviews", []), fillvalue={})
+            for i, (a, b) in enumerate(reviews, 1):
+                compare(a, b, review=i)
     if args.json:
         return {"base": args.base, "changes": changes}
     lines = []
     for change in changes:
         label = f"{change['change']} {change['kind']} {change['id']}"
-        for part in ("exercise", "step"):
+        for part in ("exercise", "step", "review"):
             if part in change:
                 label += f" · {part} {change[part]}"
         if change.get("independent"):

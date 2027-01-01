@@ -1,0 +1,61 @@
+.lp-player.media{--height:min(58vh,30rem);width:100%;max-width:min(100%,max(250px,var(--height) * var(--ratio,1.778)));margin:18px auto 0}
+.lp-player [hidden]{display:none!important}
+.lp-stage{container-type:inline-size;position:relative;background:var(--lp-ink);color:var(--lp-paper);font:var(--lp-weight-medium) 14px/1.3 var(--lp-ui);font-variant-numeric:tabular-nums;user-select:none}
+.lp-screen{position:relative;display:grid;place-items:center}
+.lp-screen video{display:block;width:100%;max-height:var(--height);object-fit:contain;cursor:pointer;aspect-ratio:auto 16/9}
+.lp-screen::after{content:'';position:absolute;inset:0;border:1px solid #0002;pointer-events:none}
+.lp-stage button{display:grid;place-items:center;padding:0;width:44px;height:44px;flex:none;border:0;color:inherit;cursor:pointer}
+.lp-stage button:disabled{opacity:.55;cursor:default}
+.lp-stage svg{display:block;fill:currentColor;width:20px;height:20px;margin:0;shape-rendering:crispEdges}
+.lp-stage .lp-cover{position:absolute;background:#171717ed;box-shadow:0 0 0 2px #ffffffe0;width:clamp(48px,11cqi,68px);height:auto;aspect-ratio:1}
+.lp-cover svg{width:46%;height:auto}
+.lp-stage :focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.lp-status,.lp-preview{position:absolute;background:var(--lp-ink);color:var(--lp-paper);padding:5px 9px;pointer-events:none}
+.lp-status{bottom:8px;max-width:95%}
+.lp-status:empty{display:none}
+.lp-controls,.lp-track{display:flex;align-items:center}
+.lp-controls{padding:6px 8px}
+.lp-track{position:relative;flex:1;min-width:0;gap:12px;padding-inline:10px;font-size:13px}
+.lp-preview{bottom:85%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 0 0 1px #fff3}
+.lp-controls input{appearance:none;min-width:0;margin:0;height:44px;border:0;padding:0;flex:1;background:linear-gradient(to right,#fff var(--played,0%),#777 var(--played,0%)) center/100% 4px no-repeat;cursor:pointer;color:inherit;touch-action:pan-y}
+.lp-controls input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:currentColor}
+.lp-controls input::-moz-range-thumb{border:0;border-radius:0;width:12px;height:12px;background:currentColor}
+.lp-controls input:disabled{cursor:default;opacity:.55}
+.lp-controls>input{max-width:72px;margin-right:4px}
+.lp-forward svg{transform:scaleX(-1)}
+.lp-speed{appearance:none;color:inherit;background:transparent;border:0;font:inherit;font-weight:var(--lp-weight-bold);cursor:pointer;margin-left:auto;text-align:center;min-height:44px;width:62px;padding:0}
+.lp-speed option{background:var(--lp-ink);color:var(--lp-paper)}
+.lp-caption,.lp-transcript,.lp-load{font:var(--lp-weight-normal) 15px/1.5 var(--lp-ui);color:var(--lp-muted);text-align:left}
+.lp-caption{margin-top:9px}
+.lp-transcript summary,.lp-player .lp-load{font-weight:var(--lp-weight-medium);width:fit-content;min-height:44px;padding-block:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.lp-transcript p{margin:0;color:var(--lp-ink);white-space:pre-line}
+.lp-stage:fullscreen{background:#000}
+.lp-stage:fullscreen :is(.lp-screen,video){height:100%;max-height:none}
+.lp-stage:fullscreen .lp-controls{position:absolute;inset:auto 0 0;background:#171717ef;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.lp-stage:fullscreen.idle:not(:has(:focus-visible)){cursor:none}
+.lp-stage:fullscreen.idle:not(:has(:focus-visible)) video{cursor:none}
+.lp-stage:fullscreen.idle:not(:has(:focus-visible)) .lp-controls{opacity:0;pointer-events:none}
+@container (max-width:599px){
+ .lp-controls{flex-wrap:wrap;padding:0 10px 6px}
+ .lp-track{order:-1;flex-basis:100%}
+}
+@container (max-width:390px){
+ .lp-controls{padding-inline:4px}
+ .lp-track{gap:8px}
+ .lp-controls .lp-jump{display:none}
+}
+@container (max-width:249px){
+ .lp-controls>input{display:none}
+}
+@media (hover:hover) and (pointer:fine){
+ .lp-controls button:enabled:hover,.lp-speed:hover{background:#ffffff24}
+ .lp-stage .lp-cover:hover{background:#000}
+ .lp-controls input:enabled:hover{background-size:100% 6px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .lp-controls{transition:opacity 150ms ease-out}
+}
+@media (forced-colors:active){
+ .lp-controls input{appearance:auto}
+ .lp-stage button{border:1px solid ButtonText}
+}

@@ -32,7 +32,7 @@ export function WeekPlan({ plan, courses, update }: { plan: Plan; courses: Cours
         <input aria-label={day} name={day} type="number" inputMode="numeric" min="0" max="500" required defaultValue={original.goals[i]} />
       </label>)}
     </div>
-    <p class="hint">A standard lesson has 12 steps. Each coding exercise, check or review counts as one. Set a day to 0 to rest from new lessons.</p>
+    <p class="hint">A standard lesson has 12 steps. Each block in a mixed lesson, coding exercise, check or review counts as one. Set a day to 0 to rest from new lessons.</p>
     <h2 class="section-title">Course priority</h2>
     <p class="hint">Due reviews and independent checks come first. Higher priority moves a course up the queue.</p>
     {!courses.length && <a class="subtle" href="app.html?courses">Choose courses →</a>}

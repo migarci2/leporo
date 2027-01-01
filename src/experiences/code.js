@@ -14,27 +14,33 @@ const validStep = step => fields(step, ['type', 'title', 'body', 'cases', 'solut
 const maxLength = 16384;
 const source = s => typeof s === 'string' && s.length <= maxLength;
 const display = x => Array.isArray(x) ? '[' + x.map(v => JSON.stringify(v)).join(', ') + ']' : JSON.stringify(x);
+const validLanguages = ids => list(ids, id => text(id) && Object.hasOwn(languages, id)) && new Set(ids).size === ids.length;
 
 export const code = {
   id: 'code',
   name: 'Code',
   fields: ['languages'],
+  validStep,
+  validLanguages,
   validate({steps, held, languages: ids}) {
-    return list(ids, id => text(id) && Object.hasOwn(languages, id)) && new Set(ids).size === ids.length
+    return validLanguages(ids)
       && steps.length <= 24 && validStep(held)
       && steps.every(s => validStep(s) && JSON.stringify(s.body) !== JSON.stringify(held.body));
   },
   graded: () => true,
   canOpen: () => true,
-  validAnswer(_, answer, lesson) {
-    return fields(answer, ['language', 'source', 'passed']) && lesson.languages.includes(answer.language)
-      && source(answer.source) && typeof answer.passed === 'boolean';
+  validAnswer(step, answer, lesson) {
+    return fields(answer, ['language', 'source', 'passed', 'output']) && lesson.languages.includes(answer.language)
+      && source(answer.source) && typeof answer.passed === 'boolean'
+      && (step.id && answer.passed ? JSON.stringify(answer.output) === JSON.stringify(step.cases[0].expected)
+        : answer.output === undefined);
   },
   validDraft(_, draft, lesson) {
     return fields(draft, ['language', 'sources']) && lesson.languages.includes(draft.language)
       && fields(draft.sources, lesson.languages) && Object.values(draft.sources).every(source);
   },
   correct: (_, answer) => answer.passed,
+  output: (_, answer) => answer.output,
   heading: step => step.title,
   start: previous => previous ? {language: previous.language, sources: {}} : null,
   render: renderCode
@@ -61,7 +67,7 @@ function renderCode({card, head, prose, lesson, step, active, open, answer, draf
   const field = make('textarea'), numbers = make('div', 'lines'), panel = make('div', 'source');
   const feedback = make('div', 'feedback'), solution = make('div', 'prose solution');
   let language = answer?.language ?? draft?.language ?? lesson.languages[0];
-  const sources = draft?.sources ?? {};
+  const sources = {...draft?.sources};
   picker.setAttribute('aria-label', 'Programming language');
   for (const id of lesson.languages) picker.append(new Option(languages[id].name, id));
   picker.value = language;
@@ -140,8 +146,9 @@ function renderCode({card, head, prose, lesson, step, active, open, answer, draf
       go.click();
     }
   };
-  function finish(passed) {
+  function finish(passed, firstResult) {
     const result = {language, source: field.value, passed};
+    if (passed && step.id) result.output = JSON.parse(firstResult);
     submit(result);
     note.remove();
     const next = settle(result);
@@ -186,7 +193,7 @@ function renderCode({card, head, prose, lesson, step, active, open, answer, draf
     const all = passed === step.cases.length;
     feedback.replaceChildren(make('p', 'verdict ' + (all ? 'right' : 'wrong'), passed + ' of ' + step.cases.length + ' cases passed.'), cases);
     if (result.log) feedback.append(make('pre', 'console', result.log));
-    if (all || check) finish(all);
+    if (all || check) finish(all, result.results[0]);
     else {
       skip.hidden = false;
       showReasoning(feedback, go);
