@@ -1,5 +1,6 @@
 {
   "title": "Least squares through the origin",
+  "requires": ["projection"],
   "steps": [
     {
       "type": "text",
@@ -206,5 +207,41 @@
       "The old gain was one unit away from the optimum, so the reduction is 1² · 14 = 14.",
       "You can check directly. The old residuals (3, 2, 1) gave an error of 17. The new residuals (1, −1, 1) give 3. The difference is 14."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "A scale must read zero when empty. For loads x = (2, 1, 1) it displays y = (7, 1, 3). Which residual vector y − bx remains after fitting the least squares gain b?"
+      ],
+      "options": [
+        "(1, −2, 0)",
+        "(−1, 2, 0)",
+        "(6, 3, 3)",
+        "(3, −1, 1)"
+      ],
+      "answer": 0,
+      "solution": [
+        "Project the readings onto the load vector. The gain is (14 + 1 + 3) ÷ (4 + 1 + 1) = 3.",
+        "The fitted readings are (6, 3, 3). Subtract them from (7, 1, 3) to get (1, −2, 0). The weighted residuals sum to 2 · 1 − 2 + 0 = 0."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Rounding an optimal gain by 0.5 adds 3.5 to the residual sum of squares. A new chip stores a gain just 0.1 away from the same optimum. How much extra squared error does the new chip introduce?"
+      ],
+      "options": [
+        "0.7",
+        "0.035",
+        "0.14",
+        "3.36"
+      ],
+      "answer": 2,
+      "solution": [
+        "The extra error is h²(xᵀx), where h is the change in gain. The inputs stay fixed, so only h² changes.",
+        "The new gain misses by one fifth as much. Its extra error is one twenty-fifth of the old cost, or 3.5 ÷ 25 = 0.14."
+      ]
+    }
+  ]
 }

@@ -24,6 +24,7 @@ export interface Step {
   solution?: string[];
 }
 export interface Lesson extends Entry {
+  requires?: string[];
   experience?: 'standard' | 'code' | 'mixed';
   languages?: Language[];
   steps: Step[];
@@ -33,10 +34,15 @@ export interface Lesson extends Entry {
 interface Progress {
   at: number;
   check: boolean;
+  review?: boolean;
   variant?: number;
   answers: Record<number, unknown>;
   reviewAt?: number;
   updatedAt?: number;
+  attemptedAt?: number;
+  streak?: number;
+  drills?: number;
+  drill?: { at: number };
 }
 export interface Library {
   courses: Record<string, Entry & { units: string[] }>;
@@ -66,7 +72,12 @@ declare global {
     saveCopy(data: Copy, previous?: Copy): void;
     readCopy(id: string): Copy;
     progressKey(id: string, copy?: string): string;
-    progress(lesson: Lesson, id: string, copy?: string): Progress | null;
+    prerequisiteOrder(lessons: Record<string, { requires?: string[] }>): string[];
+    studyStatus(lessons: Library['lessons'], copy?: string): Map<string, {
+      saved: Progress | null; passed: boolean; mastered: boolean; fluent: boolean; missing: string[];
+    }>;
+    points(saved: Progress | null): number;
+    practiceSteps(lesson: Lesson, saved: Progress): Step[];
   };
 }
 
@@ -105,43 +116,50 @@ export function lessonFormat(lesson: Lesson) {
 }
 
 function schedule(data: Copy, local: boolean, now: number) {
+  const status = LeporoCourses.studyStatus(data.lessons, local ? data.course : undefined);
   const lessons = lessonIds(data).map(id => {
     const lesson = data.lessons[id];
-    let saved: Progress | null = null;
-    try { saved = LeporoCourses.progress(lesson, id, local ? data.course : undefined); }
-    catch { /* Storage is optional. The reader can run in memory. */ }
+    const { saved, passed, mastered, fluent, missing } = status.get(id)!;
+    const practice = saved && !saved.check && saved.at === lesson.steps.length ? LeporoCourses.practiceSteps(lesson, saved) : [];
     const assessment = LeporoCourses.assessment(lesson, saved?.variant);
     const plugin = LeporoCourses.experience(lesson, assessment);
     const completed = saved?.check && saved.at === 1 ? saved : null;
-    const passed = !!completed && plugin.correct(assessment, completed.answers[0]);
-    const reviewAt = completed ? completed.reviewAt || 0 : saved?.variant ? 0 : Infinity;
+    const reviewAt = completed ? completed.reviewAt || 0 : saved?.review || saved?.variant ? 0 : Infinity;
     const mode = reviewAt <= now ? 'review' : completed ? (passed ? 'done' : 'missed')
+      : practice.length ? 'repair'
       : saved?.check || saved?.at === lesson.steps.length ? 'check'
       : saved ? 'resume' : 'learn';
-    const action = mode === 'review' ? '&review=1' : mode === 'check' ? '&check=1' : '';
-    const href = 'lesson.html?lesson=' + id + '&from=' + (local ? 'copy/' : 'app/') + data.course + action;
+    const action = mode === 'review' ? '&review=1' : mode === 'check' ? '&check=1' : mode === 'repair' ? '&practice=1' : '';
+    const link = 'lesson.html?lesson=' + id + '&from=' + (local ? 'copy/' : 'app/') + data.course;
     const label = mode === 'resume' ? 'Step ' + (saved!.at + 1) + ' of ' + lesson.steps.length :
+      mode === 'repair' ? 'Correct mistakes' :
       mode === 'missed' ? 'Try again ' + date(reviewAt) : mode === 'done' ? 'Review ' + date(reviewAt) :
       mode === 'review' ? 'Review due' : mode === 'check' ? 'Independent check' : 'New';
-    const remaining = mode === 'learn' ? lesson.steps.length : mode === 'resume' ? lesson.steps.length - saved!.at : 1;
+    const remaining = mode === 'learn' ? lesson.steps.length : mode === 'resume' ? lesson.steps.length - saved!.at :
+      mode === 'repair' ? practice.length - (saved?.drill?.at || 0) : 1;
     let task = plugin;
-    if (mode === 'learn' || mode === 'resume') task = LeporoCourses.experience(lesson);
+    if (mode === 'learn' || mode === 'resume' || mode === 'repair') task = LeporoCourses.experience(lesson);
     if (mode === 'review' && completed) {
       const variant = LeporoCourses.nextVariant(lesson, completed);
       task = LeporoCourses.experience(lesson, LeporoCourses.assessment(lesson, variant));
     }
     return { id, title: lesson.title, experience: task.id === 'standard' || task.id === 'mixed' ? '' : task.name, format: lessonFormat(lesson),
-      label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
+      label, mode, href: link + action, practice: link + '&practice=1', reviewAt, passed, mastered, fluent, missing,
+      requires: lesson.requires || [], streak: saved?.streak || 0, xp: LeporoCourses.points(saved), practiced: !!saved?.drills, practicing: !!saved?.drill,
+      remaining, updatedAt: saved?.updatedAt || 0, attemptedAt: saved?.attemptedAt || 0 } as const;
   });
-  const firstReview = lessons.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
-  const next = firstReview.reviewAt <= now ? firstReview :
-    lessons.find(l => l.mode === 'missed') || lessons.find(l => l.mode === 'check') || lessons.find(l => l.mode === 'resume') ||
-    lessons.find(l => l.mode === 'learn') || firstReview;
+  const ready = lessons.filter(l => !l.missing.length);
+  const firstReview = ready.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
+  const next = firstReview.reviewAt <= now ? firstReview : ready.find(l => l.mode === 'check') ||
+    ready.find(l => l.mode === 'repair') || ready.find(l => l.mode === 'missed' && !l.practiced) ||
+    ready.find(l => l.mode === 'resume') || ready.find(l => l.mode === 'learn') || firstReview;
   return { lessons, next };
 }
 
 export function date(time: number) {
-  return new Date(time).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+  const date = new Date(time);
+  return date.toLocaleDateString('en', { month: 'short', day: 'numeric',
+    year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 
 export function library(now: number) {

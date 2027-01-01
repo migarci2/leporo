@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "check": "astro check && node scripts/build.mjs --check",
     "dev": "astro dev",
-    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node tests/workspace.cjs && node tests/editor.cjs && node tests/activity.cjs && node tests/experiences.cjs && node tests/mixed.cjs && node tests/capture.cjs && node tests/web.cjs && node tests/graph.cjs",
+    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node tests/workspace.cjs && node tests/editor.cjs && node tests/activity.cjs && node tests/learning.cjs && node tests/experiences.cjs && node tests/mixed.cjs && node tests/capture.cjs && node tests/web.cjs && node tests/graph.cjs",
     "test:extension": "node tests/extension.cjs"
   },
   "dependencies": {

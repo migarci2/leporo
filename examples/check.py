@@ -1,6 +1,7 @@
 """Validate the course sources and keep the two offline readers in sync."""
 
 import argparse
+from graphlib import CycleError, TopologicalSorter
 import json
 import math
 from pathlib import Path
@@ -10,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = ("courses", "units", "lessons")
-LESSON_FIELDS = ("title", "experience", "languages", "steps", "held", "reviews")
+LESSON_FIELDS = ("title", "requires", "experience", "languages", "steps", "held", "reviews")
 EXERCISES = ("question", "code", "trajectory")
 # Read installed adapters from the trusted checkout, never the imported course directory.
 LANGUAGES = set(json.loads((ROOT / "src/experiences/languages.json").read_text(encoding="utf-8")))
@@ -159,8 +160,12 @@ def validate(lesson):
     assert mode in ("standard", "code", "mixed"), "Unknown lesson experience"
     steps = lesson["steps"]
     assert strings([lesson["title"]]) and isinstance(steps, list) and 1 <= len(steps) <= 24
+    if "requires" in lesson:
+        refs = lesson["requires"]
+        assert isinstance(refs, list) and refs and all(map(slug, refs)) and len(refs) == len(set(refs)), \
+            "Expected distinct prerequisite lesson IDs"
     if "reviews" in lesson:
-        assert mode == "mixed" and isinstance(lesson["reviews"], list) and 1 <= len(lesson["reviews"]) <= 8
+        assert isinstance(lesson["reviews"], list) and 1 <= len(lesson["reviews"]) <= 8
     checks = [lesson["held"], *lesson.get("reviews", [])]
     plugins, sources = set(), {}
     for i, step in enumerate([*steps, *checks]):
@@ -191,16 +196,17 @@ def validate(lesson):
     if mode == "standard":
         assert [s["type"] for s in steps] == ["text", "example", "question", "question"] * 3
         assert strings(steps[0]["method"])
-        held = lesson["held"]
-        assert all(q["body"] != held["body"] or q.get("table") != held.get("table")
-                   for q in practice), "The check must be new"
-    else:
-        assert mode != "mixed" or len(plugins) >= 2, "A mixed lesson needs two different plugins"
-        seen = {tuple(step["body"]) for step in steps}
-        for step in checks:
-            body = tuple(step["body"])
-            assert body not in seen, "Checks and reviews need fresh prompts"
-            seen.add(body)
+    if mode == "mixed":
+        assert len(plugins) >= 2, "A mixed lesson needs two different plugins"
+
+    def prompt(step):
+        return (step["body"], step.get("table")) if mode == "standard" else step["body"]
+
+    seen = [prompt(step) for step in steps]
+    for step in checks:
+        key = prompt(step)
+        assert key not in seen, "Checks and reviews need fresh prompts"
+        seen.append(key)
     return [*practice, *checks]
 
 
@@ -231,11 +237,25 @@ def validate_library(library):
             refs = entry.get(children)
             if not strings(refs) or len(refs) != len(set(refs)) or not set(refs) <= library[children].keys():
                 raise ValueError(f"Broken or duplicate {children} link in {name}")
+    graph = {}
     for name, lesson in library["lessons"].items():
         try:
             validate(lesson)
         except (KeyError, TypeError, IndexError, ValueError, AssertionError) as error:
             raise ValueError(f"Check {name}.json: {str(error) or 'invalid lesson structure'}") from error
+        graph[name] = lesson.get("requires", [])
+        if not set(graph[name]) <= library["lessons"].keys():
+            raise ValueError(f"Unknown prerequisite in {name}.json")
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as error:
+        raise ValueError("Prerequisite loop: " + " → ".join(error.args[1])) from error
+    for course, item in library["courses"].items():
+        ids = {name for unit in item["units"] for name in library["units"][unit]["lessons"]}
+        for name in ids:
+            for previous in graph[name]:
+                if previous not in ids:
+                    raise ValueError(f"Include {previous} in {course} as a prerequisite of {name}.")
     return library
 
 

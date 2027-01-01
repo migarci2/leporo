@@ -18,14 +18,14 @@ export function Icon({name}: {name: keyof typeof paths}) {
     aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d={paths[name]} /></svg>;
 }
 
-const tabs = { today: 'Today', courses: 'Courses', reviews: 'Reviews', plan: 'Plan', graph: 'Graph' };
+const tabs = { today: 'Today', courses: 'Courses', plan: 'Plan', graph: 'Graph' };
 export type Tab = keyof typeof tabs;
 export type Update = (changes: Partial<Plan>) => boolean;
 export type Week = ReturnType<typeof week>;
 export const nameOf = (course: Course) => course.entry.title + (course.local ? ' · My copy' : '');
 
-export function Header({ tab, courses, selected, due }: {
-  tab: Tab; courses: Course[]; selected?: Course; due: number;
+export function Header({ tab, courses, selected }: {
+  tab: Tab; courses: Course[]; selected?: Course;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -62,7 +62,7 @@ export function Header({ tab, courses, selected, due }: {
       <nav aria-label="Study">
         {(Object.keys(tabs) as Tab[]).map(id => <a key={id} href={id === 'today' ? 'app.html' : 'app.html?' + id}
           aria-current={tab === id ? 'page' : undefined}>
-          <Icon name={id} /><span>{tabs[id]}{id === 'reviews' && !!due && <b class="due">{due}</b>}</span>
+          <Icon name={id} /><span>{tabs[id]}</span>
         </a>)}
       </nav>
       <a class="community-link" href="community.html" aria-label="Community"><Icon name="people" /><span>Community</span></a>
@@ -74,6 +74,13 @@ export function Sidebar({ courses, plan, days, update, tab }: {
   courses: Course[]; plan: Plan; days: Week; update: Update; tab: Tab;
 }) {
   const goal = plan.goals[days.index], current = days.today.steps;
+  const skills = new Map<string, Course['next']>();
+  for (const course of courses) for (const task of course.lessons) {
+    skills.set(LeporoCourses.progressKey(task.id, course.local ? course.id : undefined), task);
+  }
+  const unique = [...skills.values()];
+  const xp = unique.reduce((sum, task) => sum + task.xp, 0);
+  const fluent = unique.filter(task => task.fluent).length;
   return <aside aria-label="Study progress" class="study-side" id="progress">
     <a class="daily" href="app.html?plan">
       <div class="pair"><h2>Daily goal</h2><span>{goal ? current + ' / ' + goal + ' steps' : 'Rest day'}</span></div>
@@ -88,6 +95,11 @@ export function Sidebar({ courses, plan, days, update, tab }: {
         </span>)}
       </div>
     </a>
+    {!!unique.length && <details class="rewards">
+      <summary><strong>{xp} XP</strong> · {fluent} of {unique.length} skills fluent</summary>
+      <p>10 XP per check or review passed. Three in a row earn 5 extra XP until the next miss.</p>
+      <p>Shared lessons count once across active courses.</p>
+    </details>}
     <div class="side-courses">
       <div class="pair"><h2>{tab === 'today' ? 'Study today' : 'My courses'}</h2>
         <a href={tab === 'courses' ? 'app.html?new' : 'app.html?courses'}>{tab === 'courses' ? '+ New' : 'Manage →'}</a>
@@ -105,8 +117,6 @@ export function Sidebar({ courses, plan, days, update, tab }: {
             }} />{info}
         </label> : <a class="subject" key={c.key} href={c.href}>{info}</a>;
       })}
-      <p class="side-note">{!courses.length ? 'Add a course or restore an archived one.' :
-        tab === 'today' ? 'Uncheck a course to skip it for today.' : 'Progress counts checks passed.'}</p>
     </div>
   </aside>;
 }

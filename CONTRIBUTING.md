@@ -11,11 +11,13 @@ A useful change can be one explanation that helps someone see where they went wr
 
 ## Share a lesson, unit or course
 
+Teach one skill at a time. List its prerequisites in `requires`, include them in the course and use them in the new exercises. Keep the independent check unseen and aim for two fresh problems in `reviews`. See [prerequisites and reviews](docs/experiences.md#prerequisites-and-reviews) for all lesson types.
+
 [Community](https://migarci2.github.io/leporo/community.html#contribute) can prepare a prompt for each kind of contribution. You can also edit the files directly.
 
 - **Standard lesson.** Follow [the lesson guide](IDENTITY.md#the-standard-lesson) and [list-slices.json](examples/list-slices.json). Each of the three sections has a short explanation, a worked example and two questions. Each question needs four distinct options, an `answer` index from 0 to 3 and a worked solution. Write a fresh question for `held`.
 - **Coding lab.** Follow [slice-lab.json](examples/slice-lab.json). Choose installed languages, write input and expected output as JSON and test a solution in each language. Keep a new problem for `held`. The [experience guide](docs/experiences.md) covers the format, media on any step and how to add a plugin.
-- **Mixed lesson.** Follow [paired-angles.json](examples/paired-angles.json) to combine video, reading, questions, code and simulation. The [block guide](docs/experiences.md#combine-experiences) covers sharing results and writing alternate reviews. Try the full sequence with a correct answer and with a skipped exercise. On a browser copy you can replace a video and edit its transcript.
+- **Mixed lesson.** Follow [paired-angles.json](examples/paired-angles.json) to combine video, reading, questions, code and simulation. The [block guide](docs/experiences.md#combine-experiences) covers sharing results between steps. Try the full sequence with a correct answer and with a skipped exercise. On a browser copy you can replace a video and edit its transcript.
 - **Unit.** Add a title and an ordered array of lesson IDs to `units` in [catalog.json](examples/catalog.json).
 - **Course.** Add a title and an ordered array of unit IDs to `courses`. For example, linear regression and dimensionality reduction both reuse `vector-projection`.
 

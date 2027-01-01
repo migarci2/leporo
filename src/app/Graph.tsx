@@ -14,9 +14,9 @@ function Neighborhood({ current, ideas, focus }: { current: Idea; ideas: Map<str
   }
   return <section class="neighborhood" aria-label="Concept connections">
     {neighbors(current.before, 'previous')}
-    <div class="here" key={current.id}>
-      <img alt="" width="40" height="40" src="brand/hare.svg" />
-      {current.title}
+    <div class="here" aria-live="polite">
+      <img key={current.id} alt="" width="40" height="40" src="brand/hare.svg" />
+      <h2>{current.title}</h2>
     </div>
     {neighbors(current.after, 'following')}
   </section>;
@@ -24,9 +24,9 @@ function Neighborhood({ current, ideas, focus }: { current: Idea; ideas: Map<str
 
 function Clipper({ open }: { open: boolean }) {
   return <details class="clipper" open={open}>
-    <summary>Save articles with the Chrome extension</summary>
-    <p>Unzip the extension. Open <code>chrome://extensions</code>, turn on Developer mode, then choose <strong>Load unpacked</strong> and select the folder.</p>
-    <p>Click Leporo on an article or a selected passage. In <strong>Send to</strong>, choose this app before opening your draft.</p>
+    <summary>Save articles from Chrome</summary>
+    <p>Unzip the extension. In <code>chrome://extensions</code>, enable Developer mode, click <strong>Load unpacked</strong> and select the folder.</p>
+    <p>On an article or selection, click Leporo and choose this app under <strong>Send to</strong>.</p>
     <div class="button-row">
       <a class="button" download href="site/leporo-chrome.zip">Download extension ↓</a>
       <a class="subtle" href="web.html">Try an article →</a>
@@ -86,7 +86,7 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
   function remove(source: Reading) {
     try {
       changeReading(source);
-      setMessage('Reading removed. Your lesson progress is unchanged.');
+      setMessage('Reading removed. Lesson progress unchanged.');
       setConfirm(undefined);
       setError('');
     } catch (e) { setError(e instanceof DOMException ? 'Could not remove this reading.' : (e as Error).message); }
@@ -97,7 +97,7 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
       setEditor(undefined);
       if (id) {
         focus(id);
-        setMessage('This reading is in your graph.');
+        setMessage('Saved to graph.');
       } else top();
     }} />
   </section>;
@@ -125,20 +125,25 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
       </div>
       <Neighborhood current={current} ideas={ideas} focus={focus} />
       <div class="insight" aria-live="polite">
-        <h2>{current.title}</h2>
         {current.pages.map(page => <div key={page.url}>
           <p>{page.concepts.find(c => c.id === current.id)?.summary}</p>
           <a class="source" href={page.url} target="_blank" rel="noopener noreferrer">{page.title} ↗</a>
         </div>)}
         {lesson && <div>
           <p>{current.lessons[0].data.lessons[current.id].summary}</p>
+          {!lesson.missing.length && lesson.mode !== 'learn' && <p>
+            <strong>{lesson.mode === 'done' ? (lesson.fluent ? 'Fluent' : 'Check passed') : lesson.label}</strong>
+            {lesson.streak > 0 && ' · ' + lesson.streak + ' in a row'}{!!lesson.xp && ' · ' + lesson.xp + ' XP'}
+          </p>}
           <small>{current.lessons.map(c => c.entry.title).join(' · ')}</small>
-          <a class="source" href={lesson.href + '&return=graph'}>Open lesson →</a>
+          <a class="source" href={lesson.href + '&return=graph'}>{lesson.missing.length ? 'Read ahead' : 'Open lesson'} →</a>
+          {lesson.mastered && lesson.mode === 'done' &&
+            <a class="source" href={lesson.practice + '&return=graph'}>{lesson.practicing ? 'Resume practice' : 'Practice one step'} →</a>}
         </div>}
-        {!lesson && !current.pages.length && <p>This prerequisite has no reading yet. Save a source with the ID <code>{current.id}</code> to connect it.</p>}
+        {!lesson && !current.pages.length && <p>To link a reading, use the concept ID <code>{current.id}</code>.</p>}
       </div>
     </>}
-    <Clipper open={!sources.length} />
+    <Clipper open={!current} />
     {!!sources.length && <section>
       <h2 class="section-title">Saved readings</h2>
       {sources.map(page => <details class="saved-reading" key={page.url}>

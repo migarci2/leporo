@@ -18,7 +18,6 @@ import CloneDialog from '../components/CloneDialog.astro';
     <header id="intro">
       <HareCrowd />
       <h1>Community</h1>
-      <p class="lede">Study a course, clone your own copy or improve an exercise for everyone.</p>
     </header>
     <section class="library" aria-label="Library">
       <nav id="shelves" class="shelves" aria-label="Browse by">
@@ -70,8 +69,7 @@ import CloneDialog from '../components/CloneDialog.astro';
     </section>
     <section id="contribute">
       <img src="brand/art/hares.svg" width="512" height="73" alt="">
-      <h2>Make a contribution.</h2>
-      <p class="lede">Try a change, compare it with the original and prepare a pull request with your agent or the CLI.</p>
+      <h2>Contribute</h2>
       <div class="contributions" role="group" aria-label="Contribution type">
         <button type="button" aria-pressed="true" data-kind="exercise">Exercise</button>
         <button type="button" aria-pressed="false" data-kind="lesson">Lesson</button>
@@ -81,19 +79,19 @@ import CloneDialog from '../components/CloneDialog.astro';
       <div id="exercise-start">
         <label for="lesson-choice">Lesson</label>
         <select id="lesson-choice"></select>
-        <button type="button" class="button primary" id="open-editor">Edit an exercise <span aria-hidden="true">→</span></button>
+        <button type="button" class="button primary" id="open-editor">Edit exercise <span aria-hidden="true">→</span></button>
       </div>
       <div id="agent-start" hidden>
-        <label id="format-choice" hidden>Learning experience
+        <label id="format-choice" hidden>Lesson format
           <select id="experience"></select>
         </label>
         <label for="topic">What should someone learn?</label>
         <input id="topic" type="text" maxlength="160" placeholder="How to count a bar of music">
-        <button class="button primary" type="button" id="copy-brief">Copy prompt for your agent</button>
+        <button class="button primary" type="button" id="copy-brief">Copy agent prompt</button>
         <p class="status" role="status"></p>
         <textarea readonly aria-label="Contribution prompt" rows="6" hidden></textarea>
       </div>
-      <a class="source" href="https://github.com/migarci2/leporo/blob/main/CONTRIBUTING.md">How to contribute on GitHub <span aria-hidden="true">↗</span></a>
+      <a class="source" href="https://github.com/migarci2/leporo/blob/main/CONTRIBUTING.md">GitHub contribution guide <span aria-hidden="true">↗</span></a>
     </section>
   </main>
   <footer>

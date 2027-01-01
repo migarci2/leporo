@@ -62,6 +62,7 @@ function outline(data?: Copy) {
     for (const key of unit.lessons) {
       const lesson = data.lessons[key];
       lines.push(lesson.title, lesson.summary, lesson.stamp, LeporoCourses.experience(lesson).name, languageNames(lesson));
+      if (lesson.requires) lines.push('Requires ' + lesson.requires.join(', '));
     }
   }
   return lines.filter(Boolean);
@@ -129,15 +130,14 @@ export function Proposals({params}: {params: URLSearchParams}) {
   const course = repo === 'migarci2/leporo' ? 'community.html#courses/' + id : 'app.html?repo=' + repo + '&course=' + id;
   return <>
     <a class="back" href={number ? index : course}>← {number ? 'Pull requests' : 'Course'}</a>
-    <h1 class="course-title">{result?.proposal?.title || 'Pull requests'}</h1>
+    <h1 class="course-title">{result?.proposal?.title || 'Open pull requests'}</h1>
     <p class="revision">{repo} · {id}{result?.sha && ' · ' + result.sha.slice(0, 7)}</p>
     {failed ? <p role="alert" class="problem">Couldn’t load the public revisions. Check this proposal on GitHub.</p>
       : !result ? <p role="status">Reading public proposals…</p>
       : result.list ? result.list.length ?
-        <><p>Recent open requests in this repository. Choose one to see what changes in this course.</p>
-          {result.list.map(pr => <a class="row remote" key={pr.number} href={index + '&pull=' + pr.number}>
-            <span><strong>{pr.title}</strong><small>#{pr.number} · {pr.user.login}</small></span><span aria-hidden="true">→</span>
-          </a>)}</> : <p>No open pull requests in this repository.</p>
+        result.list.map(pr => <a class="row remote" key={pr.number} href={index + '&pull=' + pr.number}>
+          <span><strong>{pr.title}</strong><small>#{pr.number} · {pr.user.login}</small></span><span aria-hidden="true">→</span>
+        </a>) : <p>No open pull requests in this repository.</p>
         : <Changes before={result.before} after={result.after} />}
     <a class="text-link" href={'https://github.com/' + repo + (number ? '/pull/' + number : '/pulls')}>
       {number ? 'Review on GitHub' : 'All pull requests on GitHub'} ↗

@@ -38,11 +38,10 @@ export function Courses({ courses, plan, update }: Props & { courses: Course[] }
     <div class="page-title"><h1>Courses</h1>
       <div class="button-row"><a href="app.html?add" class="button">Import</a><a href="app.html?new" class="button primary">+ New course</a></div>
     </div>
-    <p class="intro">Open a course to study, edit its outline or download a copy.</p>
-    {active.length ? <ul class="shelf">{active.map(row)}</ul> : <p class="empty">No active courses. Create one or restore a course below.</p>}
+    {active.length ? <ul class="shelf">{active.map(row)}</ul> : <p class="empty">No active courses.</p>}
     {!!archived.length && <section>
       <h2 class="section-title">Archived</h2>
-      <p class="hint">These courses stay out of your plan. Your progress and edits are saved.</p>
+      <p class="hint">Progress and edits are saved.</p>
       <ul class="shelf">{archived.map(row)}</ul>
     </section>}
     <a class="text-link" href="community.html">Explore Community →</a>
@@ -61,7 +60,7 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
     <div class="course-name"><Stamp course={course} /><h1>{entry.title}</h1></div>
     {entry.summary && <p class="intro">{entry.summary}</p>}
     {notice && <p role="status">{notice}</p>}
-    {plan.archived.includes(course.key) && <p class="hint">Archived. Restore this course to include it in your plan.</p>}
+    {plan.archived.includes(course.key) && <p class="hint">Archived · Outside your plan</p>}
     <CourseStart course={course} />
     <h2 class="section-title">Course outline</h2>
     <div class="units">
@@ -74,7 +73,9 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
           {rows.map(row => <a key={row.id} href={row.href} class="row lesson">
             <span class={'dot ' + row.mode} aria-hidden="true" /><span>{row.title}
               {row.format && <small>{row.format}</small>}
-            </span><small>{row.label} →</small>
+              {row.missing.length > 0 && <small>First pass {row.missing.map(id => byId.get(id)!.title).join(' and ')}</small>}
+              {row.mastered && !!row.streak && <small>{row.fluent ? 'Fluent' : row.streak + ' of 3 recalls'} · {row.xp} XP</small>}
+            </span><small>{row.missing.length ? 'Read ahead' : row.label} →</small>
           </a>)}
         </details>;
       })}
@@ -85,7 +86,6 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
       {!local && !plan.archived.includes(course.key) && <a href={'app.html?graph&concept=' + course.next.id}>View in graph</a>}
       <a download={id + '.leporo.json'} href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data))}>Download course</a>
     </div>
-    <p class="hint">{local ? 'Your copy lives in this browser. The download leaves out your answers.' :
-      'Lessons shared by several courses keep the same progress.'}</p>
+    {local && <p class="hint">Browser copy · Downloads exclude answers.</p>}
   </>;
 }

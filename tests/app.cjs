@@ -54,20 +54,23 @@ const key = 'leporo.projection.preview.v1';
     await page.locator('#steps a').click();
     assert.match(await page.locator('#start').innerText(), /Take the check/);
     await page.click('#start');
-    await page.locator('#steps .option').first().waitFor();
+    await page.getByText('Show choices').waitFor();
+    assert(!await page.locator('#steps .option').first().isVisible());
     assert.equal(await page.locator('#steps section').count(), 1);
-    async function check(choice, interval) {
+    async function check(choice, interval, correct) {
       await page.keyboard.press(String(choice + 1));
       await page.keyboard.press('Enter');
       await page.keyboard.press('Enter');
-      await page.getByText('Independent check complete').waitFor();
+      await page.getByText(/Next review ·/).waitFor();
+      assert.equal(await page.locator('#steps section').count(), 1);
+      assert.equal(await page.locator('.verdict.right').count(), Number(correct));
       const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
       assert.equal(saved.intervalDays, interval);
       assert(Math.abs(saved.reviewAt - saved.updatedAt - interval * 86400000) < 1000);
       await page.locator('#steps a').click();
       await page.locator('#start').waitFor();
     }
-    await check(item.held.answer, 2);
+    await check(item.held.answer, 2, true);
     assert.match(await page.locator('#start').getAttribute('href'), /lesson=pca/);
     await page.evaluate(k => {
       const saved = JSON.parse(localStorage.getItem(k));
@@ -77,8 +80,9 @@ const key = 'leporo.projection.preview.v1';
     await goto('app.html?course=' + course);
     assert.match(await page.locator('#start').innerText(), /Review now/);
     await page.click('#start');
-    await page.locator('#steps .option').first().waitFor();
-    await check((item.held.answer + 1) % 4, 1);
+    await page.getByText('Show choices').click();
+    assert((await page.locator('#steps').innerText()).includes('A cart moves'));
+    await check((item.reviews[0].answer + 1) % 4, 1, false);
     assert.match(await page.locator('#start').innerText(), /Review solution/);
     const before = await page.evaluate(k => localStorage.getItem(k), key);
     await goto('community.html#courses/' + course);

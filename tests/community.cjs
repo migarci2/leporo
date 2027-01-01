@@ -431,6 +431,13 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     assert.deepEqual(await page.evaluate(() => LEPORO_LIBRARY.lessons['paired-angles']), mixed);
     console.log('Mixed previews, separate checks and reviews, linked exercises and video replacement passed');
 
+    for (const from of ['home', 'focus', 'reuse', 'untrusted']) {
+      await page.goto(root + 'lesson.html?lesson=projection&from=' + from);
+      assert.equal(await page.locator('#steps section').count(), 2);
+      const back = await page.locator('#pause a').getAttribute('href');
+      assert.equal(back, from === 'untrusted' ? 'community.html#lessons/projection' :
+        'index.html' + (from === 'home' ? '' : '#' + from));
+    }
     await page.goto(root + 'community.html#lessons/least-squares');
     const example = original.lessons['least-squares'];
     await page.click('#read');
@@ -440,22 +447,30 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
       if (step.type !== 'text') await page.keyboard.press('Enter');
       await page.keyboard.press('Enter');
     }
+    assert(!await page.getByText('Open independent check').count());
+    await page.getByRole('button', { name: 'Open Orthogonal projection onto a line' }).click();
+    await page.getByText('Show solution').waitFor();
+    const projection = original.lessons.projection;
+    for (const step of projection.steps.slice(1)) {
+      if (step.type === 'question') await page.keyboard.press(String(step.answer + 1));
+      if (step.type !== 'text') await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+    }
+    await page.getByRole('button', { name: 'Open independent check' }).click();
+    await page.keyboard.press(String(projection.held.answer + 1));
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.goto(root + 'community.html#lessons/least-squares');
+    await page.click('#read');
     await page.getByRole('button', { name: 'Open independent check' }).click();
     assert((await page.locator('#steps').innerText()).includes(example.held.body[0]));
     await page.keyboard.press(String((example.held.answer + 1) % 4 + 1));
     await page.keyboard.press('Enter');
     assert(await page.locator('.verdict.wrong').isVisible());
     await page.keyboard.press('Enter');
-    await page.getByRole('heading', { name: 'Independent check complete' }).waitFor();
+    await page.getByText(/Next review ·/).waitFor();
     await goBack();
     assert.equal(await page.locator('#entry-title').innerText(), example.title);
-    for (const from of ['home', 'focus', 'reuse', 'untrusted']) {
-      await page.goto(root + 'lesson.html?lesson=projection&from=' + from);
-      assert.equal(await page.locator('#steps section').count(), 2);
-      const back = await page.locator('#pause a').getAttribute('href');
-      assert.equal(back, from === 'untrusted' ? 'community.html#lessons/projection' :
-        'index.html' + (from === 'home' ? '' : '#' + from));
-    }
     await page.goto(root + 'lesson.html?lesson=__proto__');
     assert.equal(await page.locator('#paused-title').innerText(), 'Lesson unavailable');
     assert(await page.locator('#reader').isHidden());

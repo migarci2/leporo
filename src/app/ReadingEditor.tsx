@@ -78,7 +78,7 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
   const cancel = <button type="button" class="subtle" onClick={() => finish()}>Cancel</button>;
   if (excerpt !== undefined) return <>
     <h1>Review passage</h1>
-    <p class="intro">Check what you want to send. Gemini will receive this title and passage through your local server. API charges may apply.</p>
+    <p class="intro">Your local server will send this title and passage to Gemini. API charges may apply.</p>
     <label>Article title<input value={title} required maxLength={200} disabled={waiting}
       onInput={e => setDraft({ ...draft, title: e.currentTarget.value })} /></label>
     <label>Passage<textarea rows={10} value={excerpt} maxLength={12000} disabled={waiting}
@@ -95,8 +95,8 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
     <h1>{editing ? 'Edit reading' : 'Review reading'}</h1>
     <p class="intro">{provenance[via]} · <a href={url} target="_blank" rel="noopener noreferrer">{url} ↗</a></p>
     {!editing && existing && <div class="notice">
-      {unchanged ? 'This reading is already in your graph.' : appended ? 'Your saved concepts are included below.' :
-        'A reading from this address is already saved. Updating it replaces the saved version, including any edits.'}
+      {unchanged ? 'Already saved.' : appended ? 'Includes your saved concepts.' :
+        'Updating this reading replaces your saved copy, including your edits.'}
       <details>
         <summary>See saved version</summary>
         {existing.concepts.map(c => <p key={c.id}><strong>{c.title}</strong> · {c.summary}</p>)}
@@ -108,7 +108,7 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
     </div>}
     {expanded ? <>
       <label>Article title<input required maxLength={200} value={title} onInput={e => edit({ title: e.currentTarget.value })} /></label>
-      <p class="hint">A matching ID links this idea to an existing concept. Change the ID to keep it separate.</p>
+      <p class="hint">Matching IDs link concepts. Use a new ID to keep a concept separate.</p>
     </> : <h2 class="reading-title">{title}</h2>}
     {concepts.map((c, i) => {
       const known = ideas.get(c.id);
@@ -119,7 +119,7 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
         {!!connections.length && <p class="match">Builds on <strong>{connections.join(' · ')}</strong></p>}
       </>;
       if (!expanded) return <div key={keys[i]} class="reading-preview">
-        <strong>{c.title}</strong>
+        {(concepts.length > 1 || c.title !== title) && <strong>{c.title}</strong>}
         <p>{c.summary}</p>
         {links}
       </div>;
@@ -153,7 +153,6 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
       setKeys([...keys, Math.max(...keys) + 1]);
       requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.reading-editor fieldset:last-of-type input')?.focus());
     }}>+ Add concept</button>}
-    {!expanded && <p class="hint">Saving a reading leaves lesson progress unchanged.</p>}
     {alert}
     <div class="button-row">
       <button class="button primary" type="submit">{unchanged ? 'View in graph' : existing ? 'Update reading' : 'Save to graph'}</button>

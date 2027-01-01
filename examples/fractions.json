@@ -221,5 +221,41 @@
       "The whole is the set of 63 patterned sheets. Divide it into 7 equal groups to get 63 ÷ 7 = 9 sheets per group.",
       "The artist cuts 4 of these groups, or 4 × 9 = 36 patterned sheets. The 28 plain sheets stay out of the calculation."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "A gardener sows 84 seeds. After a week, 5/7 of them have sprouted. How many seeds have sprouted?"
+      ],
+      "options": [
+        "12 seeds",
+        "60 seeds",
+        "24 seeds",
+        "72 seeds"
+      ],
+      "answer": 1,
+      "solution": [
+        "Divide the seeds into seven equal groups. Each group has 84 ÷ 7 = 12 seeds. Five groups of 12 give 60 sprouts.",
+        "The other two groups account for the 24 seeds still waiting to sprout."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A field notebook contains 80 sketches and 16 maps. An artist has labeled 3/8 of the sketches. How many sketches still need labels?"
+      ],
+      "options": [
+        "30 sketches",
+        "60 sketches",
+        "10 sketches",
+        "50 sketches"
+      ],
+      "answer": 3,
+      "solution": [
+        "Use the 80 sketches as the whole. Each eighth contains 80 ÷ 8 = 10 sketches.",
+        "Three eighths already have labels. That leaves five eighths, or 5 × 10 = 50 sketches."
+      ]
+    }
+  ]
 }

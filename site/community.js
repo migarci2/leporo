@@ -58,7 +58,7 @@ function courseLessons(course) {
 }
 
 function numbers(group, item) {
-  if (group === 'lessons') return count(practice(item).length, 'exercise') + ' · 1 independent check';
+  if (group === 'lessons') return count(practice(item).length, 'exercise');
   const ids = group === 'courses' ? courseLessons(item) : item.lessons;
   return (group === 'courses' ? count(item.units.length, 'unit') + ' · ' : '') + count(ids.length, 'lesson')
     + ' · ' + count(ids.reduce((n, key) => n + practice(library.lessons[key]).length, 0), 'exercise');
@@ -93,9 +93,11 @@ function sample(id, path, selected, edited) {
     for (const [i, button] of sequence.querySelectorAll('button').entries()) {
       button.setAttribute('aria-current', i === index ? 'step' : 'false');
     }
-    $('example-title').textContent = step.type === 'code' ? step.title + ' · ' +
+    const title = step.type === 'code' ? step.title + ' · ' +
       lesson.languages.map(language => LeporoCourses.languages[language].name).join(' / ') :
-      mixed ? step.title || 'Question' : selected ? 'Worked example' : step.title;
+      mixed ? step.title || '' : selected ? 'Worked example' : step.title;
+    $('example-title').textContent = title;
+    $('example-title').hidden = !title;
     showPrompt($('example'), step, lesson);
     $('worked').replaceChildren(...(step.solution || []).map(paragraph));
     if (step.options) {
@@ -127,7 +129,7 @@ function sample(id, path, selected, edited) {
   $('related').replaceChildren();
   for (const [key, course] of Object.entries(library.courses)) {
     if (path === 'courses/' + key || !courseLessons(course).includes(id)) continue;
-    if (!$('related').childElementCount) $('related').append(element('span', 'This lesson also appears in'));
+    if (!$('related').childElementCount) $('related').append(element('span', 'Also in'));
     $('related').append(link(course.title + ' →', '#courses/' + key));
   }
 }
@@ -135,7 +137,7 @@ function sample(id, path, selected, edited) {
 function detail(group, id, item) {
   const path = group + '/' + id;
   $('back').href = local ? 'app.html?copy=' + copyId : '#' + group;
-  $('back').textContent = local ? '← My copy' : '← ' + group[0].toUpperCase() + group.slice(1);
+  $('back').textContent = local ? '← Course' : '← ' + group[0].toUpperCase() + group.slice(1);
   $('share').hidden = $('pulls').hidden = local || portable;
   $('copy-badge').hidden = !local;
   $('pulls').href = group === 'courses' ? 'app.html?changes=migarci2/leporo&course=' + id : repo + '/pulls';
@@ -161,7 +163,7 @@ function detail(group, id, item) {
   $('stamp').src = stamp(item);
   $('entry-title').textContent = item.title;
   $('goal').textContent = item.summary || '';
-  $('counts').textContent = numbers(group, item);
+  $('counts').textContent = numbers(group, item) + (group === 'lessons' ? ' · 1 independent check' : '');
   $('study').parentElement.hidden = group !== 'courses' || local;
   $('study').textContent = 'Study course →';
   $('study').href = 'app.html?course=' + id;
@@ -233,8 +235,7 @@ function cloneCourse(id) {
     protocols.forEach((button, i) => button.setAttribute('aria-pressed', String(i === https)));
     const command = './leporo clone ' + id + (https ? ' --https' : '');
     $('clone-command').textContent = command;
-    $('clone-hint').textContent = https ? 'Run from the Leporo folder. No SSH key needed to clone.' :
-      'Run from the Leporo folder with your GitHub SSH key.';
+    $('clone-hint').textContent = https ? 'No SSH key needed.' : 'Requires a GitHub SSH key.';
     dialog.querySelector('.status').textContent = '';
     dialog.querySelector('textarea').hidden = true;
     $('copy-command').onclick = () => copy(command, dialog, 'Command copied.');
@@ -257,9 +258,9 @@ for (const [key, lesson] of Object.entries(library?.lessons || {})) {
   lessonChoice.add(new Option(lesson.title, key));
 }
 const briefs = {
-  lesson: 'Write a complete lesson following docs/experiences.md. Include guided practice, explanations and a separate unseen check.',
+  lesson: 'Write a complete lesson following docs/experiences.md. Teach one skill in small steps. Include guided practice, explanations, a separate unseen check and two fresh review problems. List any prerequisite lesson IDs in requires.',
   unit: 'Assemble an ordered unit. Reuse relevant lessons by ID and fill any gaps with original lessons.',
-  course: 'Build a course of ordered units. Reuse existing units and lessons by ID where appropriate.'
+  course: 'Build a course of ordered units. Reuse existing units and lessons by ID where appropriate. Include prerequisite lessons, link them with requires and use their skills in later problems.'
 };
 
 for (const button of document.querySelectorAll('[data-kind]')) {
@@ -271,7 +272,6 @@ for (const button of document.querySelectorAll('[data-kind]')) {
     $('agent-start').hidden = kind === 'exercise';
     $('agent-start').querySelector('.status').textContent = '';
     $('agent-start').querySelector('textarea').hidden = true;
-    $('copy-brief').textContent = 'Copy ' + kind + ' prompt';
   };
 }
 
@@ -382,8 +382,8 @@ function showPrompt(container, step, lesson) {
       asset.alt = item.alt;
       asset.src = item.src;
       container.append(asset);
-    }
-    container.append(element('p', mediaText(item), 'note'));
+      if (item.caption) container.append(element('p', item.caption, 'note'));
+    } else container.append(element('p', mediaText(item), 'note'));
   }
   if (step.cases) {
     const rows = step.cases.map(item => [JSON.stringify(item.input), JSON.stringify(item.expected)]);
@@ -504,7 +504,7 @@ function loadStep() {
   $('trajectory').disabled = $('trajectory').hidden = !trajectory;
   for (const field of $('trajectory').elements) field.value = values[field.name] ?? '';
   $('angle-source').hidden = !source.from;
-  $('angle-source').textContent = source.from ? inputNote(source, lesson) + ' The angle here is used if no result is available.' : '';
+  $('angle-source').textContent = source.from ? inputNote(source, lesson) + ' This angle applies if there’s no result.' : '';
   $('challenge-title').disabled = $('challenge-title').hidden = $('challenge-title').labels[0].hidden = !source.title;
   $('challenge-title').value = values.title || '';
   $('hint').value = values.hint || '';
@@ -548,7 +548,7 @@ function openEditor(id, preferred) {
   $('exercise').value = '0';
   const index = editable(lesson).indexOf(preferred);
   if (index >= 0) $('exercise').selectedIndex = index;
-  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit an exercise';
+  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit exercise';
   fields.hidden = false;
   $('trial').hidden = true;
   loadStep();
@@ -624,9 +624,8 @@ function prepareEdit(id, number, draft, next) {
   save.hidden = !local;
   save.disabled = $('changes').hidden;
   $('copy-edit').classList.toggle('primary', !local);
-  note.textContent = save.disabled ? 'This matches the current step. Keep editing to change it.' :
-    local ? 'Save your changes to the copy in this browser.' :
-    'Drafts stay in this tab. Copy or download your edit before leaving.';
+  note.textContent = save.disabled ? 'No changes.' : local ? 'Unsaved draft.' :
+    'Drafts stay in this tab. Copy or download before leaving.';
   save.onclick = () => {
     try {
       LeporoCourses.saveCopy(next, library);
@@ -635,7 +634,7 @@ function prepareEdit(id, number, draft, next) {
       if (draft.title) $('exercise').selectedOptions[0].text = stepLabel(library.lessons[id], draft);
       drafts.delete(key);
       save.disabled = true;
-      note.textContent = 'Saved to your local copy. The community version is unchanged.';
+      note.textContent = 'Saved only to your local copy.';
     } catch (error) {
       note.textContent = 'Could not save your copy. ' + error.message + ' Download your edit before reloading.';
       return;
@@ -754,7 +753,7 @@ fields.onsubmit = event => {
 
 $('back-to-edit').onclick = () => {
   pauseVideos($('preview'));
-  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit an exercise';
+  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit exercise';
   $('trial').hidden = true;
   fields.hidden = false;
   $('question').focus();
