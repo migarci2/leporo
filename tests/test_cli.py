@@ -101,6 +101,17 @@ class LeporoCLI(unittest.TestCase):
         self.assertIn("projection · exercise 2", self.invoke("diff", "--base", "HEAD~1"))
         self.invoke("diff", "--base", "no-such-ref", "--json", error=True)
 
+    def test_prerequisite_view_and_diff(self):
+        self.commit_library()
+        self.assertIn("Requires projection", self.invoke("lesson", "view", "least-squares"))
+        path = self.examples / "least-squares.json"
+        data = check.read(path)
+        del data["requires"]
+        path.write_text(json.dumps(data))
+        change, = self.invoke("diff", "--json")["changes"]
+        self.assertEqual(change["before"], {"requires": ["projection"]})
+        self.assertEqual(change["after"], {})
+
     def test_invalid_edits_and_stale_reader_leave_the_source_alone(self):
         self.add_readers()
         old = self.source.read_bytes()
@@ -163,7 +174,9 @@ class LeporoCLI(unittest.TestCase):
         broken["units"]["linear-models"]["lessons"] = ["../outside"]
         private = copy.deepcopy(data)
         private["lessons"]["projection"]["steps"][0]["notes"] = "private"
-        for bad in (broken, private, dict(data, secret="private"), dict(data, format="wrong"),
+        incomplete = copy.deepcopy(data)
+        incomplete["courses"]["linear-regression"]["units"] = ["linear-models"]
+        for bad in (broken, private, incomplete, dict(data, secret="private"), dict(data, format="wrong"),
                     dict(data, course="outside"), {"format": data["format"]}):
             pack.write_text(json.dumps(bad))
             self.invoke("course", "import", pack, "../out", "--json", error=True)
@@ -236,7 +249,7 @@ class LeporoCLI(unittest.TestCase):
         imported = self.work / "angles"
         self.assertEqual(check.read(imported / "examples/projection.json"), lesson)
         counts = self.invoke("check", "--json", cwd=imported)
-        self.assertEqual([counts[k] for k in ("steps", "exercises", "checks", "reviews")], [16, 8, 2, 1])
+        self.assertEqual([counts[k] for k in ("steps", "exercises", "checks", "reviews")], [16, 8, 2, 3])
         self.assertEqual(check.lesson_data(self.invoke("lesson", "view", "projection", "--json", cwd=imported)), lesson)
         view = self.invoke("lesson", "view", "projection", cwd=imported)
         for text in (clip["transcript"], "code · id angle", "Exercise 2", "trajectory · id trial · from angle",

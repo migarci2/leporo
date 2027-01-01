@@ -40,6 +40,11 @@ const root = process.argv[2] || pathToFileURL(resolve(__dirname, '..') + '/').hr
     await load({ ...reading, url: 'file:/local' });
     await page.getByRole('alert').waitFor();
     assert.deepEqual(await storage(), []);
+    await load({ ...reading, concepts: [{ ...reading.concepts[0], id: 'projection', requires: ['least-squares'] }] });
+    await save();
+    assert.match(await page.getByRole('alert').innerText(), /loop/);
+    await click('Cancel');
+    assert.deepEqual(await storage(), []);
     await load({ ...reading, url: reading.url + '?private=1#s' });
     await page.getByText('Save to graph').waitFor();
     assert(await fits());

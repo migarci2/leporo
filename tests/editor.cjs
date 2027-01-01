@@ -45,6 +45,8 @@ const root = process.argv[2] || pathToFileURL(resolve(__dirname, '..') + '/').hr
     await editor.locator('#add-slicing').click();
     await save();
     await page.waitForURL('**/app.html?copy=course-2');
+    assert.deepEqual(await page.evaluate(() => LeporoCourses.readCopy('course-2').courses['course-2'].units),
+      ['equal-parts', 'slicing']);
     assert.deepEqual(await copy(), first);
 
     await page.setViewportSize({ width: 1280, height: 900 });

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { library, type Course } from './model';
 import { localDay, planKey, queue, readPlan, week, type Plan } from './plan';
 import { Header, Sidebar, type Tab } from './Workspace';
-import { Reviews, Today } from './Study';
+import { Today } from './Study';
 import { Courses, CoursePage } from './Courses';
 import { CourseEditor } from './CourseEditor';
 import { WeekPlan } from './WeekPlan';
@@ -39,10 +39,10 @@ function App() {
   const { courses, warning } = library(now.getTime());
   const days = week(now), plan = readPlan(days.today.id);
   const active = courses.filter(c => !plan.archived.includes(c.key));
-  const reviews = queue(active, plan, true);
-  const due = reviews.filter(item => item.task.mode === 'review').length;
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  const refresh = reviews.reduce((next, { task }) => task.reviewAt > now.getTime() ? Math.min(next, task.reviewAt) : next, midnight);
+  let refresh = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  for (const course of courses) for (const task of course.lessons) {
+    if (task.reviewAt > now.getTime()) refresh = Math.min(refresh, task.reviewAt);
+  }
   useEffect(() => {
     const timer = window.setTimeout(show, Math.max(1, refresh - Date.now()));
     return () => clearTimeout(timer);
@@ -94,19 +94,26 @@ function App() {
     tab = 'plan';
     title = 'Plan';
     content = <WeekPlan courses={active} plan={plan} update={update} />;
-  } else if (params.has('reviews')) {
-    tab = 'reviews';
-    title = 'Reviews';
-    content = <Reviews items={reviews} />;
   } else {
     tab = 'today';
     title = 'Today';
-    content = <Today key={days.today.id} courses={active} plan={plan} days={days} />;
+    const agenda = queue(active, plan, days);
+    if (params.has('next') && agenda.scheduled.length) {
+      const { task } = agenda.scheduled[0];
+      location.replace((task.mode === 'missed' ? task.practice : task.href) + '&return=today');
+      return null;
+    }
+    if (params.has('next') || params.has('reviews')) {
+      params.delete('next');
+      params.delete('reviews');
+      try { history.replaceState(null, '', 'app.html'); } catch { /* Local files may restrict URL changes. */ }
+    }
+    content = <Today key={days.today.id} agenda={agenda} />;
   }
   document.title = title + ' · Leporo';
   return <>
     <a class="skip" href="#work">Skip to study area</a>
-    <Header tab={tab} courses={active} selected={selected} due={due} me={me} />
+    <Header tab={tab} courses={active} selected={selected} me={me} />
     <div class="workspace band">
       <main id="work" tabindex={-1}>
         {warning && <p class="problem" role="status">{warning}</p>}

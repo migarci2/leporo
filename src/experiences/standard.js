@@ -20,18 +20,18 @@ export const standard = {
   name: 'Standard lesson',
   fields: [],
   validStep: step => types.includes(step.type) && validStep(step, step.type),
-  validate({steps, held}) {
+  validate({steps, held, reviews = []}) {
     return steps.length === 12 && steps.every((step, i) => validStep(step, types[i % 4]))
-      && list(steps[0].method, text) && validStep(held, 'question')
-      && steps.every(s => s.type !== 'question' || JSON.stringify([s.body, s.table]) !== JSON.stringify([held.body, held.table]));
+      && list(steps[0].method, text) && [held, ...reviews].every(step => validStep(step, 'question'));
   },
   graded: step => step.type === 'question',
   canOpen: step => step.type !== 'text',
-  validAnswer: choice,
-  validDraft: choice,
+  validAnswer: (step, answer) => answer === -1 || choice(step, answer),
+  validDraft: (step, draft) => step.type === 'example'
+    ? Number.isInteger(draft) && draft > 0 && draft < step.solution.length : choice(step, draft),
   correct: (step, answer) => answer === step.answer,
   heading: step => step.type === 'question' ? 'Question' : step.type === 'example' ? 'Example' : step.title,
-  render({card, prose, step, active, open, answer, draft, choose, submit, advance, ui}) {
+  render({card, prose, step, active, open, check, answer, draft, choose, submit, advance, ui}) {
     const {make, command, paragraphs, rich, showReasoning} = ui;
     if (step.table) {
       const table = make('table');
@@ -63,15 +63,30 @@ export const standard = {
         paragraphs(solution, step.solution);
         if (active) command(card, 'Continue', 'Enter', advance);
       } else {
-        solution.hidden = true;
-        const show = command(card, 'Show solution', 'Enter', () => {
+        let shown = draft ?? 0;
+        solution.hidden = !shown;
+        if (shown) paragraphs(solution, step.solution.slice(0, shown));
+        const show = command(card, shown ? 'Next step' : 'Show solution', 'Enter',
+          () => reveal(shown ? shown + 1 : step.solution.length));
+        const single = make('button', 'plain', 'One step at a time');
+        if (!shown && step.solution.length > 1) show.parentElement.append(single);
+        single.onclick = () => reveal(1);
+        function reveal(end) {
+          single.remove();
           solution.hidden = false;
-          paragraphs(solution, step.solution);
-          submit();
-          show.textContent = 'Continue';
-          show.onclick = advance;
-          showReasoning(solution, show);
-        });
+          paragraphs(solution, step.solution.slice(shown, end));
+          const part = shown ? solution.lastElementChild : solution;
+          shown = end;
+          if (shown === step.solution.length) {
+            submit();
+            show.textContent = 'Continue';
+            show.onclick = advance;
+          } else {
+            choose(shown);
+            show.textContent = 'Next step';
+          }
+          showReasoning(part, show);
+        }
       }
       return;
     }
@@ -81,12 +96,13 @@ export const standard = {
     choices.setAttribute('aria-label', 'Answer choices');
     feedback.setAttribute('aria-live', 'polite');
     card.append(choices, feedback);
-    let go;
+    let go, skip;
     step.options.forEach((value, k) => {
       const b = make('button', 'option');
       b.append(make('span', 'number', String(k + 1)), rich(make('span'), value));
       b.setAttribute('aria-pressed', String(draft === k));
       b.onclick = () => {
+        if (choices.hidden) showChoices();
         draft = k;
         choose(k);
         go.disabled = false;
@@ -96,6 +112,8 @@ export const standard = {
     });
     function settle(chosen) {
       const correct = standard.correct(step, chosen);
+      choices.hidden = false;
+      skip?.remove();
       [...choices.children].forEach((b, k) => {
         b.disabled = true;
         b.setAttribute('aria-pressed', String(k === chosen));
@@ -106,7 +124,7 @@ export const standard = {
         }
       });
       feedback.append(make('div', 'verdict ' + (correct ? 'right' : 'wrong'),
-        correct ? 'Correct' : 'Not quite. The answer is ' + step.options[step.answer] + '.'));
+        correct ? 'Correct' : (chosen === -1 ? 'Skipped.' : 'Not quite.') + ' The answer is ' + step.options[step.answer] + '.'));
       paragraphs(feedback, step.solution);
     }
     if (open) {
@@ -114,24 +132,42 @@ export const standard = {
       if (active) command(card, 'Continue', 'Enter', advance);
       return;
     }
-    go = command(card, 'Check answer', '1–4 to select, Enter to check', () => {
-      if (draft === null) return;
-      submit(draft);
-      settle(draft);
+    function finish(chosen) {
+      if (chosen === null) return;
+      submit(chosen);
+      settle(chosen);
+      go.disabled = false;
       go.textContent = 'Continue';
       go.nextElementSibling.textContent = 'Enter';
       go.onclick = advance;
       showReasoning(feedback, go);
+    }
+    function showChoices() {
+      choices.hidden = false;
+      go.textContent = 'Check answer';
+      go.nextElementSibling.textContent = '1–4 · Enter';
+      go.disabled = draft === null;
+      go.onclick = () => finish(draft);
+    }
+    choices.hidden = check && draft === null;
+    go = command(card, 'Show choices', 'Enter', () => {
+      showChoices();
+      choices.firstElementChild.focus();
     });
-    go.disabled = draft === null;
+    if (!choices.hidden) showChoices();
+    if (check) {
+      skip = make('button', 'plain', 'I don’t know');
+      skip.onclick = () => finish(-1);
+      go.parentElement.append(skip);
+    }
   },
   keydown(event, card) {
     if (!/^[1-4]$/.test(event.key)) return;
     const b = card.querySelectorAll('.option')[Number(event.key) - 1];
     if (b && !b.disabled) {
+      b.click();
       b.focus({preventScroll: true});
       b.scrollIntoView({block: 'nearest'});
-      b.click();
     }
   }
 };

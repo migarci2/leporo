@@ -43,7 +43,7 @@
 }
 .previous button::before { left: 100% }
 .following button::before { right: 100% }
-#app .insight h2 { font-size: 1.32rem; margin-top: 1.45rem }
+.insight { margin-top: 1.25rem }
 #app .insight p, #app .clipper p { color: #414141; margin-top: .5rem; line-height: 1.6 }
 .insight small { display: block; margin-top: .6rem }
 .graph .source, .reading-node {

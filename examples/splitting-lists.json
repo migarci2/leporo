@@ -1,5 +1,6 @@
 {
   "title": "Splitting a list into equal parts",
+  "requires": ["fractions", "list-slices"],
   "steps": [
     {
       "type": "text",
@@ -219,5 +220,41 @@
       "Each part has 36 // 4 = 9 images. Skip the first 9 and take 2 × 9 = 18 images. The stop is 9 + 18 = 27.",
       "The slice frames[9:27] leaves 9 images at each end. Stopping at 18 would give only the second part."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "Six volunteers divide a list of 48 scans into equal batches in order. Which slice gives the fourth volunteer’s batch?"
+      ],
+      "options": [
+        "scans[32:40]",
+        "scans[24:31]",
+        "scans[24:32]",
+        "scans[23:31]"
+      ],
+      "answer": 2,
+      "solution": [
+        "Each batch holds 48 // 6 = 8 scans. Three volunteers come before the fourth, so skip 3 × 8 = 24 scans.",
+        "Take indices 24 through 31. The stop must be 32 to include index 31."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A playlist called songs has 24 tracks in four equal sets. A DJ queues songs[0:6] and songs[12:24]. Which slice should go between them so every track plays once in order?"
+      ],
+      "options": [
+        "songs[6:12]",
+        "songs[7:12]",
+        "songs[6:11]",
+        "songs[5:12]"
+      ],
+      "answer": 0,
+      "solution": [
+        "One quarter of 24 is 6. The DJ has queued the first quarter and the last two quarters.",
+        "Start at the first slice’s stop, 6, and stop at the next slice’s start, 12. The six missing tracks occupy indices 6 through 11."
+      ]
+    }
+  ]
 }

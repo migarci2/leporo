@@ -77,7 +77,7 @@ export function CourseView({ route, me, copy, portable }: {
   const next = progress ? progress.next.id : lessons[0];
   const panel = (head: ComponentChildren) => <LessonPanel course={course} id={lesson} head={head} also={builtin && !copy ? sharedBy(id, lesson) : []}
     href={copy || repo === official ? 'lesson.html?lesson=' + lesson + '&from=' + (copy ? 'copy/' : 'courses/') + id : study}
-    own={!!mine} edit={step => setEditing({ repo, sha: loaded.data?.sha, course, lesson, step })} />;
+    own={!!mine} link={base} edit={step => setEditing({ repo, sha: loaded.data?.sha, course, lesson, step })} />;
   const latest = (commit: Commit) => <div class="head latest">
     <Hare login={commit.author.login} /><Name login={commit.author.login} /><span class="title">{commit.title}</span>
     <small><a href={github + '/commit/' + commit.sha}>{commit.sha.slice(0, 7)}</a> · {ago(commit.at)}</small>

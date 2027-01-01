@@ -37,6 +37,20 @@ export function CourseEditor({ data }: { data?: Copy }) {
     [order[i], order[to]] = [order[to], order[i]];
     update(order, units[i], to === 0 || (by > 0 && to < order.length - 1) ? 'down' : 'up');
   }
+  function add(id: string) {
+    const extra = [id];
+    const included = new Set([...units, id].flatMap(key => source.units[key].lessons));
+    for (const key of extra) for (const name of source.units[key].lessons) {
+      for (const previous of source.lessons[name].requires || []) {
+        if (included.has(previous)) continue;
+        const unit = available.find(key => source.units[key].lessons.includes(previous));
+        if (!unit) continue;
+        extra.push(unit);
+        for (const lesson of source.units[unit].lessons) included.add(lesson);
+      }
+    }
+    update([...units, ...extra.reverse()], id, 'remove');
+  }
   function save() {
     if (!title.trim()) return setError('Enter a course title.');
     if (!units.length) return setError('Add at least one unit.');
@@ -67,8 +81,7 @@ export function CourseEditor({ data }: { data?: Copy }) {
       <textarea rows={2} value={summary} onInput={event => setSummary(event.currentTarget.value)} />
     </label>
     <h2>Course outline</h2>
-    <p>{original ? 'Add or reorder units. Saved units keep your edits and progress.' :
-      'Add units from the catalog in the order you want to study them.'}</p>
+    <p>Prerequisites are included automatically.</p>
     {!!units.length && <ol>
       {units.map((id, i) => <li key={id}>
         <span class="ordinal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -82,7 +95,7 @@ export function CourseEditor({ data }: { data?: Copy }) {
       </li>)}
     </ol>}
     {available.map(id => <button key={id} type="button" id={'add-' + id} class="add-unit"
-      aria-label={'Add ' + source.units[id].title} onClick={() => update([...units, id], id, 'remove')}>
+      aria-label={'Add ' + source.units[id].title} onClick={() => add(id)}>
       <Icon name="plus" />{label(id)}
     </button>)}
     {error && <p class="problem" role="alert">{error}</p>}

@@ -23,22 +23,13 @@ export function readings() {
 
 // Only explicit prerequisites constrain the graph. The order of lessons is a separate hint.
 function checkLinks(items: Reading[]) {
-  const children = new Map<string, string[]>(), counts = new Map<string, number>();
+  const graph: Record<string, {requires: string[]}> = Object.create(null);
+  for (const [id, lesson] of Object.entries(LEPORO_LIBRARY.lessons)) graph[id] = { requires: lesson.requires?.slice() || [] };
   for (const page of items) for (const { id, requires } of page.concepts) {
-    counts.set(id, (counts.get(id) || 0) + requires.length);
-    for (const previous of requires) {
-      if (!children.has(previous)) children.set(previous, []);
-      children.get(previous)!.push(id);
-      if (!counts.has(previous)) counts.set(previous, 0);
-    }
+    (graph[id] ??= { requires: [] }).requires.push(...requires);
+    for (const key of requires) graph[key] ??= { requires: [] };
   }
-  const ready = [...counts.keys()].filter(id => !counts.get(id));
-  for (const id of ready) for (const next of children.get(id) || []) {
-    const n = counts.get(next)! - 1;
-    counts.set(next, n);
-    if (!n) ready.push(next);
-  }
-  if (ready.length !== counts.size) throw new Error('These prerequisites create a loop with another reading. Check the links.');
+  LeporoCourses.prerequisiteOrder(graph);
 }
 
 export function changeReading(previous?: Reading, next?: Reading) {
@@ -75,11 +66,16 @@ export function connections(courses: Course[], sources: Reading[]) {
   for (const course of courses) {
     // IDs in editable copies are private to the copy and may describe different exercises.
     if (course.local) continue;
-    course.lessons.forEach(({ id, title }, i) => {
+    const linked = course.lessons.some(task => task.requires.length);
+    course.lessons.forEach(({ id, title, requires, missing }, i) => {
       const current = idea(id, title);
       current.lessons.push(course);
+      for (const key of requires) {
+        current.before.set(key, missing.includes(key) ? 'Pass first' : 'Requires');
+        idea(key).after.set(id, 'Builds on this');
+      }
       const previous = course.lessons[i - 1];
-      if (!previous) return;
+      if (linked || !previous) return;
       current.before.set(previous.id, 'Previous lesson');
       idea(previous.id).after.set(id, 'Next lesson');
     });
@@ -88,7 +84,7 @@ export function connections(courses: Course[], sources: Reading[]) {
     const current = idea(concept.id, concept.title);
     current.pages.push(source);
     for (const previous of concept.requires) {
-      current.before.set(previous, 'Requires');
+      if (!current.before.has(previous)) current.before.set(previous, 'Requires');
       idea(previous).after.set(current.id, 'Builds on this');
     }
   }

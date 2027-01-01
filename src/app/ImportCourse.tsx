@@ -50,16 +50,15 @@ export function ImportCourse({ params }: { params: URLSearchParams }) {
     <h1>{repo ? 'Open from GitHub' : 'Import a course'}</h1>
     {!repo && <div class="import-form">
       <form method="get" action="app.html">
-        <label for="repository">Public GitHub repository</label>
+        <label for="repository">Public GitHub repository (owner/name)</label>
         <div class="repo-input">
           <input required id="repository" name="repo" placeholder="migarci2/leporo" autoComplete="off" autoCapitalize="none" spellcheck={false} />
           <button type="submit" class="button primary">Open</button>
         </div>
-        <p>Use the owner and repository name. Leporo reads the course files from GitHub.</p>
       </form>
-      <label for="upload">Course file on this device</label>
+      <label for="upload">Course file (.leporo.json, up to 2 MB)</label>
       <input id="upload" type="file" accept=".json,application/json" onChange={event => read(event.currentTarget.files?.[0])} />
-      <p>Choose a .leporo.json file up to 2 MB. It stays in your browser.</p>
+      <p>The file stays in your browser.</p>
     </div>}
     {source && <p class="revision"><a href={'https://github.com/' + source.repo + '/tree/' + source.sha}>{source.repo} · {source.sha.slice(0, 7)} <Icon name="out" /></a></p>}
     {loading && <p role="status">Reading course files…</p>}

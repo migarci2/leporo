@@ -1,5 +1,6 @@
 {
   "title": "Scaling a recipe",
+  "requires": ["fractions", "spanish-portions"],
   "steps": [
     {
       "type": "text",
@@ -216,5 +217,41 @@
       "The scale factor is 14/10 = 7/5. A fifth of the recipe makes 2 buns with 80 g of flour and 30 g of raisins.",
       "For 7 pairs of buns, multiply both amounts by 7 to get 560 g of flour and 210 g of raisins. The extra 4 buns alone take 160 g of flour and 60 g of raisins."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "A recipe for six pancakes says “Añade tres cuartos de taza de leche.” How much milk do you need for four pancakes of the same size?"
+      ],
+      "options": [
+        "1/2 cup",
+        "1/4 cup",
+        "3/4 cup",
+        "9/8 cup"
+      ],
+      "answer": 0,
+      "solution": [
+        "Tres cuartos de taza means 3/4 cup. Divide those three quarters among three pairs of pancakes. Each pair takes 1/4 cup.",
+        "Four pancakes make two pairs, so you need 2/4 = 1/2 cup."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A soup recipe pairs 360 g of tomatoes with 90 mL of cream. You’ve already put 600 g of tomatoes in the pot. How much cream will keep the same proportions?"
+      ],
+      "options": [
+        "54 mL",
+        "90 mL",
+        "150 mL",
+        "240 mL"
+      ],
+      "answer": 2,
+      "solution": [
+        "The tomatoes increased by a factor of 600/360 = 5/3. Apply that factor to the cream too.",
+        "A third of 90 mL is 30 mL. Five such portions give 150 mL. Using 3/5 instead would shrink the amount."
+      ]
+    }
+  ]
 }

@@ -30,8 +30,9 @@ function compare(before: Copy | undefined, after: Copy | undefined) {
   }
   return changes;
 }
+const after = ({ lessons }: Copy, id: string) => lessons[id].requires ? ', after ' + lessons[id].requires.map(key => lessons[key].title).join(', ') : '';
 const outline = (course?: Copy) => course ? [course.courses[course.course].title, course.courses[course.course].summary || '',
-  ...course.courses[course.course].units.flatMap(u => [course.units[u].title, ...course.units[u].lessons.map(l => '· ' + course.lessons[l].title)])] : [];
+  ...course.courses[course.course].units.flatMap(u => [course.units[u].title, ...course.units[u].lessons.map(l => '· ' + course.lessons[l].title + after(course, l))])] : [];
 
 /* The change as a learner would meet it. Both versions can be answered. */
 function ChangeView({ change }: { change: Change }) {

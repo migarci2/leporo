@@ -60,7 +60,7 @@ function render({card, step, active, open, answer, draft, input, check, choose, 
   }
 
   function settle(a) {
-    if (a === null) feedback.replaceChildren(make('p', 'verdict wrong', 'No launch. Review the solution.'));
+    if (a === null) feedback.replaceChildren(make('p', 'verdict wrong', 'No launch.'));
     else result(a);
     const solution = make('div', 'prose solution');
     paragraphs(solution, step.solution);
@@ -107,13 +107,11 @@ function render({card, step, active, open, answer, draft, input, check, choose, 
   const skip = make('button', 'plain', check ? 'I don’t know' : 'Show solution');
   skip.hidden = !check && last === undefined;
   go.parentElement.append(skip);
-  const note = make('p', 'note');
-  field.append(note);
+  const note = make('p', 'note', 'Your first launch counts.');
+  if (check) field.append(note);
   function update() {
     degrees.textContent = aim + '°';
     slider.setAttribute('aria-valuetext', aim + ' degrees');
-    note.textContent = [input === aim && 'Angle from the previous step.', check && 'Your first launch counts.'].filter(Boolean).join(' ');
-    note.hidden = !note.textContent;
     view();
   }
   slider.oninput = () => {

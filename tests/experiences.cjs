@@ -10,8 +10,9 @@ const course = 'app.html?course=python-lists';
 const lesson = 'lesson.html?lesson=slice-lab&from=app/python-lists';
 const key = 'leporo.slice-lab.preview.v1';
 const solutions = {
-  python: ['[:3]', '[3:6]', '[-3:]', '[-4:-1]'].map(expr => 'def solve(value):\n    return value' + expr),
-  javascript: ['0, 3', '3, 6', '-3', '-4, -1'].map(args => 'function solve(value) { return value.slice(' + args + '); }')
+  python: ['[:3]', '[3:6]', '[-3:]', '[-4:-1]', '[1:-1]', '[2:][-3:]'].map(expr => 'def solve(value):\n    return value' + expr),
+  javascript: ['slice(0, 3)', 'slice(3, 6)', 'slice(-3)', 'slice(-4, -1)', 'slice(1, -1)', 'slice(2).slice(-3)']
+    .map(expr => 'function solve(value) { return value.' + expr + '; }')
 };
 
 async function study(browser, width, language) {
@@ -47,9 +48,16 @@ async function study(browser, width, language) {
 
   await page.clock.setFixedTime(new Date('2027-01-03T12:00Z'));
   await goto(course);
+  await page.evaluate(() => {
+    const item = LEPORO_LIBRARY.lessons['list-slices'];
+    const prerequisite = { check: true, at: 1, answers: {0: item.held.answer}, open: false, choice: null, reviewAt: Date.now() + 30 * 86400000 };
+    localStorage.setItem(LeporoCourses.progressKey('list-slices'), JSON.stringify(prerequisite));
+  });
+  await page.reload();
   await page.locator('details').filter({ hasText: 'Slicing in code' }).locator('summary').click();
   const link = page.locator('.lesson[href*="slice-lab"]');
   assert.match(await link.innerText(), /Python \/ JavaScript/);
+  assert.equal(await link.locator('.icon').evaluate(icon => getComputedStyle(icon).transform), 'none', 'the arrow of a lesson points forward');
   await link.click();
   await field.waitFor();
   await fits();
@@ -106,7 +114,7 @@ async function study(browser, width, language) {
     }
   }
   assert.match(await active.innerText(), /3 of 3 correct/);
-  await goto('app.html?reviews');
+  await goto('app.html');
   await page.getByText('Take the check').click();
   assert.equal(await active.locator('h2').innerText(), lab.held.title);
   assert.equal(await picker.inputValue(), language);
@@ -115,16 +123,19 @@ async function study(browser, width, language) {
   await submit(await field.inputValue(), false);
   assert.equal((await progress()).intervalDays, 1);
   await page.locator('#steps a').click();
-  assert.match(await page.locator('.upcoming').innerText(), /Retry/);
-  await page.locator('.upcoming').click();
+  await page.locator('.schedule summary').click();
+  const retry = page.locator('.upcoming').filter({ hasText: lab.title });
+  assert.match(await retry.innerText(), /Retry/);
+  await retry.click();
   assert(await page.locator('textarea').evaluate(el => el.readOnly));
-  for (const interval of [2, 4]) {
+  for (const [i, interval] of [2, 4, 8].entries()) {
     const due = (await progress()).reviewAt;
     await page.clock.setFixedTime(new Date(due));
-    await goto('app.html?reviews');
+    await goto('app.html');
     await page.getByText('Review now').click();
     assert.equal(await picker.inputValue(), language);
-    await submit(solutions[language][3], true);
+    assert.equal((await progress()).variant, i);
+    await submit(solutions[language][3 + i], true);
     assert.equal((await progress()).reviewAt, due + interval * 86400000);
   }
   await goto(course);
@@ -168,6 +179,7 @@ async function mediaAndCopies(browser) {
   });
   const remote = 'https://media.example.org/tray.png';
   const item = structuredClone(lab);
+  delete item.requires; // Standalone lab fixture.
   item.steps[0].media = [{ type: 'image', src: remote, alt: 'Tickets' }];
   item.steps[0].body = ['<b>Just text</b>'];
   item.languages = ['javascript'];

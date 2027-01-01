@@ -1,5 +1,6 @@
 {
   "title": "Reading fractions in Spanish",
+  "requires": ["fractions"],
   "steps": [
     {
       "type": "text",
@@ -198,5 +199,41 @@
       "Look just before fresas. The measure is un tercio de taza, one of three equal parts of a cup. Use 1/3 of a cup of strawberries.",
       "The 3/4 cup belongs to the yogurt. The word y separates the two measures."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "“Añade dos tercios de taza de agua y media taza de leche.” Your cup holds 240 mL. How many milliliters of water (agua) do you add?"
+      ],
+      "options": [
+        "80 mL",
+        "120 mL",
+        "180 mL",
+        "160 mL"
+      ],
+      "answer": 3,
+      "solution": [
+        "Dos tercios de taza goes with agua. Divide 240 by 3 to get 80 mL per third. Two thirds give 160 mL.",
+        "Media taza describes the milk. That is where the 120 mL goes."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A cook measures 1/2 liter of broth (caldo) and 1/4 cup of rice (arroz). Which instruction matches both amounts?"
+      ],
+      "options": [
+        "Mezcla media taza de caldo con un cuarto de litro de arroz.",
+        "Mezcla medio litro de caldo con un cuarto de taza de arroz.",
+        "Mezcla un cuarto de litro de caldo con media taza de arroz.",
+        "Mezcla medio litro de caldo con tres cuartos de taza de arroz."
+      ],
+      "answer": 1,
+      "solution": [
+        "Medio litro de caldo gives half a liter of broth. Media taza would change the unit to a cup.",
+        "For the rice, use un cuarto de taza. Tres cuartos would give you three times as much rice."
+      ]
+    }
+  ]
 }

@@ -12,9 +12,9 @@ export function sourceOf(course: Copy, lesson: string, step: Step) {
 }
 
 /* One lesson as the learner meets it: the explanation and the practice, where GitHub would show the file. */
-export function LessonPanel({ course, id, head, href, also, edit, own }: {
+export function LessonPanel({ course, id, head, href, also, edit, own, link }: {
   course: Copy; id: string; head: ComponentChildren; href: string; also: { id: string; title: string }[];
-  edit: (step: number | 'held') => void; own: boolean;
+  edit: (step: number | 'held') => void; own: boolean; link: (lesson: string) => string;
 }) {
   const lesson = course.lessons[id], plugin = LeporoCourses.experience(lesson), mixed = plugin.id === 'mixed';
   const steps = lesson.steps.map((step, i) => ({ step, i: i as number | 'held' }));
@@ -39,6 +39,7 @@ export function LessonPanel({ course, id, head, href, also, edit, own }: {
           {item.i === 'held' ? 'Check' : graded(item.step) ? number(n) : <Icon name={item.step.type === 'video' ? 'play' : 'book'} />}</button>)}
         {grows && lesson.steps.length < 24 && <button type="button" aria-label="Add an exercise" onClick={() => edit(lesson.steps.length)}><Icon name="plus" /></button>}</div>
       <Exercise step={step} lesson={lesson} key={id + i} source={sourceOf(course, id, step)} check={check} edit={() => edit(i)} />
+      {lesson.requires && <p class="also">After {lesson.requires.map((key, n) => <span key={key}>{n > 0 && ', '}<a href={link(key)}>{course.lessons[key].title}</a></span>)}</p>}
       {also.length > 0 && <p class="also">Also in {also.map((course, n) => <span key={course.id}>{n > 0 && ', '}<a href={courseLink(official, course.id, id)}>{course.title}</a></span>)}</p>}
     </div>
   </article>;

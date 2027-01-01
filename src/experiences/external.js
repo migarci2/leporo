@@ -57,10 +57,9 @@ export async function download(repo, sha) {
 }
 
 // The order of the keys doesn’t make a problem new.
-const problem = ({ body, data }) => JSON.stringify([body, data], (_, value) => value && typeof value === 'object' && !Array.isArray(value)
+const prompt = ({ body, data }) => JSON.stringify([body, data], (_, value) => value && typeof value === 'object' && !Array.isArray(value)
   ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1)) : value);
-const validate = ({ steps, held }) => steps.length <= 24 && validStep(held) &&
-  steps.every(step => validStep(step) && problem(step) !== problem(held));
+const validate = ({ steps, held, reviews = [] }) => steps.length <= 24 && [...steps, held, ...reviews].every(validStep);
 
 export const external = id => ({
   id,
@@ -68,6 +67,7 @@ export const external = id => ({
   fields: [],
   validStep,
   validate,
+  prompt,
   graded: () => true,
   canOpen: () => true,
   validAnswer: (_, answer) => fields(answer, ['passed', 'value']) && typeof answer.passed === 'boolean'
@@ -90,7 +90,7 @@ function render({ card, step, lesson, pin, active, open, answer, draft, check, c
   function settle(passed) {
     done = true;
     actions.remove();
-    feedback.replaceChildren(make('p', 'verdict ' + (passed ? 'right' : 'wrong'), passed ? 'Correct.' : 'Review the solution.'));
+    feedback.replaceChildren(make('p', 'verdict ' + (passed ? 'right' : 'wrong'), passed ? 'Correct.' : 'Unsolved'));
     solution.hidden = false;
     paragraphs(solution, step.solution);
     if (active) return command(card, 'Continue', 'Enter', event => { run?.stop(); advance(event); });

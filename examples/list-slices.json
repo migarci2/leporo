@@ -227,5 +227,41 @@
       "Indices 1 through 4 hold 43, 82, 43 and 79. Both readings of 43 belong in the result, [43, 82, 43, 79].",
       "The reading 25 sits at index 5. Including it would cross the stop boundary."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "A label printer stores codes = ['K', 'R', 'K', 'T', 'K']. Which slice sends exactly ['K', 'T'] to the printer?"
+      ],
+      "options": [
+        "codes[0:2]",
+        "codes[2:4]",
+        "codes[2:3]",
+        "codes[2:5]"
+      ],
+      "answer": 1,
+      "solution": [
+        "The K just before T is at index 2. Include that K and the T at index 3, then stop before the K at index 4.",
+        "The stop in codes[2:3] would leave out the T."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A video editor has clips = [17, 8, 41, 12]. What do clips[2:2] and clips[2:3] return, in that order?"
+      ],
+      "options": [
+        "[41] and [41, 12]",
+        "[] and 41",
+        "[] and [8]",
+        "[] and [41]"
+      ],
+      "answer": 3,
+      "solution": [
+        "The first slice starts and stops in the same gap, so it returns [].",
+        "Moving the stop one place to the right includes just index 2. A slice of a list returns a list even for a single clip, so the second result is [41]."
+      ]
+    }
+  ]
 }
