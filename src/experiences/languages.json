@@ -1,0 +1,12 @@
+{
+  "python": {
+    "name": "Python",
+    "file": "solution.py",
+    "starter": "def solve(value):\n    return value"
+  },
+  "javascript": {
+    "name": "JavaScript",
+    "file": "solution.js",
+    "starter": "function solve(value) {\n  return value;\n}"
+  }
+}

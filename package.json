@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "check": "astro check && node scripts/build.mjs --check",
     "dev": "astro dev",
-    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node tests/workspace.cjs && node tests/editor.cjs && node tests/activity.cjs && node tests/capture.cjs && node tests/web.cjs && node tests/graph.cjs",
+    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node tests/workspace.cjs && node tests/editor.cjs && node tests/activity.cjs && node tests/experiences.cjs && node tests/capture.cjs && node tests/web.cjs && node tests/graph.cjs",
     "test:extension": "node tests/extension.cjs"
   },
   "dependencies": {
@@ -17,10 +17,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
     "@types/node": "24.19.5",
     "astro": "7.5.8",
     "esbuild": "0.28.2",
     "playwright": "1.58.2",
+    "quickjs-emscripten-core": "0.32.0",
     "typescript": "5.9.3"
   }
 }

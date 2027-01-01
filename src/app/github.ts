@@ -55,8 +55,9 @@ export async function openRepo(repo: string, ref: string | null, signal: AbortSi
     for (const name of names) {
       if (!LeporoCourses.slug(name) || !Object.hasOwn(index.lessons, name)) throw new Error('Invalid lesson ID.');
       const meta = index.lessons[name], lesson = await get(url + name + '.json');
-      if (!meta || Object.keys(meta).some(k => k !== 'stamp' && k !== 'summary') ||
-          !lesson || Object.keys(lesson).some(k => !['title','steps','held'].includes(k))) {
+      // Metadata belongs to the catalog. pack() checks the plugin's own fields.
+      if (!meta || typeof meta !== 'object' || Array.isArray(meta) || Object.keys(meta).some(k => k !== 'stamp' && k !== 'summary') ||
+          !lesson || typeof lesson !== 'object' || Array.isArray(lesson) || Object.hasOwn(lesson, 'stamp') || Object.hasOwn(lesson, 'summary')) {
         throw new Error('Unsupported lesson fields.');
       }
       lessons[name] = { ...meta, ...lesson };

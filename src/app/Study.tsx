@@ -27,12 +27,12 @@ function reason(task: Task, course: Course) {
 function Card({ item, expanded, back }: { item: Assignment; expanded: boolean; back?: 'today' | 'reviews' }) {
   const { task, courses } = item, first = courses[0];
   const type = task.mode;
-  const detail = type === 'learn' ? task.remaining + ' steps' : type === 'resume' || type === 'missed' || type === 'done'
-    ? task.label : '1 question';
+  const detail = type === 'learn' ? task.remaining + (task.remaining === 1 ? ' step' : ' steps') :
+    type === 'resume' || type === 'missed' || type === 'done' ? task.label : task.languages ? '1 exercise' : '1 question';
   const content = <>
     <div class="kind">
       <Icon name={type === 'learn' || type === 'resume' ? 'courses' : type === 'check' ? 'check' : 'reviews'} />
-      <strong>{labels[type]}</strong><span>·</span>{detail}
+      <strong>{labels[type]}</strong><span>·</span>{task.languages && task.experience + ' · '}{detail}
       {back && <Icon name="arrow" />}
     </div>
     <h2 id={back ? undefined : 'plan-title'}>{task.title}</h2>

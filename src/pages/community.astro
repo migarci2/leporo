@@ -83,6 +83,9 @@ import CloneDialog from '../components/CloneDialog.astro';
         <button type="button" class="button primary" id="open-editor">Edit an exercise <span aria-hidden="true">→</span></button>
       </div>
       <div id="agent-start" hidden>
+        <label id="format-choice" hidden>Learning experience
+          <select id="experience"></select>
+        </label>
         <label for="topic">What should someone learn?</label>
         <input id="topic" type="text" maxlength="160" placeholder="How to count a bar of music">
         <button class="button primary" type="button" id="copy-brief">Copy prompt for your agent</button>

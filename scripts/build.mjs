@@ -19,7 +19,7 @@ python('examples/check.py', '--write', '--output', 'dist');
 
 const pages = (await readdir('dist')).filter(name => name.endsWith('.html'));
 const check = process.argv.includes('--check');
-for (const name of [...pages, 'site/app.js', 'site/library.js', 'site/leporo-chrome.zip']) {
+for (const name of [...pages, 'site/app.js', 'site/courses.js', 'site/library.js', 'site/leporo-chrome.zip']) {
   const stat = await lstat(name).catch(error => { if (error.code !== 'ENOENT') throw error; });
   if (stat && !stat.isFile()) throw new Error('Expected a regular file at ' + name);
   const compiled = 'dist/' + name;

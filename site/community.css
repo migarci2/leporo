@@ -135,17 +135,35 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / .28) }
 html:has(dialog[open]) { overflow: hidden }
-dialog header, fieldset div { display: flex; align-items: center; gap: .75rem }
+dialog header, #options div, #cases fieldset div { display: flex; align-items: center; gap: .75rem }
 dialog header { justify-content: space-between }
 dialog h2 { margin: 0; font-size: 2.35rem }
 .close { font-size: 1.6rem; width: 44px; height: 44px; margin-right: -.55rem }
 #editor-lesson { margin: .25rem 0 1.5rem }
 #draft > label, fieldset { margin-top: 1.25rem }
 fieldset, legend { border: 0; padding: 0; margin-inline: 0; min-width: 0 }
-fieldset div + div, .choice + .choice { margin-top: 8px }
-fieldset label { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; flex: none }
+#options div + div, .choice + .choice { margin-top: 8px }
+#options label { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; flex: none }
 input[type=radio] { cursor: pointer; margin: 0; width: 20px; height: 20px; accent-color: var(--lp-ink) }
 #draft .button { width: 100%; margin-top: 1.2rem }
+#edit-media { border-block: 1px solid var(--lp-line); margin-top: 1.2rem }
+#edit-media summary { width: 100% }
+#draft .note { margin-block: .35rem }
+#cases fieldset div { align-items: end }
+#cases fieldset, #media-items fieldset { margin-block: .9rem 0 }
+#cases label { min-width: 0; flex: 1; margin: 0 }
+#cases textarea, #media-items :is(input,textarea) { margin-top: .35rem; max-width: 100% }
+#cases textarea { font-family: monospace; font-size: .88rem }
+#cases .close { flex: none; margin-bottom: 1.15rem }
+#add-case { margin-bottom: .7rem }
+#draft button:disabled { display: none }
+#media-items [type=file] { display: block; min-height: 44px; padding-top: .6rem }
+#draft-error { color: var(--lp-error); margin: 1rem 0 0 }
+#example code { font-size: .92em }
+#example img, #preview img { image-rendering: auto }
+#example video, #preview video { max-width: 100%; display: block }
+table.cases { font-size: .9rem }
+table.cases td { font-family: monospace }
 table { margin: 1rem 0; border-collapse: collapse }
 td, th { padding: .35em .6em; border: 1px solid var(--lp-control) }
 .choice { text-align: left; overflow-wrap: anywhere }
@@ -211,6 +229,8 @@ dialog :is(code,pre) { white-space: pre-wrap; overflow-wrap: anywhere; font-size
   .button { font-size: .9rem; padding-inline: .7rem }
   .contributions { gap: 1.2rem }
   .contributions button { font-size: .9rem }
+  #cases fieldset div { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: .45rem }
+  #cases .close { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0 }
   footer { flex-wrap: wrap; gap: 0 1rem; font-size: .82rem }
 }
 @media (max-width: 359px) {

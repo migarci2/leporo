@@ -72,7 +72,9 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
             <strong>{unit.title}</strong><small>{rows.filter(row => row.passed).length}/{rows.length}</small><Icon name="arrow" /></summary>
           {unit.summary && <p>{unit.summary}</p>}
           {rows.map(row => <a key={row.id} href={row.href} class="row lesson">
-            <span class={'dot ' + row.mode} aria-hidden="true" /><span>{row.title}</span><small>{row.label} →</small>
+            <span class={'dot ' + row.mode} aria-hidden="true" /><span>{row.title}
+              {row.languages && <small>{row.experience} · {row.languages}</small>}
+            </span><small>{row.label} →</small>
           </a>)}
         </details>;
       })}

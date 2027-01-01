@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { review, repository } from './github';
-import type { Copy, Step } from './model';
+import { languageNames, type Copy, type Step } from './model';
 
 function Exercise({ step }: { step: Step }) {
   const [picked, choose] = useState<number>();
@@ -11,6 +11,20 @@ function Exercise({ step }: { step: Step }) {
     {step.table && <div class="table"><table><tbody>{step.table.map((row, i) =>
       <tr>{row.map(cell => i === 0 ? <th scope="col">{cell}</th> : <td>{cell}</td>)}</tr>
     )}</tbody></table></div>}
+    {step.media?.map(media => <p>
+      <strong>{media.type === 'image' ? 'Image' : 'Video'}</strong> · {media.type === 'image' ? media.alt : media.transcript}
+      {media.caption && <> · {media.caption}</>}
+      <br />{!media.src.startsWith('data:') ? <small>{media.src}</small> : media.type === 'image'
+        ? <img src={media.src} alt={media.alt} loading="lazy" style={{ imageRendering: 'auto' }} />
+        : <video src={media.src} controls playsInline preload="none" style={{ maxWidth: '100%' }} aria-label={media.caption ?? 'Lesson video'} />}
+    </p>)}
+    {step.cases && <div class="table"><table>
+      <thead><tr><th scope="col">Input</th><th scope="col">Expected result</th></tr></thead>
+      <tbody>{step.cases.map(item => <tr>
+        <td><code>{JSON.stringify(item.input)}</code></td><td><code>{JSON.stringify(item.expected)}</code></td>
+      </tr>)}</tbody>
+    </table></div>}
+    {step.hint && <p>Hint · {step.hint}</p>}
     {step.options?.map((choice, i) =>
       <button key={i} aria-pressed={i === picked} onClick={() => choose(i)}>{choice}</button>)}
     {picked !== undefined && <p role="status">{picked === step.answer ? 'Correct' : 'Try again'}</p>}
@@ -28,7 +42,11 @@ function outline(data?: Copy) {
   const lines = [course.title, course.summary, course.stamp];
   for (const id of course.units) {
     const unit = data.units[id];
-    lines.push(unit.title, unit.summary, unit.stamp, ...unit.lessons.map(key => data.lessons[key].title));
+    lines.push(unit.title, unit.summary, unit.stamp);
+    for (const key of unit.lessons) {
+      const lesson = data.lessons[key];
+      lines.push(lesson.title, lesson.summary, lesson.stamp, LeporoCourses.experience(lesson).name, languageNames(lesson));
+    }
   }
   return lines.filter(Boolean);
 }
@@ -50,16 +68,18 @@ function Changes({ before, after }: { before?: Copy; after?: Copy }) {
   for (const id of all) {
     const left = before?.lessons[id], right = after?.lessons[id], lesson = right || left!;
     let question = 0;
-    for (const [i, step] of [...lesson.steps, lesson.held].entries()) {
-      const check = i === lesson.steps.length;
+    const length = Math.max(left?.steps.length ?? 0, right?.steps.length ?? 0);
+    for (let i = 0; i <= length; i++) {
+      const check = i === length;
       const a = check ? left?.held : left?.steps[i];
       const b = check ? right?.held : right?.steps[i];
+      const step = b || a!;
       const name = check ? 'Independent check' : step.type === 'question' ? 'Exercise ' + ++question : step.title;
       if (sameStep(a, b)) continue;
-      changes.push(<details key={id + i} class="change" open={!changes.length}>
+      changes.push(<details key={id + '/' + i} class="change" open={!changes.length}>
         <summary>{lesson.title} · {name}</summary>
-        <h3>Before</h3>{a ? <Exercise step={a} /> : <p>New lesson</p>}
-        <h3>Proposed</h3>{b ? <Exercise step={b} /> : <p>Lesson removed</p>}
+        <h3>Before</h3>{a ? <Exercise step={a} /> : <p>{left ? 'New step' : 'New lesson'}</p>}
+        <h3>Proposed</h3>{b ? <Exercise step={b} /> : <p>{right ? 'Step removed' : 'Lesson removed'}</p>}
       </details>);
     }
   }

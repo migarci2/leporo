@@ -90,7 +90,7 @@ const key = 'leporo.projection.preview.v1';
     await page.click('#edit');
     const changed = 'My question <em>as plain text</em>';
     await page.fill('#question', changed);
-    await page.click('#draft button');
+    await page.click('#draft [type=submit]');
     await page.click('#save-copy');
     await page.locator('#save-copy:disabled').waitFor();
     await page.click('#close-editor');

@@ -147,7 +147,7 @@ label.subject { cursor: pointer; touch-action: manipulation }
 .units summary small { flex: none }
 .units p { padding-left: 2rem }
 .row.lesson { padding: .6rem 0 .8rem 2rem; gap: .9rem; font-size: .96rem }
-.row.lesson small { margin: 0; text-align: right }
+.row.lesson > small { margin: 0; text-align: right }
 .number { width: 1.2rem; flex: none }
 .row .dot { width: 10px; height: 10px; flex: none; border: 1px solid var(--lp-control) }
 .dot.review, .dot.done { background: var(--lp-ink); border-color: var(--lp-ink) }

@@ -117,6 +117,9 @@
         <button type="button" class="button primary" id="open-editor">Edit an exercise <span aria-hidden="true">→</span></button>
       </div>
       <div id="agent-start" hidden>
+        <label id="format-choice" hidden>Learning experience
+          <select id="experience"></select>
+        </label>
         <label for="topic">What should someone learn?</label>
         <input id="topic" type="text" maxlength="160" placeholder="How to count a bar of music">
         <button class="button primary" type="button" id="copy-brief">Copy prompt for your agent</button>
@@ -163,14 +166,34 @@
     </header>
     <p id="editor-lesson"></p>
     <form id="draft">
-      <label for="exercise">Practice question</label>
+      <label for="exercise">Practice exercise</label>
       <select id="exercise"></select>
+      <label for="challenge-title" hidden>Exercise title</label>
+      <input id="challenge-title" type="text" required hidden disabled>
       <label for="question">Question</label>
       <textarea id="question" rows="3" maxlength="900" required></textarea>
       <div id="data-table"></div>
       <fieldset id="options"><legend>Mark the correct answer</legend></fieldset>
+      <fieldset id="code-exercise" hidden disabled>
+        <legend>Test cases for <code>solve(value)</code></legend>
+        <p class="note">Enter each value as JSON. For example, <code>[2, 4, 6]</code>, <code>8</code> or <code>"hello"</code>.</p>
+        <div id="cases"></div>
+        <button type="button" class="source" id="add-case">Add test case</button>
+        <label for="hint">Hint (optional)</label>
+        <textarea id="hint" rows="2"></textarea>
+      </fieldset>
+      <details id="edit-media">
+        <summary>Images and videos</summary>
+        <p class="note">Paste an HTTPS link or embed a file. The whole course must fit in 2 MB. Use only material you can share.</p>
+        <div id="media-items"></div>
+        <div class="tools">
+          <button type="button" id="add-image">Add image</button>
+          <button type="button" id="add-video">Add video</button>
+        </div>
+      </details>
       <label for="explanation">Explanation</label>
       <textarea id="explanation" rows="4" maxlength="2200" required></textarea>
+      <p role="alert" id="draft-error" tabindex="-1" hidden></p>
       <button class="button primary" type="submit">Try your edit <span aria-hidden="true">→</span></button>
     </form>
     <section id="trial" hidden>
@@ -201,5 +224,26 @@
       <textarea aria-label="Exercise prompt" readonly rows="6" hidden></textarea>
     </section>
   </dialog>
+
+  <template id="case-row">
+    <fieldset>
+      <legend></legend>
+      <div>
+        <label>Input<textarea rows="2" class="input" required spellcheck="false"></textarea></label>
+        <label>Expected result<textarea rows="2" class="expected" required spellcheck="false"></textarea></label>
+        <button type="button" class="close">×</button>
+      </div>
+    </fieldset>
+  </template>
+  <template id="media-row">
+    <fieldset>
+      <legend></legend>
+      <label>Source<input type="text" class="src" required placeholder="https://" spellcheck="false"></label>
+      <label>Embed a local file<input type="file"></label>
+      <label><span></span><textarea rows="2" required></textarea></label>
+      <label>Caption (optional)<input type="text" class="caption"></label>
+      <button type="button" class="source">Remove</button>
+    </fieldset>
+  </template>
 </body>
 </html>

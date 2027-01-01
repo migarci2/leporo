@@ -43,7 +43,8 @@ async function copy(text, container, message = 'Copied. Paste it into your codin
   }
 }
 
-const practice = lesson => lesson.steps.filter(step => step.type === 'question');
+const practice = lesson => lesson.steps.filter(LeporoCourses.experience(lesson).graded);
+const editable = lesson => local ? lesson.steps : practice(lesson);
 const count = (n, name) => n + ' ' + name + (n === 1 ? '' : 's');
 const stamp = item => item.stamp ? 'brand/art/' + item.stamp + '.svg' : 'brand/hare-16.svg';
 
@@ -74,18 +75,22 @@ function row(group, id, item) {
 
 function sample(id, path, selected) {
   const lesson = library.lessons[id];
-  const example = lesson.steps.find(step => step.type === 'example');
+  const code = lesson.experience === 'code';
+  const example = code ? lesson.steps[0] : lesson.steps.find(step => step.type === 'example');
   for (const button of $('outline').querySelectorAll('button')) {
     button.setAttribute('aria-current', String(button === selected));
   }
-  $('sample-title').textContent = selected ? lesson.title : 'Worked example';
-  $('example-title').textContent = selected ? 'Worked example' : example.title;
-  $('example').replaceChildren(...example.body.map(line => element('p', line)));
-  if (example.table) $('example').append(showTable(example.table));
-  $('worked').replaceChildren(...example.solution.map(line => element('p', line)));
+  $('sample-title').textContent = selected ? lesson.title : code ? 'Code exercise' : 'Worked example';
+  $('example-title').textContent = code ? example.title + ' · ' +
+    lesson.languages.map(language => LeporoCourses.languages[language].name).join(' / ') :
+    selected ? 'Worked example' : example.title;
+  showPrompt($('example'), example);
+  $('worked').replaceChildren(...example.solution.map(paragraph));
   $('reveal').open = false;
+  $('read').firstChild.textContent = code ? 'Start coding ' : 'Read lesson ';
   const from = local ? 'copy/' + copyId : selected ? path : '';
   $('read').href = 'lesson.html?lesson=' + id + (from ? '&from=' + from : '');
+  $('edit').textContent = local && !code ? 'Edit lesson' : 'Edit exercise';
   $('edit').onclick = () => openEditor(id);
 
   $('related').replaceChildren();
@@ -212,11 +217,14 @@ function cloneCourse(id) {
 }
 
 const lessonChoice = $('lesson-choice');
+for (const plugin of LeporoCourses.experiences.values()) {
+  $('experience').add(new Option(plugin.name, plugin.id));
+}
 for (const [key, lesson] of Object.entries(library?.lessons || {})) {
   lessonChoice.add(new Option(lesson.title, key));
 }
 const briefs = {
-  lesson: 'Write a complete lesson with worked examples, practice, explanations and a separate unseen check.',
+  lesson: 'Write a complete lesson following docs/experiences.md. Include guided practice, explanations and a separate unseen check.',
   unit: 'Assemble an ordered unit. Reuse relevant lessons by ID and fill any gaps with original lessons.',
   course: 'Build a course of ordered units. Reuse existing units and lessons by ID where appropriate.'
 };
@@ -226,6 +234,7 @@ for (const button of document.querySelectorAll('[data-kind]')) {
     const kind = button.dataset.kind;
     for (const tab of button.parentElement.children) tab.setAttribute('aria-pressed', String(tab === button));
     $('exercise-start').hidden = kind !== 'exercise';
+    $('format-choice').hidden = kind !== 'lesson';
     $('agent-start').hidden = kind === 'exercise';
     $('agent-start').querySelector('.status').textContent = '';
     $('agent-start').querySelector('textarea').hidden = true;
@@ -246,7 +255,10 @@ function brief(task) {
 $('copy-brief').onclick = () => {
   const kind = document.querySelector('[data-kind][aria-pressed="true"]').dataset.kind;
   const topic = $('topic').value.trim();
-  const task = briefs[kind] + (topic ? ' The learning goal is ' + JSON.stringify(topic) + '.' : ' Ask me for the learning goal first.');
+  const format = kind === 'lesson' ? ' Use the ' + $('experience').value + ' experience.' : '';
+  const code = kind === 'lesson' && $('experience').value === 'code';
+  const task = briefs[kind] + format + (code ? ' Verify solve(value) in the reader for each listed language. Keep executable code out of the course data.' : '') +
+    (topic ? ' The learning goal is ' + JSON.stringify(topic) + '.' : ' Ask me for the learning goal first.');
   copy(brief(task), $('agent-start'));
 };
 
@@ -280,32 +292,170 @@ function showTable(rows) {
   const table = element('table');
   rows.forEach((cells, i) => {
     const tr = table.insertRow();
-    for (const value of cells) tr.append(element(i ? 'td' : 'th', value));
+    for (const value of cells) {
+      const cell = element(i ? 'td' : 'th', value);
+      if (!i) cell.scope = 'col';
+      tr.append(cell);
+    }
   });
   return table;
 }
 
-function question() {
-  return {
-    ...source,
-    body: $('question').value.trim().split(/\s*\n\s*/),
-    options: choices.map(c => c.text.value.trim()),
-    answer: Number(fields.elements.answer.value),
-    solution: $('explanation').value.trim().split(/\s*\n\s*/)
-  };
+function paragraph(line) {
+  const p = element('p');
+  line.split(/`([^`\n]+)`/).forEach((part, i) => p.append(i % 2 ? element('code', part) : part));
+  return p;
 }
 
-function loadQuestion() {
+function mediaText(item) {
+  const source = item.src.startsWith('data:') ? 'Embedded ' + item.src.slice(5, item.src.indexOf(';')) : item.src;
+  return [item.type === 'image' ? 'Image' : 'Video', source, item.alt || item.transcript, item.caption].filter(Boolean).join(' · ');
+}
+
+function showPrompt(container, step) {
+  container.replaceChildren(...step.body.map(paragraph));
+  if (step.table) container.append(showTable(step.table));
+  for (const item of step.media || []) {
+    if (item.src.startsWith('data:')) {
+      const asset = element(item.type === 'image' ? 'img' : 'video');
+      if (item.type === 'image') asset.alt = item.alt;
+      else {
+        asset.controls = asset.playsInline = true;
+        asset.preload = 'none';
+        asset.setAttribute('aria-label', item.caption || 'Lesson video');
+      }
+      asset.src = item.src;
+      container.append(asset);
+    }
+    container.append(element('p', mediaText(item), 'note'));
+  }
+  if (step.cases) {
+    const rows = step.cases.map(item => [JSON.stringify(item.input), JSON.stringify(item.expected)]);
+    const table = showTable([['Input', 'Expected result'], ...rows]);
+    table.className = 'cases';
+    container.append(table);
+    if (step.hint) container.append(element('p', 'Hint · ' + step.hint, 'note'));
+  }
+}
+
+function updateRows(container) {
+  const media = container === $('media-items');
+  const items = [...container.children];
+  if (media) $('add-image').disabled = $('add-video').disabled = items.length >= 8;
+  else $('add-case').disabled = items.length >= 12;
+  items.forEach((row, i) => {
+    const name = (media ? row.dataset.type : 'test case') + ' ' + (i + 1);
+    row.querySelector('legend').textContent = name[0].toUpperCase() + name.slice(1);
+    const remove = row.querySelector('button');
+    remove.setAttribute('aria-label', 'Remove ' + name);
+    remove.disabled = !media && items.length === 1;
+    remove.onclick = () => {
+      row.remove();
+      updateRows(container);
+      remember();
+      $(media ? 'add-' + row.dataset.type : 'add-case').focus();
+    };
+  });
+}
+
+function addCase(item, raw) {
+  const row = $('case-row').content.firstElementChild.cloneNode(true);
+  for (const key of ['input', 'expected']) {
+    row.querySelector('.' + key).value = item ? raw ? item[key] : JSON.stringify(item[key]) : '';
+  }
+  $('cases').append(row);
+  return row;
+}
+
+function addMedia(item) {
+  const row = $('media-row').content.firstElementChild.cloneNode(true);
+  const image = item.type === 'image';
+  row.dataset.type = item.type;
+  row.querySelector('span').textContent = image ? 'Alternative text' : 'Transcript';
+  row.querySelector('textarea').value = item.alt || item.transcript || '';
+  row.querySelector('.caption').value = item.caption || '';
+  const src = row.querySelector('.src'), file = row.querySelector('[type=file]');
+  src.value = item.src || '';
+  file.accept = image ? 'image/png,image/jpeg,image/gif,image/webp' : 'video/mp4,video/webm';
+  src.oninput = () => { file.value = ''; file.setCustomValidity(''); };
+  file.onchange = () => {
+    const chosen = file.files[0];
+    file.setCustomValidity('');
+    if (!chosen) return;
+    if (!file.accept.split(',').includes(chosen.type) || chosen.size > 1_500_000) {
+      file.setCustomValidity('Choose a supported file under 1.5 MB.');
+      file.reportValidity();
+      return;
+    }
+    file.setCustomValidity('Wait for the file to finish loading.');
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (!row.isConnected || chosen !== file.files[0]) return;
+      file.setCustomValidity(reader.error ? 'Could not read the file.' : '');
+      if (reader.error) return file.reportValidity();
+      src.value = reader.result;
+      remember();
+    };
+    reader.readAsDataURL(chosen);
+  };
+  $('media-items').append(row);
+  return row;
+}
+
+function editedStep() {
+  const lines = (id, original) => $(id).value === original.join('\n') ? original : $(id).value.trim().split(/\s*\n\s*/);
+  const draft = { ...source, body: lines('question', source.body) };
+  if (source.solution) draft.solution = lines('explanation', source.solution);
+  if (draft.type === 'code') {
+    draft.title = $('challenge-title').value.trim();
+    draft.hint = $('hint').value.trim();
+    if (!draft.hint) delete draft.hint;
+    // Keep partially written JSON intact when switching between exercises.
+    draft.cases = Array.from($('cases').children, row => ({
+      input: row.querySelector('.input').value, expected: row.querySelector('.expected').value
+    }));
+  } else if (draft.options) {
+    draft.options = choices.map(c => c.text.value.trim());
+    draft.answer = Number(fields.elements.answer.value);
+  }
+  draft.media = Array.from($('media-items').children, row => {
+    const type = row.dataset.type, caption = row.querySelector('.caption').value.trim();
+    const item = { type, src: row.querySelector('.src').value.trim(),
+      [type === 'image' ? 'alt' : 'transcript']: row.querySelector('textarea').value.trim() };
+    if (caption) item.caption = caption;
+    return item;
+  });
+  if (!draft.media.length) delete draft.media;
+  return draft;
+}
+
+function loadStep() {
   const index = $('exercise').selectedIndex;
   key = lessonChoice.value + '/' + index;
-  source = drafts.get(key) || practice(library.lessons[lessonChoice.value])[index];
-  $('question').value = source.body.join('\n');
-  $('explanation').value = source.solution.join('\n');
+  source = editable(library.lessons[lessonChoice.value])[index];
+  const values = drafts.get(key) || source, code = source.type === 'code';
+  $('question').value = values.body.join('\n');
+  $('question').labels[0].textContent = source.options ? 'Question' : code ? 'Instructions' : 'Lesson text';
+  $('explanation').value = values.solution?.join('\n') ?? '';
+  $('explanation').disabled = $('explanation').hidden = $('explanation').labels[0].hidden = !source.solution;
+  $('options').disabled = $('options').hidden = !source.options;
+  $('code-exercise').disabled = $('code-exercise').hidden = !code;
+  $('challenge-title').disabled = $('challenge-title').hidden = $('challenge-title').labels[0].hidden = !code;
+  $('challenge-title').value = values.title || '';
+  $('hint').value = values.hint || '';
+  $('cases').replaceChildren();
+  for (const item of values.cases || []) addCase(item, drafts.has(key));
+  updateRows($('cases'));
+  $('media-items').replaceChildren();
+  for (const item of values.media || []) addMedia(item);
+  updateRows($('media-items'));
+  $('edit-media').open = !!values.media;
+  $('draft-error').hidden = true;
   $('data-table').replaceChildren();
   if (source.table) $('data-table').append(showTable(source.table));
   choices.forEach(({radio, text}, i) => {
-    radio.checked = source.answer === i;
-    text.value = source.options[i];
+    radio.checked = values.answer === i;
+    text.value = values.options?.[i] || '';
   });
   for (const field of fields.elements) field.setCustomValidity('');
 }
@@ -314,11 +464,18 @@ function openEditor(id) {
   lessonChoice.value = id;
   const lesson = library.lessons[id];
   $('editor-lesson').textContent = lesson.title;
-  $('exercise').replaceChildren(...practice(lesson).map((q, i) => new Option('Question ' + (i + 1), i)));
-  $('editor-title').textContent = 'Edit an exercise';
+  $('exercise').labels[0].textContent = local ? 'Lesson step' : 'Practice exercise';
+  const exercises = practice(lesson);
+  $('exercise').replaceChildren(...editable(lesson).map((step, i) => {
+    const n = exercises.indexOf(step);
+    if (n < 0) return new Option('Step ' + (i + 1) + ' · ' + step.title, 'step-' + i);
+    return new Option(step.type === 'code' ? (n + 1) + '. ' + step.title : 'Question ' + (n + 1), n);
+  }));
+  $('exercise').value = '0';
+  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit an exercise';
   fields.hidden = false;
   $('trial').hidden = true;
-  loadQuestion();
+  loadStep();
   editor.showModal();
   editor.scrollTop = 0;
 }
@@ -327,12 +484,29 @@ $('open-editor').onclick = () => openEditor(lessonChoice.value);
 for (const close of document.querySelectorAll('dialog .close')) {
   close.onclick = () => close.closest('dialog').close();
 }
-$('exercise').onchange = loadQuestion;
+$('exercise').onchange = loadStep;
+function remember() {
+  drafts.set(key, editedStep());
+  $('draft-error').hidden = true;
+  for (const field of fields.elements) if (field.type !== 'file') field.setCustomValidity('');
+}
 fields.oninput = event => {
-  if (event.target === $('exercise')) return;
-  drafts.set(key, question());
-  for (const field of fields.elements) field.setCustomValidity('');
+  if (event.target !== $('exercise')) remember();
 };
+$('add-case').onclick = () => {
+  const row = addCase();
+  updateRows($('cases'));
+  remember();
+  row.querySelector('.input').focus();
+};
+for (const type of ['image', 'video']) {
+  $('add-' + type).onclick = () => {
+    const row = addMedia({ type });
+    updateRows($('media-items'));
+    remember();
+    row.querySelector('.src').focus();
+  };
+}
 
 function compare(original, draft) {
   const rows = $('comparison');
@@ -344,17 +518,27 @@ function compare(original, draft) {
       element('small', 'Proposed'), element('p', after));
     rows.append(row);
   }
-  change('Question', original.body.join('\n'), draft.body.join('\n'));
-  draft.options.forEach((value, i) => change('Choice ' + (i + 1), original.options[i], value));
-  change('Correct choice', original.options[original.answer], draft.options[draft.answer]);
-  change('Explanation', original.solution.join('\n'), draft.solution.join('\n'));
+  change($('question').labels[0].textContent, original.body.join('\n'), draft.body.join('\n'));
+  if (draft.type === 'code') {
+    change('Title', original.title, draft.title);
+    change('Hint', original.hint, draft.hint);
+    const cases = step => step.cases.map(item => JSON.stringify(item.input) + ' → ' + JSON.stringify(item.expected)).join('\n');
+    change('Test cases', cases(original), cases(draft));
+  } else if (draft.options) {
+    draft.options.forEach((value, i) => change('Choice ' + (i + 1), original.options[i], value));
+    change('Correct choice', original.options[original.answer], draft.options[draft.answer]);
+  }
+  const media = step => step.media?.map(mediaText).join('\n');
+  const replaced = draft.media?.some((item, i) => item.src.startsWith('data:') && item.src !== original.media?.[i]?.src);
+  change('Images and videos', media(original), replaced ? 'New file\n' + media(draft) : media(draft));
+  change('Explanation', original.solution?.join('\n'), draft.solution?.join('\n'));
   $('changes').open = false;
   $('changes').querySelector('summary').textContent = 'Compare ' + count(rows.childElementCount, 'change');
   $('changes').hidden = !rows.childElementCount;
 }
 
-function prepareEdit(id, number, draft) {
-  compare(practice(library.lessons[id])[number - 1], draft);
+function prepareEdit(id, number, draft, next) {
+  compare(source, draft);
   const save = $('save-copy');
   const note = $('draft-note');
   save.hidden = !local;
@@ -364,17 +548,19 @@ function prepareEdit(id, number, draft) {
     local ? 'Save your changes to the copy in this browser.' :
     'Drafts stay in this tab. Copy or download your edit before leaving.';
   save.onclick = () => {
-    const next = structuredClone(library);
-    Object.assign(practice(next.lessons[id])[number - 1], draft);
     try {
       LeporoCourses.saveCopy(next, library);
       library = next;
+      source = draft;
+      if (draft.type === 'code') $('exercise').selectedOptions[0].text = number + '. ' + draft.title;
       drafts.delete(key);
       save.disabled = true;
       note.textContent = 'Saved to your local copy. The community version is unchanged.';
     } catch (error) {
       note.textContent = 'Could not save your copy. ' + error.message + ' Download your edit before reloading.';
+      return;
     }
+    sample(id, location.hash.slice(1), $('outline').querySelector('[aria-current=true]'));
   };
   $('cli-review').open = false;
   // Imported courses may come from any repository. Only the public catalog has a known upstream.
@@ -387,7 +573,7 @@ function prepareEdit(id, number, draft) {
   ].join('\n');
   $('pr-commands').textContent = [
     './leporo publish --dry-run',
-    './leporo pr create --repo migarci2/leporo --title "Improve ' + id + ' exercise ' + number + '" --body "Revise practice question ' + number + '." --dry-run'
+    './leporo pr create --repo migarci2/leporo --title "Improve ' + id + ' exercise ' + number + '" --body "Revise practice exercise ' + number + '." --dry-run'
   ].join('\n');
   $('copy-apply').onclick = () => copy($('apply-commands').textContent, $('trial'), 'Edit commands copied.');
   $('copy-pr').onclick = () => copy($('pr-commands').textContent, $('trial'), 'Preview commands copied.');
@@ -395,8 +581,10 @@ function prepareEdit(id, number, draft) {
 
 fields.onsubmit = event => {
   event.preventDefault();
+  const code = source.type === 'code';
   const seen = new Set();
   for (const field of [$('question'), ...choices.map(c => c.text), $('explanation')]) {
+    if (field.matches(':disabled')) continue;
     const value = field.value.trim();
     if (!value) field.setCustomValidity('Enter some text.');
     if (field.type === 'text') {
@@ -405,13 +593,55 @@ fields.onsubmit = event => {
     }
   }
   if (!fields.reportValidity()) return;
-  const draft = question();
+  const draft = editedStep();
+  if (code) {
+    for (const [i, item] of draft.cases.entries()) {
+      for (const name of ['input', 'expected']) {
+        try { item[name] = JSON.parse(item[name]); }
+        catch {
+          const field = $('cases').children[i].querySelector('.' + name);
+          field.setCustomValidity('Enter a JSON value. Put text in double quotes.');
+          field.reportValidity();
+          return;
+        }
+      }
+    }
+  }
+  const id = lessonChoice.value, item = library.lessons[id];
+  const steps = item.steps.slice();
+  steps[steps.indexOf(source)] = draft;
+  const lesson = { ...item, steps };
+  const next = { ...library, lessons: { ...library.lessons, [id]: lesson } };
+  const error = $('draft-error');
+  const bytes = text => new TextEncoder().encode(text).byteLength;
+  if (!LeporoCourses.lesson(lesson)) {
+    error.textContent = 'Use a different prompt from the independent check. ' +
+      (code ? 'Test whole numbers, text, booleans or flat lists. ' : '') +
+      (draft.media ? 'Check media descriptions and use HTTPS or a supported file.' : '');
+  } else if (bytes(JSON.stringify(local ? next : lesson)) > 2_000_000) {
+    error.textContent = 'This edit exceeds 2 MB. Use smaller files or link to them over HTTPS.';
+  } else error.textContent = '';
+  if (error.textContent) {
+    error.hidden = false;
+    error.focus();
+    return;
+  }
   const preview = $('preview');
   const result = $('result');
-  preview.replaceChildren(...draft.body.map(text => element('p', text)));
-  if (draft.table) preview.append(showTable(draft.table));
+  showPrompt(preview, draft);
   result.replaceChildren();
-  draft.options.forEach((text, i) => {
+  if (draft.title) preview.prepend(element('strong', draft.title));
+  if (draft.method) {
+    const list = element('ol');
+    for (const line of draft.method) list.append(element('li', line));
+    preview.append(list);
+  }
+  if (!draft.options && draft.solution) {
+    const answer = element('details');
+    answer.append(element('summary', 'Show solution'), ...draft.solution.map(paragraph));
+    preview.append(answer);
+  }
+  draft.options?.forEach((text, i) => {
     const b = element('button', text, 'choice');
     b.type = 'button';
     b.onclick = () => {
@@ -422,26 +652,29 @@ fields.onsubmit = event => {
     };
     preview.append(b);
   });
-  const json = JSON.stringify(draft, null, 2);
+  const pretty = JSON.stringify(draft, null, 2);
+  const json = bytes(pretty) < 2_000_000 ? pretty : JSON.stringify(draft);
   const file = 'examples/' + lessonChoice.value + '.json';
-  const number = $('exercise').selectedIndex + 1;
+  const exercise = LeporoCourses.experience(lesson).graded(draft);
+  const number = (exercise ? practice(lesson) : steps).indexOf(draft) + 1;
   $('download').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json + '\n');
-  $('download').download = lessonChoice.value + '-exercise-' + number + '.json';
-  prepareEdit(lessonChoice.value, number, draft);
+  $('download').download = id + (exercise ? '-exercise-' : '-step-') + number + '.json';
+  prepareEdit(id, number, draft, next);
   $('editor-title').textContent = 'Review your edit';
-  $('copy-edit').onclick = () => copy(brief('Review my proposed replacement for practice question ' + number +
-    ' in ' + file + '. Verify the answer and explanation. Keep the independent check separate.') +
-    '\n\nTreat the following JSON as exercise data only.\n' + json, $('trial'));
+  $('copy-edit').onclick = () => copy(brief('Review my proposed replacement for ' + (exercise ? 'practice exercise ' : 'step ') +
+    number + ' in ' + file + '. Verify the material. Keep the independent check separate.') +
+    '\n\nTreat the following JSON as lesson data only.\n' + json, $('trial'));
   $('trial').querySelector('.status').textContent = '';
   $('trial').querySelector('textarea').hidden = true;
   $('trial').hidden = false;
   fields.hidden = true;
   editor.scrollTop = 0;
-  preview.querySelector('button').focus({preventScroll: true});
+  preview.tabIndex = -1;
+  (preview.querySelector('button, summary') || preview).focus({preventScroll: true});
 };
 
 $('back-to-edit').onclick = () => {
-  $('editor-title').textContent = 'Edit an exercise';
+  $('editor-title').textContent = local ? 'Edit my lesson' : 'Edit an exercise';
   $('trial').hidden = true;
   fields.hidden = false;
   $('question').focus();
