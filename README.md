@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/leporo-white.svg">
-    <img alt="Leporo" src="brand/leporo.svg" width="202">
+    <img alt="Leporo" src="brand/leporo.svg" width="240">
   </picture>
 </p>
 

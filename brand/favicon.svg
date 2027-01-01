@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" viewBox="0 0 16 16" role="img" aria-label="Leporo"><style>@media(prefers-color-scheme:dark){.ink{fill:#fff}}</style><path class="ink" fill="#171717" d="M9 0h1v1H9ZM8 1h1v1H8ZM10 1h1v1H10ZM8 2h1v1H8ZM10 2h1v1H10ZM8 3h1v1H8ZM11 3h2v1H11ZM9 4h5v1H9ZM9 5h3v1H9ZM13 5h2v1H13ZM8 6h7v1H8ZM5 7h9v1H5ZM3 8h10v1H3ZM2 9h11v1H2ZM1 10h12v1H1ZM1 11h12v1H1ZM1 12h11v1H1ZM1 13h11v1H1ZM2 14h6v1H2ZM10 14h2v1H10ZM3 15h10v1H3Z"/><path fill="#ec6352" d="M9 1h1v1H9ZM9 2h1v1H9ZM9 3h2v1H9Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" viewBox="0 0 18 18" role="img" aria-label="Leporo">
+  <style>@media (prefers-color-scheme: dark) { .ink { fill: #fff } .paper { fill: #171717 } }</style>
+  <path class="paper" fill="#fff" d="M2 0H16V1H17V2H18V16H17V17H16V18H2V17H1V16H0V2H1V1H2Z"/>
+  <g transform="translate(1.375 1.125)"><path class="ink" fill="#171717" d="M9 0h1v1H9ZM8 1h1v1H8ZM10 1h1v1H10ZM8 2h1v1H8ZM10 2h1v1H10ZM8 3h1v1H8ZM11 3h2v1H11ZM9 4h5v1H9ZM9 5h3v1H9ZM13 5h2v1H13ZM8 6h7v1H8ZM5 7h9v1H5ZM3 8h10v1H3ZM2 9h11v1H2ZM1 10h12v1H1ZM1 11h12v1H1ZM1 12h11v1H1ZM1 13h11v1H1ZM2 14h6v1H2ZM10 14h2v1H10ZM3 15h10v1H3Z"/><path fill="#ec6352" d="M9 1h1v1H9ZM9 2h1v1H9ZM9 3h2v1H9Z"/></g>
+</svg>

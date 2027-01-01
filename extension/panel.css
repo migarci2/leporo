@@ -2,7 +2,7 @@
 body { margin: 0; background: var(--lp-paper); color: var(--lp-ink); font: 400 .94rem/1.53 var(--lp-ui); overflow-wrap: anywhere }
 main { width: min(100% - 2.4rem, 27rem); margin: auto; padding-bottom: 2rem }
 header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 0; border-bottom: 1px solid var(--lp-line) }
-header img { image-rendering: pixelated; max-width: 46% }
+header img { image-rendering: pixelated; max-width: 52%; height: auto; margin-bottom: 7px }
 a, button, summary { cursor: pointer; min-height: 44px; color: inherit; font: inherit; font-weight: var(--lp-weight-semibold); touch-action: manipulation }
 header a { display: inline-flex; align-items: center; text-decoration: none; font-size: .9rem }
 a:hover, summary:hover, .link:hover { text-decoration: underline; text-underline-offset: .21em }
