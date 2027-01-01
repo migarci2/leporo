@@ -213,7 +213,7 @@
 
 /* Map */
 .scene { position: relative; height: 290svh; scroll-margin-top: 0 !important }
-.branches { position: absolute; z-index: 1; inset: 0 0 auto; margin: auto; height: var(--trail); width: 7rem }
+.branches { position: absolute; z-index: 1; inset: 0 0 auto; margin: auto; height: var(--trail); width: 104px }
 .scene::after {
   content: "";
   position: absolute;
@@ -323,8 +323,8 @@
 .reprint { margin-top: .55rem; color: var(--lp-ink); text-decoration: underline }
 .evidence { margin: .65rem auto 0; max-width: 29rem }
 .evidence summary { list-style: none }
-.evidence summary::after { content: "+"; color: var(--lp-ink) }
-.evidence[open] summary::after { content: "−" }
+.evidence summary::after { content: ""; flex: none; width: 18px; height: 18px; color: var(--lp-ink); background: var(--lp-plus) }
+.evidence[open] summary::after { background: var(--lp-minus) }
 .evidence p { text-align: left; text-wrap: pretty; line-height: 1.6 }
 .evidence p a { text-decoration: underline; text-underline-offset: .18em }
 .status { max-width: 29rem; margin: .8rem auto 0; font-size: .9rem; color: var(--lp-muted); text-wrap: balance }

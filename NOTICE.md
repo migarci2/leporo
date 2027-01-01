@@ -8,3 +8,4 @@
 - **Fonts.** [Jersey 10](brand/fonts/jersey-10-OFL.txt) and [DM Sans](brand/fonts/dm-sans-OFL.txt) are distributed under the SIL Open Font License 1.1. Keep the corresponding copyright and licence notices with redistributed fonts, including embedded copies.
 - **GitHub icon.** [mark-github.svg](site/mark-github.svg) comes from [Octicons](https://github.com/primer/octicons). Copyright (c) 2026 GitHub Inc. Keep its [MIT notice](site/octicons-LICENSE.txt) with the icon.
 - **App runtime.** The library interface includes [Preact](https://preactjs.com/), distributed under its [MIT licence](site/preact-LICENSE.txt).
+- **Coding labs.** The standalone reader embeds [MicroPython](https://github.com/micropython/micropython) and [QuickJS](https://bellard.org/quickjs/) with [quickjs-emscripten](https://github.com/justjake/quickjs-emscripten). Keep their MIT copyright and licence notices included at the end of [lesson.html](lesson.html).

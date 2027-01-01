@@ -1,22 +1,31 @@
+import { Icon } from '../Icon';
 import { useState } from 'preact/hooks';
 import { copies, lessonIds } from '../app/model';
 import { act, api, count, type Copy, type Me } from './api';
 import { CopyButton } from './Editor';
 import { courseLink } from './route';
+import { Create } from './Experience';
 import { Act, Top, useTitle } from './ui';
 
-export function Publish({ me }: { me: Me | null }) {
+export function New({ me, experience }: { me: Me | null; experience?: boolean }) {
+  useTitle(experience ? 'New experience' : 'New course');
+  return <><Top me={me}><nav class="tabs" aria-label="New">
+    <a href="#new" aria-current={experience ? undefined : 'page'}><Icon name="book" />Course</a>
+    <a href="#new/experience" aria-current={experience ? 'page' : undefined}><Icon name="play" />Experience</a></nav></Top>
+    {experience ? <Create me={me} /> : <Publish me={me} />}</>;
+}
+
+function Publish({ me }: { me: Me | null }) {
   const [saved] = useState(() => copies().saved);
   const [course, setCourse] = useState<Copy | undefined>(saved[0]);
   const [name, setName] = useState(saved[0]?.course || '');
   const [topic, setTopic] = useState(''), [problem, setProblem] = useState('');
-  useTitle('New course');
   const choose = (next: Copy) => { setCourse(next); setName(next.course); setProblem(''); };
   const meta = course?.courses[course.course];
   const brief = 'Write a Leporo course' + (topic.trim() ? ' that teaches ' + JSON.stringify(topic.trim()) : '. Ask me what it should teach first') +
     '. Use the leporo CLI and read https://github.com/migarci2/leporo/blob/main/CONTRIBUTING.md for the format. Each lesson needs three worked examples, six practice questions and an unseen check. ' +
     'Write original material and verify every answer. Run leporo check, then export the course as a .leporo.json file. Do not publish it.';
-  return <><Top me={me} /><section class="wrap form">
+  return <section class="wrap form">
     <h1>Create a new course</h1>
       <section class="box"><h2 class="head">Write it</h2><div class="body">
         <label for="topic">What should someone learn?</label>
@@ -46,5 +55,5 @@ export function Publish({ me }: { me: Me | null }) {
             : <p class="note">Publishing needs Leporo Cloud. From your computer, run <code>leporo publish</code>.</p>}
         </div>}
       </div></section>
-  </section></>;
+  </section>;
 }

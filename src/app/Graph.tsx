@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { parseReading, type Reading } from '../../extension/reading.js';
 import { changeReading, connections, provenance, readings, receive, type Delivery, type Idea } from './readings';
@@ -15,7 +16,7 @@ function Neighborhood({ current, ideas, focus }: { current: Idea; ideas: Map<str
   return <section class="neighborhood" aria-label="Concept connections">
     {neighbors(current.before, 'previous')}
     <div class="here" key={current.id}>
-      <img alt="" width="40" height="40" src="brand/hare.svg" />
+      <img alt="" width="48" height="48" src="brand/hare.svg" />
       {current.title}
     </div>
     {neighbors(current.after, 'following')}
@@ -28,8 +29,8 @@ function Clipper({ open }: { open: boolean }) {
     <p>Unzip the extension. Open <code>chrome://extensions</code>, turn on Developer mode, then choose <strong>Load unpacked</strong> and select the folder.</p>
     <p>Click Leporo on an article or a selected passage. In <strong>Send to</strong>, choose this app before opening your draft.</p>
     <div class="button-row">
-      <a class="button" download href="site/leporo-chrome.zip">Download extension ↓</a>
-      <a class="subtle" href="web.html">Try an article →</a>
+      <a class="button" download href="site/leporo-chrome.zip">Download extension <Icon name="download" /></a>
+      <a class="subtle" href="web.html">Try an article <Icon name="right" /></a>
       <a class="subtle" href="web.html#publish">For authors</a>
     </div>
   </details>;
@@ -128,12 +129,12 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
         <h2>{current.title}</h2>
         {current.pages.map(page => <div key={page.url}>
           <p>{page.concepts.find(c => c.id === current.id)?.summary}</p>
-          <a class="source" href={page.url} target="_blank" rel="noopener noreferrer">{page.title} ↗</a>
+          <a class="source" href={page.url} target="_blank" rel="noopener noreferrer">{page.title} <Icon name="out" /></a>
         </div>)}
         {lesson && <div>
           <p>{current.lessons[0].data.lessons[current.id].summary}</p>
           <small>{current.lessons.map(c => c.entry.title).join(' · ')}</small>
-          <a class="source" href={lesson.href + '&return=graph'}>Open lesson →</a>
+          <a class="source" href={lesson.href + '&return=graph'}>Open lesson <Icon name="right" /></a>
         </div>}
         {!lesson && !current.pages.length && <p>This prerequisite has no reading yet. Save a source with the ID <code>{current.id}</code> to connect it.</p>}
       </div>
@@ -143,9 +144,9 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
       <h2 class="section-title">Saved readings</h2>
       {sources.map(page => <details class="saved-reading" key={page.url}>
         <summary><strong>{page.title}</strong><small>{new URL(page.url).host} · {provenance[page.via]}</small></summary>
-        {page.concepts.map(c => <button key={c.id} class="reading-node" onClick={() => focus(c.id)}>{c.title} →</button>)}
+        {page.concepts.map(c => <button key={c.id} class="reading-node" onClick={() => focus(c.id)}>{c.title} <Icon name="right" /></button>)}
         <div class="tools">
-          <a href={page.url} target="_blank" rel="noopener noreferrer">Original ↗</a>
+          <a href={page.url} target="_blank" rel="noopener noreferrer">Original <Icon name="out" /></a>
           <button class="subtle" onClick={() => review({ reading: page }, page)}>Edit reading</button>
           <a download={page.concepts[0].id + '.leporo-reading.json'}
             href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(page))}>Download</a>

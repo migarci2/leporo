@@ -9,6 +9,7 @@ Run `./leporo` from a trusted checkout. It uses Python 3 and the standard librar
 ./leporo course view linear-regression
 ./leporo unit view vector-projection
 ./leporo lesson view projection
+./leporo lesson view slice-lab
 ./leporo serve --course linear-regression --open
 ```
 
@@ -35,7 +36,7 @@ If you only know the repository, use `./leporo clone OWNER/REPO ../algebra`. A s
 
 ## Edit one exercise
 
-Choose **Edit exercise** in [Community](../community.html), try your change and download the question JSON. Save it beside the checkout. Work on a Git branch if you intend to contribute.
+Choose **Edit exercise** in [Community](../community.html), try your change and download the exercise JSON. Save it beside the checkout. Work on a Git branch if you intend to contribute.
 
 ```sh
 git switch -c improve/projection
@@ -45,7 +46,7 @@ git switch -c improve/projection
 ./leporo diff
 ```
 
-The number selects one of the six practice questions, starting at 1. The separate assessment stays intact. The file contains a single question with four choices, a zero-based `answer` and a worked solution. Use `-` as the file to read JSON from standard input.
+The number selects a practice exercise, starting at 1. The separate assessment stays intact. The file contains a single question with four choices and a zero-based `answer`, or a code exercise with input and expected output cases. Both include a worked solution. Use `-` as the file to read JSON from standard input. See [learning experiences](experiences.md) for the formats. The CLI shows test cases, alternative text and transcripts. Run your own solutions in the reader.
 
 The edit validates the library and refreshes the offline readers when present. If you edit source JSON by hand, run `./leporo check --write` to regenerate the readers and `./leporo check` to verify them. In a folder containing only course data, both commands validate the source. Test the answers and explanation yourself before sharing.
 

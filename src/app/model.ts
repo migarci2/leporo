@@ -1,27 +1,44 @@
 interface Entry { title: string; summary?: string; stamp?: string }
+type Language = keyof typeof import('../experiences/languages.json');
+type Media = { src: string; caption?: string } & (
+  { type: 'image'; alt: string } | { type: 'video'; transcript: string }
+);
 export interface Step {
-  type: 'text' | 'example' | 'question';
+  type: 'text' | 'example' | 'question' | 'code' | 'activity';
   title?: string;
   body: string[];
+  media?: Media[];
+  cases?: { input: unknown; expected: unknown }[];
+  hint?: string;
+  data?: Record<string, unknown>;
   table?: string[][];
   method?: string[];
   options?: string[];
   answer?: number;
   solution?: string[];
 }
-interface Lesson extends Entry { steps: Step[]; held: Step }
+export interface Lesson extends Entry {
+  /** A built-in experience, or the repository of a shared one such as ada/orbit. */
+  experience?: string;
+  languages?: Language[];
+  steps: Step[];
+  held: Step;
+}
 interface Progress {
   at: number;
   check: boolean;
-  answers: Record<number, number>;
+  answers: Record<number, unknown>;
   reviewAt?: number;
   updatedAt?: number;
 }
 export interface Library {
-  courses: Record<string, Entry & { units: string[] }>;
+  /** `dependencies` pins each shared experience to one commit. */
+  courses: Record<string, Entry & { units: string[]; dependencies?: Record<string, string> }>;
   units: Record<string, Entry & { lessons: string[] }>;
   lessons: Record<string, Lesson>;
 }
+/** experience.json, in the repository of a shared experience. */
+export interface Shared extends Entry { format: 'leporo-experience/1'; steps: Step[]; held: Step }
 export interface Copy extends Library { format: 'leporo-course/1'; course: string }
 
 // Classic scripts also work when the compiled app opens directly from disk.
@@ -29,6 +46,24 @@ declare global {
   const LEPORO_LIBRARY: Library;
   const LeporoCourses: {
     slug(value: unknown): value is string;
+    languages: Record<Language, { name: string }>;
+    experience(lesson: Lesson): {
+      id: string;
+      name: string;
+      graded(step: Step): boolean;
+      correct(step: Step, answer: unknown): boolean;
+    };
+    repository: RegExp;
+    maxPage: number;
+    needs(lessons: Lesson[]): string[];
+    shared(item: unknown, repo: string): item is Shared;
+    keep(repo: string, sha: string, html: string): Promise<unknown>;
+    kept(repo: string, sha: string): Promise<string | undefined>;
+    download(repo: string, sha: string): Promise<string>;
+    play(html: string, options: {
+      title: string; data?: unknown; check?: boolean; draft?: unknown;
+      onfinish?(result: { passed: boolean; value?: unknown }): void; onsave?(value: unknown): void; onerror?(message: string): void;
+    }): { element: HTMLIFrameElement; stop(): void };
     pack(library: Library, id: string): Copy;
     parse(raw: string): Copy;
     key(id: string): string;
@@ -55,8 +90,21 @@ export function copies() {
   return { saved, warning };
 }
 
+/** An ID made from a title, with a number when it is taken. */
+export function freeId(title: string, taken: (id: string) => boolean) {
+  const base = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').slice(0, 110).replace(/^-|-$/g, '') || 'course';
+  let id = base, n = 1;
+  while (taken(id)) id = base + '-' + ++n;
+  return id;
+}
+
 export function lessonIds(course: Copy) {
   return [...new Set(course.courses[course.course].units.flatMap(id => course.units[id].lessons))];
+}
+
+export function languageNames(lesson: Lesson) {
+  return lesson.languages?.map(id => LeporoCourses.languages[id].name).join(' / ');
 }
 
 export function schedule(data: Copy, local: boolean, now: number) {
@@ -65,9 +113,11 @@ export function schedule(data: Copy, local: boolean, now: number) {
     let saved: Progress | null = null;
     try { saved = LeporoCourses.progress(lesson, id, local ? data.course : undefined); }
     catch { /* Storage is optional. The reader can run in memory. */ }
+    const plugin = LeporoCourses.experience(lesson);
     const done = saved?.check && saved.at === 1;
+    const passed = !!done && plugin.correct(lesson.held, saved?.answers[0]);
     const reviewAt = done ? saved?.reviewAt || 0 : Infinity;
-    const mode = done ? (reviewAt <= now ? 'review' : saved?.answers[0] === lesson.held.answer ? 'done' : 'missed')
+    const mode = done ? (reviewAt <= now ? 'review' : passed ? 'done' : 'missed')
       : saved?.check || saved?.at === lesson.steps.length ? 'check'
       : saved ? 'resume' : 'learn';
     const action = mode === 'review' ? '&review=1' : mode === 'check' ? '&check=1' : '';
@@ -75,9 +125,9 @@ export function schedule(data: Copy, local: boolean, now: number) {
     const label = mode === 'resume' ? 'Step ' + (saved!.at + 1) + ' of ' + lesson.steps.length :
       mode === 'missed' ? 'Try again ' + date(reviewAt) : mode === 'done' ? 'Review ' + date(reviewAt) :
       mode === 'review' ? 'Review due' : mode === 'check' ? 'Independent check' : 'New';
-    const passed = !!done && saved?.answers[0] === lesson.held.answer;
     const remaining = mode === 'learn' ? lesson.steps.length : mode === 'resume' ? lesson.steps.length - saved!.at : 1;
-    return { id, title: lesson.title, label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
+    const languages = languageNames(lesson);
+    return { id, title: lesson.title, experience: plugin.name, languages, label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
   });
   const firstReview = lessons.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
   const next = firstReview.reviewAt <= now ? firstReview :

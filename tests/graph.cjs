@@ -90,7 +90,7 @@ const root = process.argv[2] || pathToFileURL(resolve(__dirname, '..') + '/').hr
     await click('Edit reading');
     await page.locator('fieldset summary').first().click();
     await page.getByLabel('Concept ID', { exact: true }).first().fill('clamp-value');
-    await click('+ Add concept');
+    await click('Add concept');
     await page.getByLabel('Title', { exact: true }).last().fill('学習 <i>notes</i>');
     await page.getByLabel('What to remember').last().fill('A private idea.');
     await page.getByLabel('Concept ID', { exact: true }).last().fill('study');

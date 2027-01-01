@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { setImmediate } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { about, html } from '../src/community/template.ts';
 
 type Files = Record<string, string>;
 type Person = { login: string, type: string };
@@ -153,18 +154,43 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
   const original = create(home, files);
   let url = '';
   function demo() {
-    function copy(owner: string, slug: string, source: string, title: string) {
-      const course = { ...catalog.courses[source], title };
+    function copy(owner: string, slug: string, source: string, title: string, uses?: Repo) {
+      const course = { ...catalog.courses[source], title, ...(uses && { dependencies: { [uses.name]: main(uses) } }) };
       const units = Object.fromEntries(course.units.map((key: string) => [key, catalog.units[key]]));
       const ids: string[] = course.units.flatMap((key: string) => units[key].lessons);
       const lessons = Object.fromEntries(ids.map(key => [key, catalog.lessons[key]]));
       const data: Files = { 'examples/catalog.json': json({ courses: { [slug]: course }, units, lessons }) };
       for (const key of ids) data['examples/' + key + '.json'] = files['examples/' + key + '.json'];
+      if (uses) {
+        const { title, stamp, steps, held } = JSON.parse(uses.commits.get(main(uses))!.files['experience.json']);
+        units[course.units[0]] = { ...units[course.units[0]], lessons: [...units[course.units[0]].lessons, 'number-line'] };
+        data['examples/catalog.json'] = json({ courses: { [slug]: course }, units, lessons: { ...lessons, 'number-line': { stamp } } });
+        data['examples/number-line.json'] = json({ title, experience: uses.name, steps, held });
+      }
       const repo = create(owner + '/' + slug, data);
       repo.topics.push('leporo-course');
       return repo;
     }
-    const ada = copy('ada', 'kitchen-maths', 'kitchen-spanish', 'Kitchen maths in Spanish');
+    function share(name: string, item: object, page: string) {
+      const repo = create(name, { 'experience.json': json(item), 'experience.html': page });
+      repo.topics.push('leporo-experience');
+      return repo;
+    }
+    const line = share('ada/number-line', about, html);
+    const orbit = share('lin/orbit', {
+      format: 'leporo-experience/1', title: 'Orbit', summary: 'Launch a satellite and see where gravity takes it.', stamp: 'mathematics',
+      steps: [{
+        type: 'activity', title: 'Stay at the same height',
+        body: ['The planet pulls with `GM = 8`. Launch the satellite from `r = 2` so that its path is a circle.'],
+        data: { gm: 8, radius: 2 }, solution: ['On a circle, gravity gives exactly the turn: `v² / r = GM / r²`.', 'So `v = √(GM / r) = √(8 / 2) = 2`.']
+      }],
+      held: {
+        type: 'activity', title: 'A heavier planet',
+        body: ['Now `GM = 27` and `r = 3`. Find the speed of the circular orbit.'],
+        data: { gm: 27, radius: 3 }, solution: ['`v = √(GM / r) = √(27 / 3) = 3`.']
+      }
+    }, readFileSync(new URL('./fixtures/orbit.html', import.meta.url), 'utf8'));
+    const ada = copy('ada', 'kitchen-maths', 'kitchen-spanish', 'Kitchen maths in Spanish', line);
     const lin = copy('lin', 'list-lab', 'python-lists', 'Python list lab');
     function propose(login: string, lesson: string, title: string, question: string) {
       const source = create(login + '/leporo', {}, original);
@@ -183,6 +209,9 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
     star(ada, 'lin');
     star(ada, 'noor');
     star(lin, 'ada');
+    for (const login of ['ada', 'noor', 'migarci2']) star(orbit, login);
+    star(line, 'lin');
+    reply(open(orbit, 'noor', 'Could it show an ellipse?', 'I like watching it miss.'), 'lin', 'Try a speed of 1.7.');
   }
 
   const server = createServer(async (req, res) => {
@@ -267,7 +296,7 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
       if (get && path === '/user') return login ? send(profile(login)) : fail(401);
       if (get && path.startsWith('/users/')) return logins.includes(path.slice(7)) ? send(profile(path.slice(7))) : fail();
       if (get && path === '/search/repositories') {
-        const items = [...repos.values()].filter(r => r.topics.includes('leporo-course')).map(r => details(r));
+        const items = [...repos.values()].filter(r => r.topics.some(topic => q.get('q')!.startsWith('topic:' + topic + ' '))).map(r => details(r));
         items.sort((a, b) => q.get('sort') === 'updated' ? b.updated_at.localeCompare(a.updated_at) : b.stargazers_count - a.stargazers_count);
         return send({ items: page(items), total_count: items.length });
       }
@@ -429,6 +458,15 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
     breakCatalog(name: string) {
       const repo = repos.get(name)!;
       commit(repo, 'main', repo.owner, 'Break catalog', { 'examples/catalog.json': '{' });
+    },
+    /** Opens a request that pins another commit in the catalog of a course. */
+    repin(login: string, name: string, dependency: string, sha: string) {
+      const target = repos.get(name)!, source = create(login + '/' + name.split('/')[1], {}, target);
+      const catalog = JSON.parse(target.commits.get(main(target))!.files['examples/catalog.json']);
+      for (const course of Object.values<any>(catalog.courses)) course.dependencies[dependency] = sha;
+      source.branches.set('pin', main(target));
+      commit(source, 'pin', login, 'Use a faster version', { 'examples/catalog.json': json(catalog) });
+      return open(target, login, 'Use a faster version', '', { source, ref: 'pin' }).number;
     },
     moveHead(name: string, number: number) {
       const { source, ref } = repos.get(name)!.threads[number - 1].pull!;

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How far is the trail? · Leporo</title>
   <meta name="description" content="Move the hare to see where a projection meets the end of a trail. Try saving this article to your Leporo graph.">
@@ -43,7 +45,7 @@
 }</script><nav class="navigation" aria-label="Main">
     <a href="index.html"><img src="brand/leporo.svg" width="101" height="28" alt="Leporo"></a>
     <a href="#publish">For authors</a>
-    <a href="app.html?graph">My graph <span aria-hidden="true">→</span></a>
+    <a href="app.html?graph">My graph <svg class="icon i-right" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h1v1h-1zM6 3h1v1h-1zM1 4h7v1h-7zM6 5h1v1h-1zM5 6h1v1h-1z"/></svg></a>
   </nav>
   <main>
     <article>
@@ -98,7 +100,7 @@
     <aside aria-labelledby="save">
       <h2 id="save">Keep this in your graph</h2>
       <p>Click the Leporo icon in Chrome to save both ideas with a link back here. Reading the article leaves your lesson progress untouched.</p>
-      <a href="site/leporo-chrome.zip" download>Download the Chrome extension ↓</a>
+      <a href="site/leporo-chrome.zip" download>Download the Chrome extension <svg class="icon i-download" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h3v1h-3zM4 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h9v1h-9z"/></svg></a>
       <details id="publish">
         <summary>Make your own article work with Leporo</summary>
         <p>Copy this block into the HTML of your post and replace the example. Give each concept a stable ID. List the IDs it builds on in <code>requires</code>.</p>
@@ -130,7 +132,7 @@
         <button id="copy" class="button primary" type="button" hidden>Copy HTML</button>
         <span role="status"></span>
         <p>Open the published page, click the Leporo icon and check the concepts and prerequisites before saving.</p>
-        <a href="https://github.com/migarci2/leporo/blob/main/docs/web.md">Read the format guide ↗</a>
+        <a href="https://github.com/migarci2/leporo/blob/main/docs/web.md">Read the format guide <svg class="icon i-out" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h5v1h-5zM5 2h3v1h-3zM4 3h2v1h-2zM7 3h1v1h-1zM3 4h2v1h-2zM7 4h1v1h-1zM2 5h2v1h-2zM7 5h1v1h-1zM1 6h2v1h-2z"/></svg></a>
       </details>
     </aside>
   </main>

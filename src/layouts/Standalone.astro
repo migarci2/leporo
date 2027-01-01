@@ -3,6 +3,8 @@ import { icon, tokens } from '../reader/assets';
 import license from '../../LICENSE?raw';
 import jersey from '../../brand/fonts/jersey-10-OFL.txt?raw';
 import sans from '../../brand/fonts/dm-sans-OFL.txt?raw';
+import python from '../../site/micropython-LICENSE.txt?raw';
+import quickjs from '../../node_modules/@jitl/quickjs-wasmfile-release-sync/LICENSE?raw';
 
 interface Props { title: string; css: string; lesson?: boolean }
 const { title, css, lesson } = Astro.props;
@@ -10,13 +12,14 @@ const notices = [
   'Leporo · https://github.com/migarci2/leporo',
   lesson && 'Lesson content © 2026 Leporo contributors, licensed under CC BY 4.0.\nhttps://creativecommons.org/licenses/by/4.0/',
   'The Leporo name, logo and brand artwork are reserved. The hare is adapted from the third-party Bunny artwork, whose artist retains all rights.',
-  '\nCode', license, 'Fonts', jersey, sans
+  '\nCode', license, 'Fonts', jersey, sans,
+  lesson && 'MicroPython\n' + python, lesson && quickjs
 ].filter(Boolean).join('\n');
 ---
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8">{lesson && <meta name="referrer" content="no-referrer">}{lesson && <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <link rel="icon" href={icon('favicon.svg')} type="image/svg+xml">

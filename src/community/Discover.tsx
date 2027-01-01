@@ -1,8 +1,8 @@
+import { Icon, Stamp } from '../Icon';
 import { useMemo, useState } from 'preact/hooks';
 import { lessonIds } from '../app/model';
-import { ago, api, count, official, type Activity, type Card, type Me } from './api';
+import { ago, api, count, official, type Activity, type Card, type Me, type Tool } from './api';
 import { Hare, Crowd, hop } from './Hare';
-import { Icon } from './Icon';
 import { courseLink, personLink } from './route';
 import { Empty, Exercise, Name, StateIcon, Top, useLoad, useTitle, Waiting } from './ui';
 
@@ -16,21 +16,29 @@ export function builtin(): Card[] {
   }));
 }
 
-export function CourseCard({ card }: { card: Card }) {
-  return <a class="box card" href={courseLink(card.repo, card.id)}>
-    <img src={card.stamp ? 'brand/art/' + card.stamp + '.svg' : 'brand/hare.svg'} width="39" height="48" alt="" />
+/** A course, or an experience when it has no lessons of its own. */
+export function CourseCard({ card }: { card: Tool & Partial<Card> }) {
+  return <a class="box card" href={courseLink(card.repo, card.id || '')}>
+    <Stamp name={card.stamp} />
     <div>
       <h3>{card.title}</h3>
       {card.summary && <p>{card.summary}</p>}
       <small>
         <span><Hare login={card.owner.login} />{card.owner.login}</span>
-        <span>{count(card.lessons, 'lesson')}</span>
+        {card.lessons && <span>{count(card.lessons, 'lesson')}</span>}
         {card.stars > 0 && <span aria-label={count(card.stars, 'star')}><Icon name="star" />{card.stars}</span>}
         {card.pulls > 0 && <span aria-label={count(card.pulls, 'open pull request')}><Icon name="pull" />{card.pulls}</span>}
       </small>
     </div>
   </a>;
 }
+
+/** What the reader brings with it. Each card opens a lesson that uses it. */
+const included = Object.values({ ...Object.fromEntries(Object.entries(LEPORO_LIBRARY.lessons).reverse().map(([id, lesson]) => {
+  const plugin = LeporoCourses.experience(lesson);
+  return [plugin.id, { id, name: plugin.name, stamp: lesson.stamp }];
+})) });
+const about: Record<string, string> = { 'Standard lesson': 'Examples, questions and a check.', Code: 'Write a function and run its tests.' };
 
 const verbs = {
   'pull-opened': 'opened a pull request', 'pull-merged': 'merged a pull request', discussion: 'started a discussion',
@@ -64,27 +72,33 @@ function TryOne() {
     <div class="head"><h2 id="try-title">Try one</h2>
       <button type="button" class="quiet" onClick={() => next((at + 11) % all.length)}>Another</button></div>
     <div class="body"><Exercise step={step} key={at} />
-      <a class="from" href={courseLink(official, id, lesson)}>{title} <span aria-hidden="true">→</span></a></div>
+      <a class="from" href={courseLink(official, id, lesson)}>{title} <Icon name="right" /></a></div>
   </section>;
 }
 
-export function Discover({ me }: { me: Me | null }) {
+export function Discover({ me, experiences }: { me: Me | null; experiences?: boolean }) {
   const [text, setText] = useState(''), [subject, setSubject] = useState(''), [recent, setRecent] = useState(false);
   const [following, follow] = useState(false);
-  const courses = useLoad(() => me ? api<{ courses: Card[] }>('courses?sort=' + (recent ? 'recent' : 'popular')) : Promise.resolve({ courses: builtin() }), [!!me, recent]);
-  const activity = useLoad(() => me ? api<{ activity: Activity[] }>('activity' + (following ? '?following=1' : '')) : Promise.resolve(undefined), [!!me, following]);
-  const all = courses.data?.courses || (courses.error ? builtin() : []);
-  useTitle();
+  const courses = useLoad<{ courses: (Tool & Partial<Card>)[] }>(() => {
+    const sort = '?sort=' + (recent ? 'recent' : 'popular');
+    if (!me) return Promise.resolve({ courses: experiences ? [] : builtin() });
+    return experiences ? api<{ experiences: Tool[] }>('experiences' + sort).then(answer => ({ courses: answer.experiences })) : api<{ courses: Card[] }>('courses' + sort);
+  }, [!!me, recent]);
+  const activity = useLoad(() => me && !experiences ? api<{ activity: Activity[] }>('activity' + (following ? '?following=1' : '')) : Promise.resolve(undefined), [!!me, following]);
+  const all = courses.data?.courses || (courses.error && !experiences ? builtin() : []);
+  useTitle(experiences ? 'Experiences' : '');
   const query = text.trim().toLowerCase();
   const shown = all.filter(card => (!subject || card.stamp === subject)
     && (!query || [card.title, card.summary, card.owner.login].join(' ').toLowerCase().includes(query)));
   const present = Object.keys(subjects).filter(key => all.some(card => card.stamp === key));
   return <>
-    <Top me={me} />
+    <Top me={me}><nav class="tabs" aria-label="Discover">
+      <a href="#" aria-current={experiences ? undefined : 'page'}><Icon name="book" />Courses</a>
+      <a href="#experiences" aria-current={experiences ? 'page' : undefined}><Icon name="play" />Experiences</a></nav></Top>
     <header id="intro">
       <Crowd />
-      <h1>Discover</h1>
-      <label class="search"><Icon name="search" /><input type="search" id="search" aria-label="Search courses" placeholder="What do you want to learn?" value={text}
+      <h1>{experiences ? 'Experiences' : 'Discover'}</h1>
+      <label class="search"><Icon name="search" /><input type="search" id="search" aria-label={experiences ? 'Search experiences' : 'Search courses'} placeholder={experiences ? 'Simulators, instruments, puzzles' : 'What do you want to learn?'} value={text}
         onFocus={hop} onInput={e => setText(e.currentTarget.value)} /></label>
       <div class="filter" role="group" aria-label="Subject">
         {['', ...present].map(key => <button type="button" key={key} aria-pressed={subject === key}
@@ -96,28 +110,31 @@ export function Discover({ me }: { me: Me | null }) {
         {me && <div class="bar"><div class="filter" role="group" aria-label="Order">
           <button type="button" aria-pressed={!recent} onClick={() => setRecent(false)}>Popular</button>
           <button type="button" aria-pressed={recent} onClick={() => setRecent(true)}>Recent</button></div>
-          <a class="button primary" href="#new"><Icon name="plus" />New course</a></div>}
+          {experiences ? <a class="button primary" href="#new/experience"><Icon name="plus" />New experience</a>
+            : <a class="button primary" href="#new"><Icon name="plus" />New course</a>}</div>}
         {!courses.data && !courses.error ? <Waiting rows={4} /> : shown.length
           ? <div class="cards">{shown.map(card => <CourseCard card={card} key={card.repo + card.id} />)}</div>
+          : experiences ? <Empty>{!me ? 'Shared experiences open on Leporo Cloud.' : courses.error || <>Nothing like that yet. <a href="#new/experience">Make the first one</a></>}</Empty>
           : <Empty>No course on that yet. {me ? <a href="#new">Share the first one</a> : 'Try another word.'}</Empty>}
-        {me && <section class="activity" aria-labelledby="activity-title">
+        {me && !experiences && <section class="activity" aria-labelledby="activity-title">
           <div class="bar"><h2 id="activity-title">Activity</h2>
             {me.person && <div class="filter" role="group" aria-label="Activity from">
               <button type="button" aria-pressed={!following} onClick={() => follow(false)}>Everyone</button>
               <button type="button" aria-pressed={following} onClick={() => follow(true)}>Starred</button></div>}</div>
           {activity.error ? <Empty>{activity.error}</Empty> : !activity.data ? <Waiting />
-            : activity.data.activity.length ? <Feed items={activity.data.activity} cards={all} />
+            : activity.data.activity.length ? <Feed items={activity.data.activity} cards={all as Card[]} />
             : <Empty>{following ? 'Star a course to follow it here.' : 'Quiet for now.'}</Empty>}
         </section>}
       </div>
-      <aside><TryOne /></aside>
+      <aside>{!experiences ? <TryOne /> : <section><h2>In every course</h2><ul class="plain included">{included.map(item =>
+        <li key={item.name}><a href={'#lessons/' + item.id}>{item.name}</a><small>{about[item.name]}</small></li>)}</ul></section>}</aside>
     </div>
   </>;
 }
 
 export function PersonView({ login, me }: { login: string; me: Me | null }) {
-  const { data, error } = useLoad(() => me ? api<{ name?: string; bio?: string; courses: Card[]; merged: Activity[] }>('people/' + login)
-    : Promise.resolve({ name: undefined, bio: undefined, courses: builtin().filter(card => card.owner.login === login), merged: [] }), [login, !!me]);
+  const { data, error } = useLoad(() => me ? api<{ name?: string; bio?: string; courses: Card[]; experiences: Tool[]; merged: Activity[] }>('people/' + login)
+    : Promise.resolve({ name: undefined, bio: undefined, courses: builtin().filter(card => card.owner.login === login), experiences: [], merged: [] }), [login, !!me]);
   useTitle(login);
   return <><Top me={me} path={<><i>/</i><a href={personLink(login)}><strong>{login}</strong></a></>} />
     <section class="wrap person">
@@ -127,12 +144,13 @@ export function PersonView({ login, me }: { login: string; me: Me | null }) {
         <a class="button" href={'https://github.com/' + login}>GitHub</a></header>
       <div>{error ? <Empty>{error}</Empty> : !data ? <Waiting /> : <>
         {data.courses.length > 0 && <><h2>Courses</h2><div class="cards">{data.courses.map(card => <CourseCard card={card} key={card.repo + card.id} />)}</div></>}
+        {data.experiences.length > 0 && <><h2>Experiences</h2><div class="cards">{data.experiences.map(card => <CourseCard card={card} key={card.repo} />)}</div></>}
         {data.merged.length > 0 && <><h2>Contributions</h2><div class="box list">{data.merged.map(({ repo, number, title, at }) => {
-          const card = [...data.courses, ...builtin()].find(card => card.repo === repo);
-          return <a class="item" key={repo + number} href={card ? courseLink(repo, card.id, 'pulls', number!) : 'https://github.com/' + repo + '/pull/' + number}>
+          const card = ([...data.courses, ...data.experiences, ...builtin()] as (Tool & Partial<Card>)[]).find(card => card.repo === repo);
+          return <a class="item" key={repo + number} href={card ? courseLink(repo, card.id || '', 'pulls', number!) : 'https://github.com/' + repo + '/pull/' + number}>
             <StateIcon value="merged" /><span><strong>{title}</strong><small>{repo}#{number} merged {ago(at)}</small></span></a>;
         })}</div></>}
-        {!data.courses.length && !data.merged.length && <Empty>Nothing shared yet.</Empty>}
+        {!data.courses.length && !data.experiences.length && !data.merged.length && <Empty>Nothing shared yet.</Empty>}
       </>}</div>
     </section></>;
 }

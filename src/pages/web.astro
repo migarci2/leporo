@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Site from '../layouts/Site.astro';
 
 const page = {
@@ -27,7 +28,7 @@ const snippet = `<script type="application/leporo+json">\n${json}\n</script>`;
   <nav class="navigation" aria-label="Main">
     <a href="index.html"><img src="brand/leporo.svg" width="101" height="28" alt="Leporo" /></a>
     <a href="#publish">For authors</a>
-    <a href="app.html?graph">My graph <span aria-hidden="true">→</span></a>
+    <a href="app.html?graph">My graph <Icon name="right" /></a>
   </nav>
   <main>
     <article>
@@ -82,7 +83,7 @@ const snippet = `<script type="application/leporo+json">\n${json}\n</script>`;
     <aside aria-labelledby="save">
       <h2 id="save">Keep this in your graph</h2>
       <p>Click the Leporo icon in Chrome to save both ideas with a link back here. Reading the article leaves your lesson progress untouched.</p>
-      <a href="site/leporo-chrome.zip" download>Download the Chrome extension ↓</a>
+      <a href="site/leporo-chrome.zip" download>Download the Chrome extension <Icon name="download" /></a>
       <details id="publish">
         <summary>Make your own article work with Leporo</summary>
         <p>Copy this block into the HTML of your post and replace the example. Give each concept a stable ID. List the IDs it builds on in <code>requires</code>.</p>
@@ -91,7 +92,7 @@ const snippet = `<script type="application/leporo+json">\n${json}\n</script>`;
         <button id="copy" class="button primary" type="button" hidden>Copy HTML</button>
         <span role="status"></span>
         <p>Open the published page, click the Leporo icon and check the concepts and prerequisites before saving.</p>
-        <a href="https://github.com/migarci2/leporo/blob/main/docs/web.md">Read the format guide ↗</a>
+        <a href="https://github.com/migarci2/leporo/blob/main/docs/web.md">Read the format guide <Icon name="out" /></a>
       </details>
     </aside>
   </main>

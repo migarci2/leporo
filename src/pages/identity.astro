@@ -1,7 +1,10 @@
 ---
+import Icon from '../components/Icon.astro';
 import Standalone from '../layouts/Standalone.astro';
 import css from '../reader/identity.css?raw';
 import { icon } from '../reader/assets';
+import { art, type IconName } from '../icons';
+const names = Object.keys(art) as IconName[];
 import ProgressFrames from '../components/ProgressFrames.astro';
 ---
 <Standalone title="Leporo · Visual identity" css={css}>
@@ -10,6 +13,7 @@ import ProgressFrames from '../components/ProgressFrames.astro';
 <section aria-label="Logo"><img class="lockup" alt="Leporo" width="303" height="84" src={icon('leporo.svg')}><div>Keep what you learn.<small>Ink #171717 on Paper #FFFFFF. Coral #EC6352</small></div></section>
 <section aria-label="Motion"><div id="progress" role="img" aria-label="A band of coral passes through the seated hare from tail to nose."><ProgressFrames /></div></section>
 <section aria-label="Subject stamps"><div><img alt="" width="104" height="128" src={icon('art/mathematics.svg')}><small>Mathematics</small></div><div><img alt="" width="104" height="128" src={icon('art/languages.svg')}><small>Languages</small></div><div><img alt="" width="104" height="128" src={icon('art/code.svg')}><small>Code</small></div></section>
+<section aria-label="Icons"><div><ul id="icons">{names.map(name => <li title={name}><Icon name={name} /></li>)}</ul><small>9 × 9 dots · 2 px a dot</small></div></section>
 <section aria-label="Typography"><div><h2>One idea at a time</h2><small>Jersey 10 · Headings</small></div><div>Find three quarters of 24 stamps.<small>DM Sans · Reading and controls</small></div></section>
-</main><nav><a href="index.html">Home</a><a href="lesson.html">Try a lesson →</a></nav>
+</main><nav><a href="index.html">Home</a><a href="lesson.html">Try a lesson <Icon name="right" /></a></nav>
 </Standalone>

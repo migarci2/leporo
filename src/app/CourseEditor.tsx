@@ -1,12 +1,14 @@
+import { Icon } from '../Icon';
 import { useState } from 'preact/hooks';
-import type { Copy } from './model';
+import { freeId, languageNames, type Copy } from './model';
 
-function newId(title: string) {
-  const base = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').slice(0, 110).replace(/^-|-$/g, '') || 'course';
-  let id = base, n = 1;
-  while (id in LEPORO_LIBRARY.courses || localStorage.getItem(LeporoCourses.key(id)) !== null) id = base + '-' + ++n;
-  return id;
+const newId = (title: string) => freeId(title, id => id in LEPORO_LIBRARY.courses || localStorage.getItem(LeporoCourses.key(id)) !== null);
+
+/** The pins that these units need. A course keeps its own version when another one pins a different commit. */
+function pinned(units: string[], source: Pick<Copy, 'units' | 'lessons'>, own: Record<string, string> = {}) {
+  const needs = LeporoCourses.needs(units.flatMap(unit => source.units[unit].lessons.map(key => source.lessons[key])));
+  const known = Object.assign({}, ...Object.values(LEPORO_LIBRARY.courses).map(course => course.dependencies), own);
+  return needs.length ? Object.fromEntries(needs.map(repo => [repo, known[repo]])) : undefined;
 }
 
 export function CourseEditor({ data }: { data?: Copy }) {
@@ -40,7 +42,8 @@ export function CourseEditor({ data }: { data?: Copy }) {
     if (!units.length) return setError('Add at least one unit.');
     try {
       const id = original?.course || newId(title);
-      const entry = { ...course, title: title.trim(), units, summary: summary.trim() || undefined };
+      const entry = { ...course, title: title.trim(), units, summary: summary.trim() || undefined,
+        dependencies: pinned(units, source, course?.dependencies) };
       const next = LeporoCourses.pack({ ...source, courses: { [id]: entry } }, id);
       LeporoCourses.saveCopy(next, original);
       location.assign('app.html?copy=' + id);
@@ -51,7 +54,9 @@ export function CourseEditor({ data }: { data?: Copy }) {
   }
   function label(id: string) {
     const unit = source.units[id], count = unit.lessons.length;
-    return <span class="unit-label">{unit.title}<small>{count} {count === 1 ? 'lesson' : 'lessons'}</small></span>;
+    const languages = new Set(unit.lessons.map(key => languageNames(source.lessons[key])).filter(Boolean));
+    return <span class="unit-label">{unit.title}<small>{count} {count === 1 ? 'lesson' : 'lessons'}
+      {languages.size > 0 && ' · ' + [...languages].join(', ')}</small></span>;
   }
   return <form class="course-editor" onSubmit={event => { event.preventDefault(); save(); }}>
     <h1>{original ? 'Edit course' : 'New course'}</h1>
@@ -69,16 +74,16 @@ export function CourseEditor({ data }: { data?: Copy }) {
         <span class="ordinal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
         {label(id)}
         <button type="button" id={'up-' + id} aria-label={'Move ' + source.units[id].title + ' up'}
-          disabled={!i} onClick={() => move(i, -1)}>↑</button>
+          disabled={!i} onClick={() => move(i, -1)}><Icon name="up" /></button>
         <button type="button" id={'down-' + id} aria-label={'Move ' + source.units[id].title + ' down'}
-          disabled={i === units.length - 1} onClick={() => move(i, 1)}>↓</button>
+          disabled={i === units.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button>
         {!course?.units.includes(id) && <button type="button" id={'remove-' + id} aria-label={'Remove ' + source.units[id].title}
-          onClick={() => update(units.filter(key => key !== id), id, 'add')}>×</button>}
+          onClick={() => update(units.filter(key => key !== id), id, 'add')}><Icon name="close" /></button>}
       </li>)}
     </ol>}
     {available.map(id => <button key={id} type="button" id={'add-' + id} class="add-unit"
       aria-label={'Add ' + source.units[id].title} onClick={() => update([...units, id], id, 'remove')}>
-      <span aria-hidden="true">+</span>{label(id)}
+      <Icon name="plus" />{label(id)}
     </button>)}
     {error && <p class="problem" role="alert">{error}</p>}
     <div class="editor-actions">

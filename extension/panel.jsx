@@ -1,3 +1,4 @@
+import { Icon } from '../src/Icon';
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { parsePage, parseReading } from './reading.js';
@@ -145,7 +146,7 @@ function Capture({ page, address }) {
             draft.concepts.find(c => c.id === id)?.title || id.replaceAll('-', ' ')).join(', ')}</small>}
         </li>)}
       </ol>
-      <button class="primary" disabled={sending} onClick={() => send()}>Review in Leporo →</button>
+      <button class="primary" disabled={sending} onClick={() => send()}>Review in Leporo <Icon name="right" /></button>
       {!!page.text && <button class="link" onClick={() => preview(null)}>Use {page.selection ? 'my selection' : 'the article text'} instead</button>}
     </> : <>
       {page.raw !== null && !published && <p class="warning">This page has an invalid Leporo block. Check the passage below.</p>}
@@ -161,15 +162,15 @@ function Capture({ page, address }) {
       {loopback(address) && <details class="agent">
         <summary>Use the Gemini API</summary>
         <p>Open the edited text in your local app. You decide there whether to send it to Google. Requires <code>leporo serve --gemini</code>.</p>
-        <button disabled={!enabled || sending} onClick={() => send(true)}>Review passage in Leporo →</button>
+        <button disabled={!enabled || sending} onClick={() => send(true)}>Review passage in Leporo <Icon name="right" /></button>
       </details>}
-      <button class={available ? '' : 'primary'} disabled={!enabled || sending} onClick={() => send()}>Keep a passage →</button>
+      <button class={available ? '' : 'primary'} disabled={!enabled || sending} onClick={() => send()}>Keep a passage <Icon name="right" /></button>
       {text.trim().length > 700 && <p class="limit">The passage draft keeps the first 700 characters.</p>}
       {published && <button class="link" onClick={() => preview(published)}>Use the author’s concepts</button>}
     </>}
     {error && <p role="alert">{error}</p>}
     <p role="status">{message}</p>
-    <button class="link download" onClick={download} disabled={!enabled}>Download draft ↓</button>
+    <button class="link download" onClick={download} disabled={!enabled}>Download draft <Icon name="download" /></button>
   </section>;
 }
 
@@ -184,8 +185,8 @@ function Panel() {
   }, []);
   return <>
     <header>
-      <img src="brand/leporo.svg" alt="Leporo" width="103" />
-      <a href={address + '?graph'} target="_blank" rel="noopener">My graph ↗</a>
+      <img src="brand/leporo.svg" alt="Leporo" width="101" height="28" />
+      <a href={address + '?graph'} target="_blank" rel="noopener">My graph <Icon name="out" /></a>
     </header>
     {page?.url ? <Capture page={page} address={address} key={page.at} /> :
       <section><h1>{page === null ? 'Reading…' : 'Read with Leporo'}</h1>

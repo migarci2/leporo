@@ -100,6 +100,10 @@ type Topic = { number: number; title: string; body: string; author: Person; open
 | `POST …/topics` · `POST …/topics/:n/comments` | `{ title, body }` → `{ topic }` · `{ body }` → `{ comment }` |
 | `POST …/proposals` | See below |
 | `POST /api/courses` | See below |
+| `GET /api/experiences?q=&sort=popular\|recent` | `{ experiences: Card[] }` from public repositories with the topic `leporo-experience`. |
+| `GET /api/repos/:owner/:name/experience?ref=` | `{ repo, sha, about, html, accepted }`. `about` is a validated `experience.json`. The page travels as a string inside the JSON and is never served as a document. `accepted` is false for a commit of a fork that the owner has not merged. |
+| `POST /api/experiences` | Body `{ name, about, html }`. Creates a public repository under the MIT licence and answers `{ repo }`. |
+| `POST /api/repos/:owner/:name/experience` | Body `{ sha, about, html, title, body }`. Opens a pull request with the files that changed. |
 
 ### Propose a change
 

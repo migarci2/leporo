@@ -31,6 +31,10 @@ async function look(page: Page, name: string) {
 }
 const open = (page: Page, hash: string) => page.goto(server.url + '/community.html#' + hash);
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+const confirm = async (page: Page, name: string) => {
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.locator('dialog.sure[open]').getByRole('button', { name: name.split(' ')[0], exact: true }).click();
+};
 const course = 'courses/linear-regression';
 
 try {
@@ -79,12 +83,12 @@ try {
   await ada.locator('.versions .after .verdict').waitFor();
   assert.equal(await ada.locator('.versions .verdict').count(), 1, 'each version keeps its own answer');
   await ada.fill('#reply', 'Much clearer. <b>Thanks</b>');
-  await button(ada, 'Approve').click();
+  await confirm(ada, 'Approve');
   await ada.waitForURL(/login\/oauth/);
   await button(ada, 'ada').click();
   await ada.locator('#reply').waitFor();
   assert.equal(await ada.locator('#reply').inputValue(), 'Much clearer. <b>Thanks</b>', 'the comment waits while GitHub asks');
-  await button(ada, 'Approve').click();
+  await confirm(ada, 'Approve');
   await ada.locator('.conversation .approved').waitFor();
   assert.equal(await ada.locator('.conversation .prose b').count(), 0);
   assert(await ada.getByText('<b>Thanks</b>').isVisible());
@@ -102,9 +106,9 @@ try {
   await open(owner, pull);
   await owner.locator('.conversation .approved').waitFor();
   await look(owner, 'pull');
-  await button(owner, 'Merge pull request').click();
+  await confirm(owner, 'Merge pull request');
   await button(owner, 'migarci2').click();
-  await button(owner, 'Merge pull request').click();
+  await confirm(owner, 'Merge pull request');
   await owner.locator('.state.merged').waitFor();
   assert.equal(await owner.locator('.change').count(), 1, 'a merged change stays visible');
   await owner.getByRole('link', { name: 'History' }).click();

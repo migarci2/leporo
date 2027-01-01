@@ -41,7 +41,7 @@ export function hop() {
 }
 
 export function Crowd() {
-  return <svg id="crowd" viewBox="0 0 692 129" width="692" height="129" aria-hidden="true">
+  return <svg id="crowd" viewBox="0 0 692 129" width="692" height="129" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     {crowd.map(([pose, fill, x, y, scale], i) =>
       <use key={i} href={'#hare-' + poses[pose]} fill={fill} transform={`translate(${x} ${y}) scale(${scale} ${Math.abs(scale)})`} />)}
   </svg>;

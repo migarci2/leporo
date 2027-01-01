@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Site from '../layouts/Site.astro';
 import Navigation from '../components/Navigation.astro';
 import Walkthrough from '../components/Walkthrough.astro';
@@ -20,8 +21,8 @@ import Walkthrough from '../components/Walkthrough.astro';
       <p class="intro">A <b>local</b>, <b>open-source</b> app for learning <strong>anything</strong>.</p>
       <div class="actions">
         <button id="setup" class="button" disabled type="button" title="Copy setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent">
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"/></svg>
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"/></svg>
+          <Icon name="copy" />
+          <Icon name="check" />
           <span>Set up with your agent</span>
         </button>
         <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
@@ -42,7 +43,7 @@ import Walkthrough from '../components/Walkthrough.astro';
       <p id="feedback" role="status"></p>
     </div>
     <div class="ground" aria-hidden="true"><canvas></canvas></div>
-    <a class="enter" href="#harness">Look inside <span aria-hidden="true">↓</span></a>
+    <a class="enter" href="#harness">Look inside <Icon name="down" /></a>
   </header>
   <main>
     <Walkthrough />
@@ -50,14 +51,14 @@ import Walkthrough from '../components/Walkthrough.astro';
       <h2 id="share-title">Teach the next person.</h2>
       <p class="lede">A geometry lesson can help someone animate their first jump. Share a lesson or build a course together. Your answers stay on your device.</p>
       <div class="actions">
-        <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+        <a class="button primary" href="community.html">Explore Community <Icon name="right" /></a>
         <a class="button" href="lesson.html?lesson=projection&amp;from=home">Try a lesson</a>
       </div>
       <div class="crowd"><canvas aria-hidden="true"></canvas></div>
     </section>
   </main>
   <footer>
-    <a href="#home">Back to top ↑</a>
+    <a href="#home">Back to top <Icon name="up" /></a>
     <a href="community.html#contribute">Contribute</a>
     <a href="web.html">Chrome extension</a>
     <a href="identity.html">Identity</a>

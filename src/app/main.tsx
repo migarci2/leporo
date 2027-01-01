@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { library, type Course } from './model';
@@ -78,7 +79,7 @@ function App() {
       title = 'Course unavailable';
       content = <><h1>{title}</h1>
         <p role="alert">{notice || 'Check the link or open a copy saved on this device.'}</p>
-        <a class="text-link" href="app.html?courses">← Courses</a></>;
+        <a class="text-link" href="app.html?courses"><Icon name="left" /> Courses</a></>;
     } else {
       title = selected.entry.title;
       content = local && params.has('edit') ? <CourseEditor data={selected.data} />

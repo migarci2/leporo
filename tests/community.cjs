@@ -87,7 +87,7 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     await page.locator('.reading .trail a').first().click();
     assert.equal(await page.locator('.also a').getAttribute('href'), '#courses/dimensionality-reduction/projection');
     await page.locator('.example summary').first().click();
-    assert((await page.locator('.example .exercise').innerText()).length > 10);
+    assert((await page.locator('.example .exercise').last().innerText()).length > 10);
     assert.equal(await page.getByRole('link', { name: 'Pull requests' }).getAttribute('href'),
       'app.html?changes=migarci2%2Fleporo&course=linear-regression');
     await fit();
@@ -223,6 +223,58 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     assert.match(await editor.getByRole('alert').innerText(), /different copy is already saved/);
     expected.lessons.projection.title = 'Newer edit in another tab';
     assert.deepEqual(await stored(), expected);
+
+    // Code cases and media are edited as data. A mistake never reaches the copy.
+    await page.setViewportSize({ width: 320, height: 740 });
+    const lab = await page.evaluate(() => {
+      const pack = LeporoCourses.pack(LEPORO_LIBRARY, 'python-lists');
+      LeporoCourses.saveCopy(pack);
+      return pack.lessons['slice-lab'];
+    });
+    const savedLab = () => page.evaluate(() => LeporoCourses.readCopy('python-lists').lessons['slice-lab']);
+    await page.goto(root + 'community.html?copy=python-lists#lessons/slice-lab');
+    await page.getByRole('button', { name: 'Edit exercise' }).click();
+    const attempt = () => editor.getByRole('button', { name: 'Try it' }).click();
+    const input = editor.getByLabel('Input').first();
+    await input.fill('[1,');
+    await attempt();
+    assert(await input.evaluate(field => !field.validity.valid));
+    await input.fill('[1,2,3,4]');
+    await editor.getByLabel('Expected result').first().fill('[1,2,3]');
+    await editor.getByRole('button', { name: 'Add test case' }).click();
+    await editor.getByRole('button', { name: 'Remove test case ' + (lab.steps[0].cases.length + 1) }).click();
+    await page.fill('#hint', '');
+    await page.fill('#step-title', 'First three jobs');
+    await editor.getByText('Images and videos').click();
+    await editor.getByRole('button', { name: 'Image', exact: true }).click();
+    await editor.locator('.src').fill('javascript:alert(1)');
+    await editor.locator('.described').fill('A queue of four jobs');
+    await attempt();
+    await editor.getByRole('alert').waitFor();
+    await editor.locator('.src').fill('https://example.org/jobs.png');
+    await fit();
+    await attempt();
+    await editor.getByRole('button', { name: 'Save to my copy' }).click();
+    await editor.getByText('Saved to your copy.').waitFor();
+    await editor.getByRole('button', { name: 'Close' }).click();
+    delete lab.steps[0].hint;
+    Object.assign(lab.steps[0], { title: 'First three jobs', media: [{ type: 'image', src: 'https://example.org/jobs.png', alt: 'A queue of four jobs' }] });
+    lab.steps[0].cases[0] = { input: [1, 2, 3, 4], expected: [1, 2, 3] };
+    assert.deepEqual(await savedLab(), lab);
+    await page.getByRole('button', { name: 'Edit exercise' }).click();
+    await editor.getByRole('button', { name: 'Remove image' }).click();
+    await editor.getByRole('button', { name: 'Video', exact: true }).click();
+    const clip = await page.evaluate(() => LEPORO_LIBRARY.lessons['list-slices'].steps.flatMap(s => s.media || []).find(m => m.type === 'video'));
+    await editor.locator('[type=file]').setInputFiles({ name: 'jobs.webm', mimeType: 'video/webm', buffer: Buffer.from(clip.src.split(',')[1], 'base64') });
+    await editor.getByText('Embedded file').waitFor();
+    await editor.locator('.described').fill(clip.transcript);
+    await attempt();
+    await editor.locator('video[controls]').waitFor();
+    await editor.getByRole('button', { name: 'Save to my copy' }).click();
+    await editor.getByText('Saved to your copy.').waitFor();
+    await editor.getByRole('button', { name: 'Close' }).click();
+    assert.deepEqual((await savedLab()).steps[0].media, [{ type: 'video', src: clip.src, transcript: clip.transcript }]);
+
     await page.goto(root + 'community.html?copy=missing#lessons/projection');
     await page.locator('h1', { hasText: 'Copy unavailable' }).waitFor();
 

@@ -169,6 +169,50 @@ class LeporoCLI(unittest.TestCase):
             self.invoke("course", "import", pack, "../out", "--json", error=True)
             self.assertFalse((self.work / "out").exists())
 
+    def test_code_round_trip_view_edits_and_diff(self):
+        image = {"type": "image", "src": "data:image/png;base64,QQ==", "alt": "A square."}
+        step = dict(type="code", title="A square", body=["Count the shapes."], media=[image],
+                    cases=[dict(input="square", expected=1)], solution=["Return the number."])
+        lesson = dict(experience="code", languages=["python"], title="Shapes", steps=[step] * 7,
+                      held=dict(step, body=["Try a different shape."]))
+        self.source.write_text(json.dumps(lesson))
+        self.commit_library()
+        self.add_readers()
+        self.invoke("check", "--write")
+        page = (self.root / "lesson.html").read_text()
+        value = page.split('<script type="application/json" id="content">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(value)["projection"], lesson)
+        view = self.invoke("lesson", "view", "projection")
+        for text in ("python", "Exercise 7", "A square.", '"square" → 1', "Independent check"):
+            self.assertIn(text, view)
+        self.assertNotIn("base64", view)
+        pack = self.work / "shapes.leporo.json"
+        self.invoke("course", "pack", "linear-regression", pack)
+        self.invoke("course", "import", pack, "../shapes")
+        self.assertEqual(check.read(self.work / "shapes/examples/projection.json"), lesson)
+        self.assertEqual(check.read(self.work / "shapes/examples/catalog.json")["lessons"]["projection"],
+                         check.read(self.examples / "catalog.json")["lessons"]["projection"])
+
+        draft = dict(step, cases=[dict(input="square", expected=True)])
+        command = ("exercise", "apply", "projection")
+        for n in ("0", "-1", "8"):
+            self.invoke(*command, n, "-", "--json", stdin=json.dumps(draft), error=True)
+        self.invoke(*command, "1", "-", "--json", stdin=json.dumps(self.draft), error=True)
+        self.assertEqual(check.read(self.source), lesson)
+        self.invoke(*command, "7", "-", "--json", stdin=json.dumps(draft))
+        self.assertIs(check.read(self.source)["steps"][6]["cases"][0]["expected"], True)
+        self.assertEqual(check.read(self.source)["held"], lesson["held"])
+        changes = self.invoke("diff", "--json")["changes"]
+        self.assertEqual([(c["exercise"], c["fields"]) for c in changes], [(7, ["cases"])])
+
+        for n in (6, 8):
+            lesson.update(languages=["javascript"], steps=[step] * n)
+            self.source.write_text(json.dumps(lesson))
+            changes = self.invoke("diff", "--json")["changes"]
+            self.assertEqual(changes[0]["fields"], ["languages"])
+            self.assertEqual(changes[1]["exercise"], max(n, 7))
+            self.assertEqual(changes[1]["before" if n == 6 else "after"], step)
+
     def test_repository_and_pr_preview_dispatch(self):
         self.commit_library()
         clone = self.work / "clone"

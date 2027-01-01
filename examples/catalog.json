@@ -20,9 +20,9 @@
     },
     "python-lists": {
       "title": "Working with lists in Python",
-      "summary": "Read a slice of a Python list and split a queue of jobs into equal parts.",
+      "summary": "Read a Python slice, split a queue into batches and write a function to select the jobs you need.",
       "stamp": "code",
-      "units": ["equal-parts", "slicing"]
+      "units": ["equal-parts", "slicing", "slice-lab"]
     }
   },
   "units": {
@@ -55,6 +55,11 @@
       "title": "Slices and boundaries",
       "stamp": "code",
       "lessons": ["list-slices", "splitting-lists"]
+    },
+    "slice-lab": {
+      "title": "Slicing in code",
+      "stamp": "code",
+      "lessons": ["slice-lab"]
     }
   },
   "lessons": {
@@ -65,6 +70,7 @@
     "spanish-portions": {"stamp": "languages", "summary": "Match the words in a Spanish recipe to the marks on a measuring cup."},
     "scaling-recipes": {"stamp": "mathematics", "summary": "Adjust ingredient quantities when the number of guests changes."},
     "list-slices": {"stamp": "code", "summary": "Predict which jobs a printer keeps when you slice its queue."},
-    "splitting-lists": {"stamp": "code", "summary": "Split a list of jobs between people without skipping or repeating a job."}
+    "splitting-lists": {"stamp": "code", "summary": "Split a list of jobs between people without skipping or repeating a job."},
+    "slice-lab": {"stamp": "code", "summary": "Write and test a slice in Python or JavaScript, including the case where a batch is short."}
   }
 }

@@ -19,9 +19,9 @@ ASSETS = {
     "brand/fonts": "dm-sans.woff2 jersey-10.woff2 dm-sans-OFL.txt jersey-10-OFL.txt",
     "brand/art": "languages.svg mathematics.svg code.svg hares.svg meadow.svg",
     "site": ("style.css method.css community.css manifesto.css app.css setup.js hare.js burrow.js atlas.js "
-             "method.js knowledge.js courses.js community.js manifesto.js web.js web.css graph.css "
+             "method.js knowledge.js community.js manifesto.js web.js web.css graph.css "
              "mark-github.svg printer.svg "
-             "octicons-LICENSE.txt preact-LICENSE.txt"),
+             "octicons-LICENSE.txt preact-LICENSE.txt micropython-LICENSE.txt"),
     "site/agents": "antigravity.svg codex.svg cursor.svg opencode.svg NOTICE.md",
     ".": "NOTICE.md LICENSE",
     "examples": "LICENSE.md",
@@ -51,7 +51,7 @@ def copy_assets(directory):
 
 def render(directory, library, root):
     copy_assets(directory)
-    for name in [*(page + ".html" for page in PAGES), "site/app.js", "site/leporo-chrome.zip"]:
+    for name in [*(page + ".html" for page in PAGES), "site/app.js", "site/courses.js", "site/leporo-chrome.zip"]:
         src = check.ROOT / name
         if src.resolve() != src or not src.is_file():
             raise ValueError(f"Missing application page: {name}")

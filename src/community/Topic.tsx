@@ -1,6 +1,6 @@
+import { Icon } from '../Icon';
 import { act, api, count, type Comment, type Me, type Topic } from './api';
 import { Standing } from './Hare';
-import { Icon } from './Icon';
 import { Reply } from './Pull';
 import { courseLink } from './route';
 import { Act, Conversation, Empty, Name, useLoad, useText, Waiting } from './ui';

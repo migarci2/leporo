@@ -14,12 +14,13 @@ Keep the hare, lettering and actions on a single centre line. Use dark ink on wh
 | --- | --- |
 | [Hare](brand/hare.svg) | Place the seated hare above the lettering. Scale the 16 × 16 grid by whole numbers. [Small stamps](brand/hare-16.svg) use the same silhouette. |
 | [Wordmark](brand/wordmark.svg) | Hand-drawn 72 × 20 lettering. On the cover, place it below the hare. |
-| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the 101 × 28 logo where space is limited. |
+| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the 101 × 28 logo where space is limited, at its own size or a whole multiple. |
 | [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
 | [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
 | [Animated hare](site/hare.js) | Reuse the same poses for running, jumping, resting and looking up at the map. |
-| [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. Course pages keep a repository’s structure in Leporo’s own ink, type and [pixel icons](src/community/Icon.tsx). Every account is a hare, and a login always gives the same one. The black hare marks the next lesson. |
-| [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. |
+| [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. Course pages keep a repository’s structure in Leporo’s own ink, type and icons. Every account is a hare, and a login always gives the same one. The black hare marks the next lesson. |
+| [Icons](src/icons.ts) | One set for every page and the extension. Each icon is 9 × 9 dots in the ink of its text, and a dot is always two screen pixels. Draw a new one in the same file. Use these arrows and signs in place of typed ones. Companies keep their own logos. |
+| [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. Show the 26 × 32 grid at 2, 3 or 4 screen pixels a dot. |
 | [Identity sheet](brand/identity.png) · [Link preview](brand/share.png) | Static exports for reference and sharing. |
 
 The [design tokens](brand/tokens.css) define Ink `#171717` and Paper `#FFFFFF`. Use `#626262` for secondary text. Reserve green and red for written answer feedback with a symbol. Use **Jersey 10** for lesson headings and **DM Sans** for reading and controls. The bundled fonts cover Latin text. Check glyphs and readability when introducing another script.

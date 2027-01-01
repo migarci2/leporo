@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leporo — Keep what you learn.</title>
   <meta name="description" content="Learn anything with an open-source study planner on your computer. Clone a course, practice and share your improvements.">
@@ -21,7 +23,7 @@
 <body id="top">
   <header id="home" class="intro-screen">
     <nav id="main-nav" class="navigation" aria-label="Main">
-  <a href="#method">How it works</a><a href="community.html">Community</a><a href="manifesto.html">Manifesto</a><a href="app.html">Open app<span aria-hidden="true">→</span></a>
+  <a href="#method">How it works</a><a href="community.html">Community</a><a href="manifesto.html">Manifesto</a><a href="app.html">Open app<svg class="icon i-right" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h1v1h-1zM6 3h1v1h-1zM1 4h7v1h-7zM6 5h1v1h-1zM5 6h1v1h-1z"/></svg></a>
 </nav>
     <div class="cover">
       <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
@@ -32,8 +34,8 @@
       <p class="intro">A <b>local</b>, <b>open-source</b> app for learning <strong>anything</strong>.</p>
       <div class="actions">
         <button id="setup" class="button" disabled type="button" title="Copy setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent">
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"></rect><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"></path></svg>
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"></path></svg>
+          <svg class="icon i-copy" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h6v1h-6zM0 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM3 2h6v1h-6zM0 3h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM0 5h4v1h-4zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM3 7h6v1h-6z"/></svg>
+          <svg class="icon i-check" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2v1h-2zM6 2h2v1h-2zM5 3h2v1h-2zM0 4h2v1h-2zM4 4h2v1h-2zM1 5h4v1h-4zM2 6h2v1h-2z"/></svg>
           <span>Set up with your agent</span>
         </button>
         <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
@@ -54,7 +56,7 @@
       <p id="feedback" role="status"></p>
     </div>
     <div class="ground" aria-hidden="true"><canvas></canvas></div>
-    <a class="enter" href="#harness">Look inside <span aria-hidden="true">↓</span></a>
+    <a class="enter" href="#harness">Look inside <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></a>
   </header>
   <main>
     <div id="method" class="method">
@@ -91,7 +93,7 @@
             <p>You can plot a parabola. Next, see how gravity shapes a jump.</p>
           </div>
         </div>
-        <p class="status">Sample week · <a class="next" href="#graph">Why this plan? <span aria-hidden="true">↓</span></a></p>
+        <p class="status">Sample week · <a class="next" href="#graph">Why this plan? <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></a></p>
       </div>
       <canvas class="burrow" aria-hidden="true"></canvas>
     </section>
@@ -109,13 +111,13 @@
             <h2 id="graph-title">Knowledge graph</h2>
 <div class="pronunciation" lang="en-US">/ˈnɑː.lɪdʒ ɡræf/</div>
             <p class="lede">The harness follows links from animation back to the geometry you know. Drag or pick a point to explore <strong>1,316 concepts across 18 subjects</strong>.</p>
-            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <span aria-hidden="true">↓</span></button>
+            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></button>
           </div>
           <div id="concept" aria-live="polite">
             <h3 id="concept-title">Parabolas</h3>
             <div class="pronunciation" lang="en-US"><span>/pəˈræb.əl.əz/</span></div>
             <p class="lede">The curve you plotted in geometry is the path the hare takes through the air. Free fall explains why.</p>
-            <a class="next" href="#focus">What comes first? <span aria-hidden="true">↓</span></a>
+            <a class="next" href="#focus">What comes first? <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></a>
           </div>
         </div>
         <div class="lens" role="group" aria-label="Connected concepts"></div>
@@ -132,7 +134,7 @@
       <ol></ol>
     </div>
     <p class="note">Monday’s ticket isolates gravity. First, let the hare fall straight down. On Tuesday, launch it up and forward.</p>
-    <a class="next" href="#reuse">See the jump <span aria-hidden="true">↓</span></a>
+    <a class="next" href="#reuse">See the jump <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></a>
   </section>
 
   <section id="reuse" aria-labelledby="reuse-title">
@@ -144,7 +146,7 @@
       <figcaption><span>Geometry</span><span>Animation</span></figcaption>
     </figure>
     <p class="note">Each point on the parabola gives the hare’s height in one frame. It slows on the way up and speeds up as it falls.</p>
-    <a class="next" href="#review">When should you try again? <span aria-hidden="true">↓</span></a>
+    <a class="next" href="#review">When should you try again? <svg class="icon i-down" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM3 6h3v1h-3zM4 7h1v1h-1z"/></svg></a>
   </section>
 
   <section id="review" aria-labelledby="review-title">
@@ -160,7 +162,7 @@
       <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
     </div>
     <p id="review-feedback" class="note" role="status">Jump arcs can wait until Thursday. Wednesday’s ticket keeps five minutes for parabolas.</p>
-    <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
+    <a class="reprint" href="#harness">Print Wednesday’s plan <svg class="icon i-up" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h3v1h-3zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z"/></svg></a>
     <details class="evidence">
       <summary>Why this method?</summary>
       <p>In this example, the harness reserves time for reviews before fitting a new skill into your 20 minutes. On Friday, the animation exam asks you to make the hare clear a wider gap.</p>
@@ -175,14 +177,14 @@
       <h2 id="share-title">Teach the next person.</h2>
       <p class="lede">A geometry lesson can help someone animate their first jump. Share a lesson or build a course together. Your answers stay on your device.</p>
       <div class="actions">
-        <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+        <a class="button primary" href="community.html">Explore Community <svg class="icon i-right" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h1v1h-1zM6 3h1v1h-1zM1 4h7v1h-7zM6 5h1v1h-1zM5 6h1v1h-1z"/></svg></a>
         <a class="button" href="lesson.html?lesson=projection&amp;from=home">Try a lesson</a>
       </div>
       <div class="crowd"><canvas aria-hidden="true"></canvas></div>
     </section>
   </main>
   <footer>
-    <a href="#home">Back to top ↑</a>
+    <a href="#home">Back to top <svg class="icon i-up" viewBox="0 0 9 9" width="18" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h1v1h-1zM3 2h3v1h-3zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM4 7h1v1h-1z"/></svg></a>
     <a href="community.html#contribute">Contribute</a>
     <a href="web.html">Chrome extension</a>
     <a href="identity.html">Identity</a>

@@ -1,4 +1,5 @@
 import { catalog, lessonIds } from './courses.ts';
+import { about } from './experiences.ts';
 import { check, encode, official, optional, Problem, repoPath, sha, type GitHub } from './github.ts';
 
 export const person = (user: any) => ({ login: typeof user?.login === 'string' ? user.login : 'ghost' });
@@ -31,12 +32,17 @@ export async function metadata(gh: GitHub, info: any) {
   };
 }
 
-async function cards(gh: GitHub, item: any) {
+type Topic = 'leporo-course' | 'leporo-experience';
+async function cards(gh: GitHub, item: any, topic: Topic): Promise<any[]> {
   try {
     const repo = repoPath(item.full_name);
     const info = item.fork ? await gh('/repos/' + repo) : item;
-    if (info.private !== false || (repo !== official && !info.topics?.includes('leporo-course'))) return [];
+    if (info.private !== false || (repo !== official && !info.topics?.includes(topic))) return [];
     const meta = await metadata(gh, info);
+    if (topic === 'leporo-experience') {
+      const { title, summary, stamp } = await about(gh, repo, meta.sha);
+      return [{ ...meta, title, summary, stamp }];
+    }
     const index = await catalog(gh, repo, meta.sha);
     return Object.entries(index.courses).map(([id, course]) => ({
       ...meta, id, ...course, units: course.units.length, lessons: lessonIds(index, id).length
@@ -47,15 +53,21 @@ async function cards(gh: GitHub, item: any) {
   }
 }
 
-async function discover(gh: GitHub, recent = false) {
-  const q = encode('topic:leporo-course is:public fork:true');
+async function discover(gh: GitHub, recent = false, topic: Topic = 'leporo-course') {
+  const q = encode('topic:' + topic + ' is:public fork:true');
   const [search, home] = await Promise.all([
     gh('/search/repositories?q=' + q + '&sort=' + (recent ? 'updated' : 'stars') + '&per_page=30'),
-    optional(gh('/repos/' + official))
+    topic === 'leporo-course' ? optional(gh('/repos/' + official)) : null
   ]);
   const repos = [home, ...search.items.filter((item: any) => item?.full_name !== official)].filter(Boolean).slice(0, 30);
-  const courses = (await Promise.all(repos.map(item => cards(gh, item)))).flat();
+  const courses = (await Promise.all(repos.map(item => cards(gh, item, topic)))).flat();
   return courses.sort((a, b) => recent ? b.updatedAt.localeCompare(a.updatedAt) : b.stars - a.stars);
+}
+
+export async function experiences(gh: GitHub, params: URLSearchParams) {
+  const sort = params.get('sort') ?? 'popular';
+  check(['popular', 'recent'].includes(sort));
+  return { experiences: await discover(gh, sort === 'recent', 'leporo-experience') };
 }
 
 export async function search(gh: GitHub, params: URLSearchParams) {
@@ -103,8 +115,8 @@ export async function activity(gh: GitHub, following: boolean, token?: string) {
 
 export async function profile(gh: GitHub, login: string) {
   const user = await gh('/users/' + encode(login));
-  const all = await discover(gh);
-  const repos = new Set(all.map(c => c.repo));
+  const [all, made] = await Promise.all([discover(gh), discover(gh, false, 'leporo-experience')]);
+  const repos = new Set([...all, ...made].map(c => c.repo));
   const groups = await Promise.all([...repos].map(async repo => {
     const pulls = await list(gh, '/repos/' + repo + '/pulls?state=closed');
     return pulls.filter(p => p.merged_at && p.user?.login === user.login).map(p => ({
@@ -113,6 +125,6 @@ export async function profile(gh: GitHub, login: string) {
   }));
   return {
     person: person(user), name: user.name ?? undefined, bio: user.bio ?? undefined,
-    courses: all.filter(c => c.owner.login === user.login), merged: groups.flat().sort(newest)
+    courses: all.filter(c => c.owner.login === user.login), experiences: made.filter(c => c.owner.login === user.login), merged: groups.flat().sort(newest)
   };
 }

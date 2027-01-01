@@ -6,13 +6,21 @@ const origin=/^(copy|app)\/([a-z0-9-]+)$/.exec(from);
 const course=origin && LeporoCourses.slug(origin[2])?origin[2]:null;
 const copy=origin?.[1]==='copy'?course:null;
 let lessons=byId('content')?JSON.parse(byId('content').textContent):LEPORO_LIBRARY.lessons;
+// The commit of each shared experience, for every course that uses one.
+let pins=byId('pins')?JSON.parse(byId('pins').textContent):{};
 if(from?.startsWith('copy/')){
- try{lessons=LeporoCourses.readCopy(copy).lessons}catch{lessons={}}
+ try{
+  const data=LeporoCourses.readCopy(copy);
+  lessons=data.lessons;pins={[copy]:data.courses[copy].dependencies??{}};
+ }catch{lessons={}}
 }
 const selected=params.get('lesson');
 const slug=selected??(lessons.fractions?'fractions':Object.keys(lessons)[0]);
-const available=LeporoCourses.slug(slug)&&Object.hasOwn(lessons,slug);
-const {steps,held,title}=available?lessons[slug]:{steps:[],title:'Lesson unavailable'};
+const lesson=LeporoCourses.slug(slug)&&Object.hasOwn(lessons,slug)?lessons[slug]:null;
+const available=LeporoCourses.lesson(lesson);
+const plugin=available?LeporoCourses.experience(lesson):null;
+const {steps,held,title}=available?lesson:{steps:[],title:'Lesson unavailable'};
+if(available)byId('reader').dataset.experience=plugin.id;
 document.title=title+' · Leporo';
 byId('paused-title').textContent=title;
 if(selected!==null){
@@ -34,20 +42,21 @@ if(selected!==null){
   link.lastChild.textContent=' Back to Community';
  }
 }
+const pinOf=repo=>(pins[from?.split('/').at(-1)]??Object.values(pins).find(set=>set[repo]))?.[repo];
 const page=byId('steps'),bar=byId('track');
 const sessionKey=available?LeporoCourses.progressKey(slug,copy):null;
 const make=(tag,cls='',content='')=>{
  const el=document.createElement(tag);el.className=cls;el.textContent=content;return el;
 };
-const fresh=()=>({at:0,answers:{},open:false,choice:null,check:false});
+const fresh=(previous)=>({at:0,answers:{},open:false,choice:plugin?.start?.(previous)??null,check:false});
 const list=()=>state.check?[held]:steps;
-let state=fresh(),canSave=available;
+let state=fresh(),canSave=available,cancel,restart;
 if(available){
- try{state=LeporoCourses.progress(lessons[slug],slug,copy)??state}catch(e){canSave=e instanceof SyntaxError}
+ try{state=LeporoCourses.progress(lesson,slug,copy)??state}catch(e){canSave=e instanceof SyntaxError}
  const due=state.check && state.at===1 && (!state.reviewAt || state.reviewAt<=Date.now());
  const ready=!state.check && state.at===steps.length;
  if(course && ((params.has('review')&&due)||(params.has('check')&&ready))){
-  state={...fresh(),check:true,intervalDays:state.intervalDays};
+  state={...fresh(state.answers[state.at-1]),check:true,intervalDays:state.intervalDays};
   save();
  }
 }
@@ -57,8 +66,9 @@ function save(){
  try{localStorage.setItem(sessionKey,JSON.stringify(state))}catch{canSave=false}
 }
 function rich(el,text){
- for(const bit of text.split(/(\*\*[^*]+\*\*|\b\d+\/\d+\b)/)){
-  if(bit.startsWith('**'))el.append(make('strong','',bit.slice(2,-2)));
+ for(const bit of text.split(/(`[^`]+`|\*\*[^*]+\*\*|\b\d+\/\d+\b)/)){
+  if(bit.startsWith('`')&&bit.endsWith('`')&&bit.length>2)el.append(make('code','',bit.slice(1,-1)));
+  else if(bit.startsWith('**'))el.append(make('strong','',bit.slice(2,-2)));
   else if(/^\d+\/\d+$/.test(bit)){
    const f=make('span','frac');f.setAttribute('role','math');f.setAttribute('aria-label',bit.replace('/',' over '));
    const [n,d]=bit.split('/');f.append(make('span','',n),make('span','slash','/'),make('span','',d));el.append(f);
@@ -72,12 +82,45 @@ function paragraphs(parent,lines){
   else parent.append(rich(make('p'),line));
  }
 }
+function media(parent,item){
+ const figure=make('figure','media'),image=item.type==='image';
+ parent.append(figure);
+ const content=make(image?'img':'video');
+ if(image)content.alt=item.alt;
+ else{
+  content.controls=true;content.playsInline=true;content.preload='metadata';
+  content.setAttribute('aria-label',item.caption||'Lesson video');
+ }
+ const fallback=make('p','note',image?item.alt:'This video is unavailable. Read the transcript below.');
+ content.onerror=()=>content.replaceWith(fallback);
+ if(item.src.startsWith('https://')){
+  // Opening a course never contacts a third-party host.
+  const host=item.src.slice(8).split(/[/?#]/)[0];
+  const load=make('button','plain','Load '+item.type+' from '+host);
+  figure.append(load);
+  load.onclick=()=>{
+   content.crossOrigin='anonymous';
+   content.src=item.src;
+   load.replaceWith(content);
+   if(!image)content.focus();
+  };
+ }else{
+  content.src=item.src;
+  figure.append(content);
+ }
+ if(item.caption)figure.append(make('figcaption','note',item.caption));
+ if(!image){
+  const transcript=make('details');
+  transcript.append(make('summary','plain','Video transcript'),make('p','',item.transcript));
+  figure.append(transcript);
+ }
+}
 function progress(){
  const seq=list(),n=seq.length;
  bar.setAttribute('aria-valuemax',n);
  bar.setAttribute('aria-valuenow',Math.min(n,state.at+1));
  bar.setAttribute('aria-valuetext',state.at===n?'Complete':('Step '+(state.at+1)+' of '+n));
- bar.replaceChildren(...seq.map((s,k)=>make('i',k<state.at?(s.type==='question'&&s.answer!==state.answers[k]?'miss':'done'):k===state.at?'now':'')));
+ bar.replaceChildren(...seq.map((s,k)=>make('i',k<state.at?(plugin.graded(s)&&!plugin.correct(s,state.answers[k])?'miss':'done'):k===state.at?'now':'')));
 }
 function command(card,label,hint,fn){
  const row=make('div','actions'),b=make('button','action',label);row.append(b,make('span','guide',hint));card.append(row);
@@ -108,66 +151,32 @@ function advance(event){
  if(byId('reader').hidden||!page.lastElementChild.contains(event.currentTarget))return;
  page.lastElementChild.querySelector('.actions')?.remove();
  if(state.check){
-  const recalled=state.answers[0]===held.answer;
+  const recalled=plugin.correct(held,state.answers[0]);
   state.intervalDays=recalled?Math.min(30,(state.intervalDays||1)*2):1;
   state.reviewAt=Date.now()+state.intervalDays*86400000;
  }
- state.at++;state.open=false;state.choice=null;save();
+ for(const video of page.querySelectorAll('video'))video.pause();
+ state.at++;state.open=false;
+ state.choice=state.at<list().length?plugin.start?.(state.answers[state.at-1])??null:null;
+ save();
  if(canSave)recordStep();
  progress();add(state.at);
  reveal(page.lastElementChild);
 }
-function feedback(card,s,chosen){
- const correct=chosen===s.answer;
- card.querySelectorAll('.option').forEach((b,k)=>{
-  b.disabled=true;b.setAttribute('aria-pressed',String(k===chosen));
-  if(k===s.answer||k===chosen){
-   b.classList.add(k===s.answer?'right':'wrong');
-   b.append(make('b','',k===s.answer?'✓':'×'));
-  }
- });
- const fb=card.querySelector('.feedback');
- fb.append(make('div','verdict '+(correct?'right':'wrong'),correct?'Correct':'Not quite. The answer is '+s.options[s.answer]+'.'));
- paragraphs(fb,s.solution);
-}
-function ask(card,s,i,active){
- const choices=make('div','answers'),fb=make('div','feedback prose');
- choices.setAttribute('role','group');choices.setAttribute('aria-label','Answer choices');fb.setAttribute('aria-live','polite');
- card.append(choices,fb);
- let go;
- s.options.forEach((value,k)=>{
-  const b=make('button','option');b.append(make('span','number',String(k+1)),rich(make('span'),value));
-  b.setAttribute('aria-pressed',String(active&&state.choice===k));
-  b.onclick=()=>{
-   if(!active||state.open||state.at!==i)return;
-   state.choice=k;save();go.disabled=false;
-   [...choices.children].forEach((o,j)=>o.setAttribute('aria-pressed',String(j===k)));
-  };
-  choices.append(b);
- });
- if(!active||state.open){feedback(card,s,state.answers[i]);if(active)command(card,'Continue','Enter',advance);return}
- go=command(card,'Check answer','1–4 to select, Enter to check',()=>{
-   if(state.open||state.choice===null)return;
-   state.answers[i]=state.choice;state.open=true;save();feedback(card,s,state.choice);
-   go.textContent='Continue';go.nextElementSibling.textContent='Enter';go.onclick=advance;
-   showReasoning(fb,go);
- });
- go.disabled=state.choice===null;
-}
 const digits=n=>make('span','digits',String(n));
 function finish(card){
- const count=list().filter(s=>s.type==='question').length;
- const correct=list().filter((s,i)=>s.type==='question'&&state.answers[i]===s.answer).length;
+ const count=list().filter(plugin.graded).length;
+ const correct=list().filter((s,i)=>plugin.graded(s)&&plugin.correct(s,state.answers[i])).length;
  const score=make('p','prose');score.append(digits(correct),' of ',digits(count),' correct.');
  card.append(make('h2','',state.check?'Independent check complete':'Lesson complete'),score);
- if(!state.check)card.append(make('p','note','A separate question is ready when you want to test yourself with a new example.'));
+ if(!state.check)card.append(make('p','note','Try a fresh problem from memory in the independent check.'));
  if(state.check && state.reviewAt && canSave){
   const date=new Date(state.reviewAt).toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'});
   card.append(make('p','note','Next review on '+date+'.'));
  }
  if(!canSave)card.append(make('p','note','Progress is only available in this tab.'));
  command(card,state.check?'Study again':'Open independent check','Enter',()=>{
-  state={...fresh(),check:!state.check};save();render();window.scrollTo(0,0);page.firstElementChild.focus({preventScroll:true});
+  state={...fresh(state.answers[state.at-1]),check:!state.check};save();render();window.scrollTo(0,0);page.firstElementChild.focus({preventScroll:true});
  });
  card.append(document.querySelector('#pause a').cloneNode(true));
 }
@@ -175,30 +184,24 @@ function add(i){
  const s=list()[i],card=make('section');card.tabIndex=-1;page.append(card);
  if(!s){finish(card);return}
  const active=i===state.at;
- const head=make('h2','',s.type==='question'?'Question':s.type==='example'?'Example':s.title);
+ const head=make('h2','',plugin.heading(s));
  head.id='step-'+i;card.setAttribute('aria-labelledby',head.id);card.append(head);
  const prose=make('div','prose');paragraphs(prose,s.body);card.append(prose);
- if(s.table){
-  const table=make('table');
-  s.table.forEach((r,j)=>{const tr=make('tr');r.forEach(cell=>{const el=rich(make(j===0?'th':'td'),cell);if(!j)el.scope='col';tr.append(el)});table.append(tr)});
-  prose.append(table);
- }
- if(s.method){const ol=make('ol');s.method.forEach(line=>ol.append(rich(make('li'),line)));prose.append(ol)}
- if(s.type==='question'){ask(card,s,i,active);return}
- if(s.type==='example'){
-  const solution=make('div','prose solution');solution.setAttribute('aria-live','polite');card.append(solution);
-  if(!active||state.open)paragraphs(solution,s.solution);
-  else{
-   solution.hidden=true;
-   const show=command(card,'Show solution','Enter',()=>{
-     solution.hidden=false;paragraphs(solution,s.solution);state.open=true;save();
-     show.textContent='Continue';show.onclick=advance;
-     showReasoning(solution,show);
-   });
-   return;
-  }
- }
- if(active)command(card,'Continue','Enter',advance);
+ for(const item of s.media??[])media(prose,item);
+ const current=()=>card===page.lastElementChild&&state.at===i&&!state.open;
+ cancel=plugin.render({
+  lesson,card,head,prose,step:s,active,open:!active||state.open,check:state.check,
+  answer:state.answers[i],draft:active?state.choice:null,
+  pin:pinOf(s.experience??lesson.experience),
+  ui:{make,rich,command,paragraphs,showReasoning},
+  choose(draft){if(current()){state.choice=draft;save()}},
+  submit(answer){
+   if(!current())return;
+   if(plugin.graded(s))state.answers[i]=answer;
+   state.choice=null;state.open=true;save();
+  },
+  advance
+ });
 }
 function render(){
  byId('title').textContent=state.check?'Independent check':title;
@@ -208,6 +211,8 @@ function render(){
  else if(state.at>0)page.lastElementChild.scrollIntoView({block:'start'});
 }
 byId('exit').onclick=()=>{
+ restart=cancel?.();
+ for(const video of page.querySelectorAll('video'))video.pause();
  save();byId('reader').hidden=true;byId('pause').hidden=false;
  const position=byId('position'),total=list().length;
  position.textContent=state.check?'Independent check. ':'';
@@ -216,16 +221,21 @@ byId('exit').onclick=()=>{
  position.append(canSave?'Progress saved in this browser.':'Progress kept in this tab.');
  byId('resume').focus();
 };
-byId('resume').onclick=()=>{byId('reader').hidden=false;byId('pause').hidden=true;reveal(page.lastElementChild)};
-byId('reset').onclick=()=>{state=fresh();save();render();byId('resume').click();window.scrollTo(0,0)};
+window.addEventListener('pagehide',()=>{restart=cancel?.()??restart});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!byId('reader').hidden)resume()});
+function resume(){restart?.();restart=null}
+byId('resume').onclick=()=>{byId('reader').hidden=false;byId('pause').hidden=true;resume();reveal(page.lastElementChild)};
+byId('reset').onclick=()=>{state=fresh();restart=null;save();render();byId('resume').click();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.repeat||byId('reader').hidden)return;
  if(e.key==='Escape'){byId('exit').click();return}
+ if(e.target.closest('textarea,input,select,video,summary,a,button:not(.option,.action)'))return;
  const current=page.lastElementChild;
- if(/^[1-4]$/.test(e.key)){const b=current.querySelectorAll('.option')[Number(e.key)-1];if(b&&!b.disabled){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});b.click()}return}
- if(e.key!=='Enter'||e.target===byId('exit')||e.target.closest('a'))return;
+ plugin.keydown?.(e,current);
+ if(e.key!=='Enter'||e.defaultPrevented)return;
  if(e.target.matches('.option')&&e.target.getAttribute('aria-pressed')!=='true')return;
- e.preventDefault();current.querySelector('.action')?.click();
+ const action=current.querySelector(':scope > .actions .action');
+ if(action){e.preventDefault();action.click()}
 });
 if(available)render();
 else{

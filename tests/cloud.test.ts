@@ -171,7 +171,7 @@ test('local mode requires loopback and an exact Host, static serving stays insid
   const index = await fetch(url);
   assert.equal(await index.text(), '<p>Library</p>');
   assert.match(index.headers.get('content-type')!, /^text\/html/);
-  assert.match(index.headers.get('content-security-policy')!, /^connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com; frame-ancestors 'none'/);
+  assert.match(index.headers.get('content-security-policy')!, /^connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com; frame-src 'none'; frame-ancestors 'none'/);
   assert.match((await fetch(url + '/app.js')).headers.get('content-type')!, /javascript/);
   for (const path of ['/../private', '/%2e%2e/private', '/..%2fprivate', '/%2e%2e%5cprivate', '/escape', '/%ff', '/%00']) {
     assert.equal(await raw(url, path), 404, path);
@@ -324,6 +324,47 @@ test('publishing validates first, round trips the course and leaves existing rep
   }
   await api('/courses', 'POST', { name, course }, 409);
   assert.equal((await read(path)).sha, copy.sha);
+});
+
+test('a shared experience is validated, pinned by a course and never replaces a repository', async t => {
+  const { signIn, read, request, fake } = await setup(t, true);
+  const { api } = await signIn('noor');
+  const { about, html } = await read('/repos/ada/number-line/experience');
+  const input = { name: 'line', about, html };
+  const step = about.steps[0];
+  for (const bad of [{ ...about, format: 'other' }, { ...about, script: 'x' }, { ...about, held: step },
+    { ...about, held: { ...step, data: { parts: step.data.parts, target: step.data.target } } },
+    { ...about, steps: [{ ...step, type: 'question' }] }, { ...about, steps: Array(25).fill(step) },
+    { ...about, steps: [{ ...step, data: { text: 'a'.repeat(16384) } }] }, { ...about, stamp: '../../x' }]) {
+    await api('/experiences', 'POST', { ...input, about: bad }, 422);
+  }
+  for (const bad of ['', ' ', 4, 'a'.repeat(1_000_001)]) await api('/experiences', 'POST', { ...input, html: bad }, 422);
+  await read('/experiences', 'POST', input, 401);
+  assert.deepEqual(await api('/experiences', 'POST', input, 201), { repo: 'noor/line' });
+  await api('/experiences', 'POST', input, 409);
+  const mine = await read('/repos/noor/line/experience');
+  assert.deepEqual([mine.about, mine.html, mine.accepted], [about, html, true]);
+  assert.match(await (await fetch(fake.env.GITHUB_RAW + '/noor/line/' + mine.sha + '/LICENSE')).text(), /^MIT License/);
+  // The page only travels inside JSON. Nobody can open it as a document of this site.
+  assert.match((await request('/repos/noor/line/experience')).headers.get('content-type')!, /^application\/json/);
+  for (const ref of ['main', '../x', mine.sha.slice(1), mine.sha.toUpperCase().replace(/^./, 'G')]) {
+    await read('/repos/noor/line/experience?ref=' + encodeURIComponent(ref), 'GET', undefined, 400);
+  }
+
+  const lesson = { title: 'Line', experience: 'noor/line', steps: about.steps, held: about.held };
+  const course = (pins?: object) => ({ format: 'leporo-course/1', course: 'lines', courses: { lines: { title: 'Lines', units: ['lines'], ...pins && { dependencies: pins } } },
+    units: { lines: { title: 'Lines', lessons: ['line'] } }, lessons: { line: lesson } });
+  for (const pins of [undefined, {}, { 'noor/line': 'main' }, { 'ada/number-line': mine.sha }, { 'noor/line': mine.sha, 'ada/number-line': mine.sha }]) {
+    await api('/courses', 'POST', { name: 'lines', course: course(pins) }, 422);
+  }
+  await api('/courses', 'POST', { name: 'lines', course: course({ 'noor/line': mine.sha }) }, 201);
+  assert.deepEqual((await read('/repos/noor/lines/courses/lines')).course.courses.lines.dependencies, { 'noor/line': mine.sha });
+
+  // A request says which dependencies it moves in every course of the repository, not only in the one on screen.
+  const number = fake.repin('ada', 'noor/lines', 'noor/line', 'b'.repeat(40));
+  const { moves, pull } = await read('/repos/noor/lines/pulls/' + number);
+  assert.deepEqual(moves, [{ course: 'lines', title: 'Lines', repo: 'noor/line', from: mine.sha, to: 'b'.repeat(40) }]);
+  assert.deepEqual(pull.files, ['examples/catalog.json']);
 });
 
 test('rate limits pass through, cached reads revalidate with ETags and commit reads last an hour', async t => {

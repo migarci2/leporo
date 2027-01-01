@@ -35,9 +35,9 @@ export function check(condition: unknown, status = 400): asserts condition {
   if (!condition) throw new Problem('invalid', status);
 }
 
-export async function readJson(input: Request | Response, limit = 2_000_000) {
+export async function readJson(input: Request | Response, limit = 2_000_000, plain = false) {
   check(Number(input.headers.get('content-length')) <= limit);
-  if (!input.body) return {};
+  if (!input.body) return plain ? '' : {};
   const reader = input.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let text = '';
@@ -50,7 +50,7 @@ export async function readJson(input: Request | Response, limit = 2_000_000) {
       text += decoder.decode(value, { stream: true });
     }
     text += decoder.decode();
-    return text ? JSON.parse(text) : {};
+    return plain ? text : text ? JSON.parse(text) : {};
   } catch {
     void reader.cancel().catch(() => {});
     throw new Problem('invalid', 400);
@@ -71,7 +71,7 @@ export function sha(value: unknown) {
   return value;
 }
 
-type Options = { token?: string; method?: string; body?: unknown; raw?: boolean; oauth?: boolean; timeout?: number };
+type Options = { token?: string; method?: string; body?: unknown; raw?: boolean; text?: boolean; oauth?: boolean; timeout?: number };
 type CacheEntry = { text: string; etag: string | null; until: number; pinned: boolean };
 const cache = new Map<string, CacheEntry>();
 let chars = 0;
@@ -92,7 +92,8 @@ export function github(env: Env) {
     const { method = 'GET', body, token, raw, oauth } = options;
     const base = raw ? env.GITHUB_RAW || 'https://raw.githubusercontent.com'
       : oauth ? env.GITHUB_WEB || 'https://github.com' : env.GITHUB_API || 'https://api.github.com';
-    const url = base + path;
+    // The cache keeps a file read as text apart from the same file read as JSON.
+    const url = base + path + (options.text ? '#text' : '');
     const shared = !token && method === 'GET';
     const cached = shared ? cache.get(url) : undefined;
     if (cached && cached.until > Date.now()) return JSON.parse(cached.text);
@@ -137,7 +138,7 @@ export function github(env: Env) {
         throw new Problem('github', 502);
       }
       if (status === 204) return true;
-      const data = await readJson(response, raw ? 2_000_000 : 8_000_000);
+      const data = await readJson(response, raw ? 2_000_000 : 8_000_000, options.text);
       if (token && JSON.stringify(data).includes(token)) throw new Problem('github', 502);
       if (path === '/user') data.scopes = h.get('x-oauth-scopes');
       if (shared) {

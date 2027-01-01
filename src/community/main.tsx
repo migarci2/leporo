@@ -3,7 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { connect, type Copy, type Me } from './api';
 import { CourseView } from './Course';
 import { Discover, PersonView } from './Discover';
-import { Publish } from './Publish';
+import { ExperienceView } from './Experience';
+import { New } from './Publish';
 import { read } from './route';
 import { Top } from './ui';
 
@@ -19,7 +20,7 @@ function App() {
   useEffect(() => {
     const move = () => {
       // Moving between the lessons of one course keeps the place on the page.
-      const key = (value: string) => { const r = read(value); return r.page === 'course' ? [r.repo, r.id, r.tab, r.item, !!r.lesson].join() : r.page; };
+      const key = (value: string) => { const r = read(value); return r.page === 'course' ? [r.repo, r.id, r.tab, r.item, !!r.lesson].join() : JSON.stringify(r); };
       setHash(old => { if (key(old) !== key(location.hash)) scrollTo(0, 0); return location.hash; });
     };
     addEventListener('hashchange', move);
@@ -34,7 +35,8 @@ function App() {
   const who = me || null;
   return route.page === 'course' ? <CourseView key={route.repo + '/' + route.id} route={route} me={who} copy={copy} portable={portable} />
     : route.page === 'person' ? <PersonView key={route.login} login={route.login} me={who} />
-    : route.page === 'new' ? <Publish me={who} /> : <Discover me={who} />;
+    : route.page === 'experience' ? <ExperienceView key={route.repo} route={route} me={who} />
+    : route.page === 'new' ? <New me={who} experience={route.experience} /> : <Discover key={String(route.experiences)} me={who} experiences={route.experiences} />;
 }
 
 render(<App />, root);

@@ -42,8 +42,8 @@ def parse(argv):
     edit = commands.add_parser("exercise", help="apply an edit downloaded from Community")
     apply = edit.add_subparsers(dest="action", required=True).add_parser("apply", allow_abbrev=False)
     apply.add_argument("id", metavar="LESSON")
-    apply.add_argument("number", type=int, choices=range(1, 7))
-    apply.add_argument("source", type=Path, metavar="FILE", help="question JSON, or - for stdin")
+    apply.add_argument("number", type=int, help="practice exercise number, starting at 1")
+    apply.add_argument("source", type=Path, metavar="FILE", help="exercise JSON, or - for stdin")
     apply.add_argument("--dry-run", action="store_true", help="validate without writing")
     diff = commands.add_parser("diff", help="compare course content with a local Git revision")
     diff.add_argument("--base", default="HEAD", metavar="REV")
@@ -75,17 +75,32 @@ def view(args, library):
             if group == "units":
                 lines.extend(f"  {name}  {library['lessons'][name]['title']}" for name in child["lessons"])
     else:
+        if "languages" in item:
+            lines.append("Code · " + " · ".join(item["languages"]))
         number = 0
         for step in [*item["steps"], item["held"]]:
-            if step["type"] == "question":
+            lines.append("")
+            if step is item["held"]:
+                lines.append("Independent check")
+            elif step["type"] in check.EXERCISES:
                 number += 1
-            lines.extend(["", step.get("title", f"Exercise {number}" if number <= 6 else "Independent check")])
+                lines.append(f"Exercise {number}")
+            if "title" in step:
+                lines.append(step["title"])
             lines.extend(step["body"])
+            for media in step.get("media", []):
+                lines.append("Image · " + media["alt"] if media["type"] == "image" else "Video · " + media["transcript"])
+                if "caption" in media:
+                    lines.append(media["caption"])
             lines.extend(" | ".join(row) for row in step.get("table", []))
             lines.extend(step.get("method", []))
             if "options" in step:
                 lines.extend(f"  {i}. {choice}" for i, choice in enumerate(step["options"], 1))
                 lines.append(f"Answer {step['answer'] + 1}")
+            for case in step.get("cases", []):
+                lines.append("  " + " → ".join(json.dumps(case[k], ensure_ascii=False) for k in ("input", "expected")))
+            if "hint" in step:
+                lines.append("Hint · " + step["hint"])
             lines.extend(step.get("solution", []))
     return "\n".join(lines)
 

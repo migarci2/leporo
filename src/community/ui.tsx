@@ -1,9 +1,9 @@
+import { Icon, type IconName } from '../Icon';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ago, type Comment, type Me, type Step } from './api';
 import { Account } from './Account';
 import { Hare } from './Hare';
-import { Icon, type IconName } from './Icon';
 import { personLink } from './route';
 
 export const useTitle = (title = '') =>
@@ -22,12 +22,12 @@ export function useLoad<T>(load: () => Promise<T>, keys: unknown[]) {
 }
 
 /** Text that survives the trip to GitHub for a permission. */
-export function useText(key: string) {
+export function useText(key: string, initial = '') {
   const name = 'leporo.text.' + key;
-  const [text, setText] = useState(() => { try { return sessionStorage.getItem(name) || ''; } catch { return ''; } });
+  const [text, setText] = useState(() => { try { return sessionStorage.getItem(name) ?? initial; } catch { return initial; } });
   return [text, (next: string) => {
     setText(next);
-    try { next ? sessionStorage.setItem(name, next) : sessionStorage.removeItem(name); } catch { /* It stays on the page. */ }
+    try { next !== initial ? sessionStorage.setItem(name, next) : sessionStorage.removeItem(name); } catch { /* It stays on the page. */ }
   }] as const;
 }
 
@@ -47,11 +47,29 @@ export function Act({ run, children, class: name = 'button', disabled, pressed }
   </>;
 }
 
+/** A button that asks again. The page of an experience can change what is around its frame, and nothing moves a dialog. */
+export function Sure({ label, title, run, class: name, disabled }: { label: string; title: string; run: () => Promise<unknown>; class?: string; disabled?: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [ready, setReady] = useState(false);
+  return <>
+    <button type="button" class={name || 'button'} disabled={disabled} onClick={() => {
+      dialog.current!.showModal();
+      // The second half of a double click doesn’t count as an answer.
+      setReady(false); setTimeout(() => setReady(true), 600);
+    }}>{label}</button>
+    <dialog ref={dialog} class="sure" aria-label={label}>
+      <p>{title}</p>
+      <div class="actions"><Act class="button primary" disabled={!ready} run={async () => { await run(); dialog.current?.close(); }}>{label.split(' ')[0]}</Act>
+        <button type="button" class="button" autofocus onClick={() => dialog.current!.close()}>Cancel</button></div>
+    </dialog>
+  </>;
+}
+
 /** The bar above every page. A course adds its name and its tabs. */
 export function Top({ me, path, children }: { me?: Me | null; path?: ComponentChildren; children?: ComponentChildren }) {
   return <header class="top">
     <nav aria-label="Main">
-      <a href="index.html" class="brand"><img src="brand/leporo.svg" width="111" height="31" alt="Leporo" /></a>
+      <a href="index.html" class="brand"><img src="brand/leporo.svg" width="101" height="28" alt="Leporo" /></a>
       <span class="crumbs"><a href="#">Community</a>{path}</span>
       <a class="mine" href="app.html?courses" aria-label="My courses"><Icon name="book" /><span>My courses</span></a>
       <Account me={me} />
@@ -122,17 +140,69 @@ function words(a: string, b: string) {
   right.forEach((text, j) => runs.at(-1)?.fresh === fresh[j] ? runs.at(-1)!.text += text : runs.push({ text, fresh: fresh[j] }));
   return runs.map((run, j) => run.fresh ? <mark key={j}>{run.text}</mark> : run.text);
 }
+/** The two marks that lessons use, as in the reader: `code` and **bold**. */
+const rich = (text: string) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) => i % 2 === 0 ? part
+  : part[0] === '`' ? <code key={i}>{part.slice(1, -1)}</code> : <strong key={i}>{part.slice(2, -2)}</strong>);
 const Line = ({ text, other }: { text: string; other?: string }) =>
-  <>{other === undefined || other === text ? text : words(other, text)}</>;
+  <>{other === undefined || other === text ? rich(text) : words(other, text)}</>;
+
+function Media({ items }: { items: NonNullable<Step['media']> }) {
+  return <>{items.map((item, i) => <figure class="media" key={i}>
+    {!item.src.startsWith('data:') ? <a href={item.src} rel="nofollow noopener">{item.type === 'image' ? item.alt : 'Video'} <Icon name="out" /></a>
+      : item.type === 'image' ? <img src={item.src} alt={item.alt} />
+      : <video src={item.src} controls playsInline preload="metadata" aria-label={item.caption || 'Lesson video'} />}
+    {item.caption && <figcaption class="note">{item.caption}</figcaption>}
+    {item.type === 'video' && <details><summary>Transcript</summary><p>{item.transcript}</p></details>}
+  </figure>)}</>;
+}
+
+/** Runs the page of an experience in its closed frame. */
+function Stage({ html, step, check, done, failed }: {
+  html: string; step: Step; check?: boolean; done: (passed: boolean) => void; failed: (message: string) => void;
+}) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const run = LeporoCourses.play(html, { title: step.title!, data: step.data, check, onfinish: result => done(result.passed), onerror: failed });
+    stage.current!.replaceChildren(run.element);
+    return run.stop;
+  }, [html, step.title, JSON.stringify(step.data), check]);
+  return <div class="stage" ref={stage} />;
+}
+
+/** An activity. Somebody else's code waits for a click. The author's own page, a plain string, runs at once. */
+function Activity({ step, source, check, done }: {
+  step: Step; source: string | (() => Promise<string>); check?: boolean; done: (passed: boolean) => void;
+}) {
+  const [loaded, load] = useState<string>();
+  const [problem, setProblem] = useState('');
+  const html = typeof source === 'string' ? source : loaded;
+  useEffect(() => setProblem(''), [html, step]);
+  return <>
+    {html !== undefined ? <Stage html={html} step={step} check={check} done={done} failed={message =>
+      // Only authors read what their own page says. Anyone else’s words don’t belong in our alerts.
+      setProblem(typeof source === 'string' ? message : 'This activity ran into a problem.')} />
+      : <div class="stage idle"><Act class="button primary" run={async () => load(await (source as () => Promise<string>)())}>Run</Act></div>}
+    {problem && <p class="problem" role="alert">{problem}</p>}
+  </>;
+}
 
 /** An exercise you can answer, wherever it appears. `other` marks what differs from another version, `old` says this is the earlier one. */
-export function Exercise({ step, other, old, edit }: { step: Step; other?: Step; old?: boolean; edit?: () => void }) {
+export function Exercise({ step, other, old, edit, source, check }: {
+  step: Step; other?: Step; old?: boolean; edit?: () => void; source?: string | (() => Promise<string>); check?: boolean;
+}) {
   const [picked, pick] = useState<number>();
+  const [passed, finish] = useState<boolean>();
   const lines = (now?: string[], then?: string[]) => now?.map((line, i) =>
     <p key={i}><Line text={line} other={other && (then?.[i] ?? '')} /></p>);
   const right = picked === step.answer;
   return <div class="exercise">
+    {step.title && step.type !== 'text' && step.type !== 'example' && <h3><Line text={step.title} other={other && (other.title ?? '')} /></h3>}
     {lines(step.body, other?.body)}
+    {step.media && <Media items={step.media} />}
+    {step.type === 'activity' && source !== undefined && <Activity step={step} source={source} check={check} done={finish} />}
+    {passed !== undefined && <p class={'verdict ' + (passed ? 'right' : 'wrong')} role="status">{passed ? <><Icon name="check" /> Correct</> : <><Icon name="close" /> Not yet</>}</p>}
+    {step.cases && <Table rows={[['Input', 'Expected result'], ...step.cases.map(item => [JSON.stringify(item.input), JSON.stringify(item.expected)])]} />}
+    {step.hint && <details><summary>Hint</summary><p>{step.hint}</p></details>}
     {step.table && <Table rows={step.table} />}
     {step.method && <ol>{step.method.map((line, i) => <li key={i}><Line text={line} other={other && (other.method?.[i] ?? '')} /></li>)}</ol>}
     {step.options && <div class="choices">{step.options.map((choice, i) =>
@@ -142,10 +212,10 @@ export function Exercise({ step, other, old, edit }: { step: Step; other?: Step;
         {other && i === step.answer && step.answer !== other.answer && <small>{old ? 'old' : 'new'} answer</small>}
       </button>)}</div>}
     {picked !== undefined && <p class={'verdict ' + (right ? 'right' : 'wrong')} role="status">
-      {right ? '✓ Correct' : '✗ The answer is ' + step.options![step.answer!]}</p>}
-    {step.solution && <details open={picked !== undefined || undefined} key={String(picked !== undefined)}>
+      {right ? <><Icon name="check" /> Correct</> : <><Icon name="close" /> The answer is {step.options![step.answer!]}</>}</p>}
+    {step.solution && <details open={picked !== undefined || passed || undefined} key={String(picked !== undefined || !!passed)}>
       <summary>Solution</summary>{lines(step.solution, other?.solution)}
     </details>}
-    {edit && <button type="button" class="button edit" onClick={edit}><Icon name="pencil" />Edit exercise</button>}
+    {edit && <button type="button" class="button edit" onClick={edit}><Icon name="pencil" />{step.solution && step.type !== 'example' ? 'Edit exercise' : 'Edit'}</button>}
   </div>;
 }

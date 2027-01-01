@@ -1,12 +1,15 @@
-import type { Copy, Step } from '../app/model';
+import type { Copy, Shared, Step } from '../app/model';
 
 export interface Person { login: string }
 export interface Me { person: Person | null; name?: string; write: boolean; local: boolean; signin: boolean }
-export interface Card {
-  repo: string; id: string; sha: string; title: string; summary?: string; stamp?: string;
-  units: number; lessons: number; stars: number; forks: number; pulls: number;
-  owner: Person; updatedAt: string; forkOf?: string;
+/** A repository that shares an experience, as Discover lists it. */
+export interface Tool {
+  repo: string; sha: string; title: string; summary?: string; stamp?: string;
+  stars: number; forks: number; pulls: number; owner: Person; updatedAt: string; forkOf?: string;
 }
+export interface Card extends Tool { id: string; units: number; lessons: number; dependencies?: Record<string, string> }
+/** One commit of an experience. `accepted` is false when the commit only exists in somebody's fork. */
+export interface Version { repo: string; sha: string; about: Shared; html: string; accepted: boolean }
 export interface Activity {
   kind: 'pull-opened' | 'pull-merged' | 'discussion' | 'fork' | 'star' | 'commit';
   actor: Person; repo: string; title?: string; number?: number; at: string;
@@ -29,9 +32,12 @@ export interface Commit { sha: string; title: string; author: Person; at: string
 export interface PullDetail {
   pull: Pull; base: { repo: string; sha: string }; head: { repo: string; sha: string };
   conversation: Comment[]; mergeable: boolean | null; canMerge: boolean;
+  /** Dependencies that change in any course of the repository. Null when its catalog can’t be read. */
+  moves: Move[] | null;
 }
+export interface Move { course: string; title: string; repo: string; from?: string; to?: string }
 export interface Proposal { sha: string; lesson: string; step: number | 'held'; value: Step; title: string; body: string }
-export type { Copy, Step };
+export type { Copy, Shared, Step };
 
 export class Refused extends Error {
   constructor(public code: string, message: string) { super(message); }
@@ -55,7 +61,18 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
 // The same page runs from a folder, on GitHub Pages and on a Leporo Cloud server. Only the last one answers here.
 export async function connect(): Promise<Me | null> {
   if (!location.protocol.startsWith('http')) return null;
-  try { return await api<Me>('me'); } catch { return null; }
+  try { const me = await api<Me>('me'); cloud = true; return me; } catch { return null; }
+}
+let cloud = false;
+
+/** The page of an experience at one commit. It stays on the device, so the reader finds it there too. */
+export async function page(repo: string, sha: string) {
+  const saved = await LeporoCourses.kept(repo, sha);
+  if (saved) return saved;
+  if (!cloud) return LeporoCourses.download(repo, sha);
+  const { html } = await api<Version>('repos/' + repo + '/experience?ref=' + sha);
+  await LeporoCourses.keep(repo, sha, html);
+  return html;
 }
 
 export function signin(write = false) {

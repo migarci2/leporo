@@ -23,6 +23,8 @@ function valid<T>(fn: () => T): T {
   catch { throw new Problem('invalid', 422, 'Check the lesson structure, choices and answer, then try again.'); }
 }
 
+const lessonFields = ['title', 'experience', 'languages', 'steps', 'held'];
+
 export async function catalog(gh: GitHub, repo: string, commit: string) {
   const root = '/' + repoPath(repo) + '/' + sha(commit) + '/examples/';
   const index = await gh(root + 'catalog.json', { raw: true }) as Library;
@@ -45,8 +47,10 @@ export async function catalog(gh: GitHub, repo: string, commit: string) {
     references(item.lessons, index.lessons);
   }
   for (const item of Object.values(index.courses)) {
-    fields(item, 'title', 'summary', 'stamp', 'units');
+    fields(item, 'title', 'summary', 'stamp', 'units', 'dependencies');
     references(item.units, index.units);
+    // Which ones a course needs is checked with its lessons. Here the list only has to be safe to show.
+    for (const [name, commit] of Object.entries(item.dependencies ?? {})) { check(courses.repository.test(name)); sha(commit); }
   }
   for (const item of [...Object.values(index.courses), ...Object.values(index.units), ...Object.values(index.lessons)]) {
     if ('title' in item || 'units' in item || 'lessons' in item) text(item.title);
@@ -54,6 +58,18 @@ export async function catalog(gh: GitHub, repo: string, commit: string) {
     if (item.stamp !== undefined) check(['code', 'mathematics', 'languages', 'hares'].includes(item.stamp));
   }
   return index;
+}
+
+/** What a change does to the dependencies of every course in the repository. Merging one merges them all. */
+export async function moves(gh: GitHub, before: [string, string], after: [string, string]) {
+  const [old, next] = await Promise.all([
+    catalog(gh, ...before).catch(() => null), catalog(gh, ...after)
+  ]);
+  return Object.entries(next.courses).flatMap(([course, { title, dependencies = {} }]) => {
+    const previous = old?.courses[course]?.dependencies ?? {};
+    return [...new Set([...Object.keys(previous), ...Object.keys(dependencies)])].filter(repo => previous[repo] !== dependencies[repo])
+      .map(repo => ({ course, title, repo, from: previous[repo], to: dependencies[repo] }));
+  });
 }
 
 export function lessonIds(index: Library, id: string) {
@@ -72,7 +88,7 @@ export async function load(gh: GitHub, repo: string, commit: string, id: string)
   for (let i = 0; i < ids.length; i += 8) {
     await Promise.all(ids.slice(i, i + 8).map(async key => {
       const file = await gh('/' + repoPath(repo) + '/' + sha(commit) + '/examples/' + encode(key) + '.json', { raw: true });
-      fields(file, 'title', 'steps', 'held');
+      fields(file, ...lessonFields);
       remaining -= new TextEncoder().encode(JSON.stringify(file)).length;
       check(remaining >= 0);
       lessons[key] = { ...index.lessons[key], ...file };
@@ -117,12 +133,17 @@ export async function fork(gh: GitHub, info: any, session: Session) {
   throw new Problem('github', 502, 'The fork is still being prepared, please try again shortly.');
 }
 
-function json(data: unknown) {
+export function json(data: unknown) {
   return JSON.stringify(data, null, 2) + '\n';
 }
 function content(value: string) {
   return base64(new TextEncoder().encode(value));
 }
+
+const pins = (lesson: any) => {
+  const used = courses.needs([lesson]);
+  return used.length ? Object.fromEntries(used.map(repo => [repo, '0'.repeat(40)])) : undefined;
+};
 
 export async function propose(gh: GitHub, repo: string, info: any, session: Session, input: any, web: string) {
   fields(input, 'sha', 'lesson', 'step', 'value', 'title', 'body');
@@ -139,22 +160,37 @@ export async function propose(gh: GitHub, repo: string, info: any, session: Sess
     ? await gh('/' + repoPath(repo) + '/' + ref + '/examples/' + encode(lesson) + '.json', { raw: true })
     : valid(() => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(decode(original.content))));
   const data = valid(() => {
-    fields(item, 'title', 'steps', 'held');
+    fields(item, ...lessonFields);
     if (step === 'held') item.held = value;
     else {
       check(Array.isArray(item.steps) && Number.isInteger(step) && step >= 0 && step < item.steps.length);
       item.steps[step] = value;
     }
     courses.pack({
-      courses: { edit: { title, units: ['edit'] } },
+      // The lesson keeps its pin in the catalog. Any commit will do to check its shape.
+      courses: { edit: { title, units: ['edit'], dependencies: pins(item) } },
       units: { edit: { title, lessons: [lesson] } },
       lessons: { [lesson]: item }
     }, 'edit');
     check(new TextEncoder().encode(json(item)).length <= 2_000_000);
     return item;
   });
-  const latest = await optional(gh(base + file, { token }));
-  if (latest?.sha !== blob) throw new Problem('conflict', 409);
+  return request(gh, repo, info, session, web, {
+    title, body, ref, branch: lesson, changes: [{ path: 'examples/' + lesson + '.json', blob, data: json(data) }]
+  });
+}
+
+interface Change { path: string; blob: string; data: string }
+/** Opens a pull request with some files changed since `ref`, from a fork when the person cannot push. */
+export async function request(gh: GitHub, repo: string, info: any, session: Session, web: string, { title, body, ref, branch: topic, changes }: {
+  title: string; body: string; ref: string; branch: string; changes: Change[];
+}) {
+  const { token } = session, base = '/repos/' + repoPath(repo);
+  const place = (path: string) => '/contents/' + path.split('/').map(encode).join('/');
+  for (const { path, blob } of changes) {
+    const latest = await optional(gh(base + place(path), { token }));
+    if (latest?.sha !== blob) throw new Problem('conflict', 409);
+  }
   const head = sha((await gh(base + '/commits?per_page=1', { token }))[0]?.sha);
   if (head !== ref) {
     const comparison = await gh(base + '/compare/' + ref + '...' + head + '?per_page=1');
@@ -162,11 +198,13 @@ export async function propose(gh: GitHub, repo: string, info: any, session: Sess
   }
   const target = info.permissions?.push === true ? repo : await fork(gh, info, session);
   const path = '/repos/' + repoPath(target);
-  const branch = 'leporo/' + lesson + '-' + crypto.randomUUID().slice(0, 6);
+  const branch = 'leporo/' + topic + '-' + crypto.randomUUID().slice(0, 6);
   await gh(path + '/git/refs', { token, method: 'POST', body: { ref: 'refs/heads/' + branch, sha: ref } });
-  await gh(path + file, {
-    token, method: 'PUT', body: { branch, sha: blob, message: title, content: content(json(data)) }
-  });
+  for (const change of changes) {
+    await gh(path + place(change.path), {
+      token, method: 'PUT', body: { branch, sha: change.blob, message: title, content: content(change.data) }
+    });
+  }
   const pull = await gh(base + '/pulls', { token, method: 'POST', body: {
     title, body, base: info.default_branch, head: target === repo ? branch : session.login + ':' + branch
   } });
@@ -178,20 +216,8 @@ export async function publish(gh: GitHub, session: Session, input: any) {
   fields(input, 'name', 'course');
   check(typeof input.name === 'string' && name.test(input.name));
   const copy: Copy = valid(() => courses.parse(JSON.stringify(input.course)));
-  const { token, login } = session;
-  const repo = login + '/' + input.name;
-  const base = '/repos/' + repoPath(repo);
-  const conflict = new Problem('conflict', 409, 'Choose a repository name that is not already in use.');
-  if (await optional(gh(base, { token }))) throw conflict;
-  const created = await gh('/user/repos', { token, method: 'POST', body: {
-    name: input.name, private: false, auto_init: true
-  } }).catch(error => {
-    if (error instanceof Problem && error.status === 422) throw conflict;
-    throw error;
-  });
-  check(created.full_name === repo && !created.private);
   const notice = 'Course content is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).\n';
-  const readme = '# ' + input.name + '\n\nA Leporo course published by ' + login + '.\n\n' + notice;
+  const readme = '# ' + input.name + '\n\nA Leporo course published by ' + session.login + '.\n\n' + notice;
   const files: Record<string, string> = { 'README.md': readme, 'examples/LICENSE.md': notice };
   const lessons: Record<string, object> = {};
   for (const [key, { stamp, summary, ...lesson }] of Object.entries(copy.lessons)) {
@@ -199,6 +225,25 @@ export async function publish(gh: GitHub, session: Session, input: any) {
     files['examples/' + key + '.json'] = json(lesson);
   }
   files['examples/catalog.json'] = json({ courses: copy.courses, units: copy.units, lessons });
+  const repo = await publishFiles(gh, session, input.name, 'leporo-course', files);
+  return { repo, id: copy.course };
+}
+
+/** Creates a public repository and lists it in Community once every file is in place. */
+export async function publishFiles(gh: GitHub, session: Session, title: unknown, topic: string, files: Record<string, string>) {
+  check(typeof title === 'string' && name.test(title));
+  const { token, login } = session;
+  const repo = login + '/' + title;
+  const base = '/repos/' + repoPath(repo);
+  const conflict = new Problem('conflict', 409, 'Choose a repository name that is not already in use.');
+  if (await optional(gh(base, { token }))) throw conflict;
+  const created = await gh('/user/repos', { token, method: 'POST', body: {
+    name: title, private: false, auto_init: true
+  } }).catch(error => {
+    if (error instanceof Problem && error.status === 422) throw conflict;
+    throw error;
+  });
+  check(created.full_name === repo && !created.private);
   for (const [path, data] of Object.entries(files)) {
     const dest = base + '/contents/' + path.split('/').map(encode).join('/');
     const prior = path === 'README.md' ? await optional(gh(dest, { token })) : null;
@@ -206,6 +251,6 @@ export async function publish(gh: GitHub, session: Session, input: any) {
       message: 'Publish ' + path, content: content(data), sha: prior ? sha(prior.sha) : undefined
     } });
   }
-  await gh(base + '/topics', { token, method: 'PUT', body: { names: ['leporo-course'] } });
-  return { repo, id: copy.course };
+  await gh(base + '/topics', { token, method: 'PUT', body: { names: [topic] } });
+  return repo;
 }

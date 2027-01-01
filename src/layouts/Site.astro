@@ -13,6 +13,8 @@ const { title, description, style, scripts, preview = 'share', previewAlt = 'Lep
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  {/* A shared experience must not be able to take its frame to another site. */}
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>

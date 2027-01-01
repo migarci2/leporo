@@ -1,6 +1,7 @@
 import { authentication } from './auth.ts';
-import { fields, fork, load, propose, publish, text, titleBody } from './courses.ts';
-import { activity, head, list, metadata, newest, person, profile, search, starred } from './discover.ts';
+import { fields, fork, load, propose, publish, text, titleBody, moves } from './courses.ts';
+import * as shared from './experiences.ts';
+import { activity, experiences, head, list, metadata, newest, person, profile, search, starred } from './discover.ts';
 import { check, encode, github, owner, Problem, readJson, repoPath, sha, type Env, type GitHub } from './github.ts';
 import courses from './validator.ts';
 
@@ -8,7 +9,7 @@ export type { Env };
 export const headers: Record<string, string> = {
   'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
   'content-security-policy': "connect-src 'self' https://api.github.com https://raw.githubusercontent.com; " +
-    "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+    "frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
 };
 
 function thread(item: any) {
@@ -35,11 +36,11 @@ function review(item: any) {
   return { ...comment(item), at: item.submitted_at, review: verdict };
 }
 
-async function history(gh: GitHub, base: string) {
-  const entries: any[] = await gh(base + '/commits?path=examples%2F&per_page=20');
+async function history(gh: GitHub, base: string, whole: boolean) {
+  const entries: any[] = await gh(base + '/commits?' + (whole ? '' : 'path=examples%2F&') + 'per_page=20');
   const commits = await Promise.all(entries.slice(0, 20).map(async item => {
     const ref = sha(item.sha);
-    const { files } = await gh(base + '/commits/' + ref);
+    const { files } = whole ? { files: [] } : await gh(base + '/commits/' + ref);
     const lessons = new Set<string>();
     for (const { filename, previous_filename } of files) {
       for (const file of [filename, previous_filename]) {
@@ -84,6 +85,7 @@ async function route(request: Request, env: Env) {
     });
   }
   if (get && pathname === '/api/courses') return json(await search(gh, searchParams));
+  if (get && pathname === '/api/experiences') return json(await experiences(gh, searchParams));
   const profilePath = /^\/api\/people\/([^/]+)$/.exec(pathname);
   if (get && profilePath) {
     check(owner.test(profilePath[1]));
@@ -101,6 +103,7 @@ async function route(request: Request, env: Env) {
     if (!user) throw new Problem('signin', 401);
     if (!user.write) throw new Problem('scope', 403);
     if (post && pathname === '/api/courses') return json(await publish(gh, user, input), 201);
+    if (post && pathname === '/api/experiences') return json(await shared.publish(gh, user, input), 201);
   }
   const match = /^\/api\/repos\/([^/]+\/[^/]+)(?:\/([^/]+)(?:\/([^/]+)(?:\/([^/]+))?)?)?$/.exec(pathname);
   if (!match) throw new Problem('missing', 404);
@@ -110,6 +113,10 @@ async function route(request: Request, env: Env) {
   if (get && area === 'courses' && id && !action) {
     const ref = searchParams.get('ref');
     return json(await load(gh, repo, ref === null ? await head(gh, repo) : sha(ref), id));
+  }
+  if (get && area === 'experience' && !id) {
+    const ref = searchParams.get('ref'), latest = await head(gh, repo);
+    return json(await shared.load(gh, repo, latest, ref === null ? latest : sha(ref)));
   }
   const info = await gh(base, { token });
   if (info.private !== false || info.full_name?.toLowerCase() !== repo.toLowerCase()) throw new Problem('missing', 404);
@@ -132,9 +139,12 @@ async function route(request: Request, env: Env) {
     fields(input);
     return json({ repo: await fork(gh, info, user!) });
   }
-  if (get && !id && area === 'history') return json(await history(gh, base));
+  if (get && !id && area === 'history') return json(await history(gh, base, searchParams.get('all') === '1'));
   if (post && !id && area === 'proposals') {
     return json(await propose(gh, repo, info, user!, input, env.GITHUB_WEB || 'https://github.com'), 201);
+  }
+  if (post && !id && area === 'experience') {
+    return json(await shared.propose(gh, repo, info, user!, input, env.GITHUB_WEB || 'https://github.com'), 201);
   }
   if (area !== 'topics' && area !== 'pulls') throw new Problem('missing', 404);
   const issues = area === 'topics';
@@ -169,10 +179,12 @@ async function route(request: Request, env: Env) {
       list(gh, detail + '/files'), list(gh, detail + '/reviews'),
       gh(base + '/compare/' + target + '...' + tip + '?per_page=1')
     ]);
+    const from = sha(comparison.merge_base_commit.sha), source = repoPath(item.head.repo.full_name);
     return json({
       pull: { ...pull(item), files: files.map(f => f.filename) },
-      base: { repo, sha: sha(comparison.merge_base_commit.sha) },
-      head: { repo: repoPath(item.head.repo.full_name), sha: tip },
+      base: { repo, sha: from }, head: { repo: source, sha: tip },
+      // Without an answer the page can’t show what the request does, so it doesn’t offer to merge it.
+      moves: files.some(f => f.filename === 'examples/catalog.json') ? await moves(gh, [repo, from], [source, tip]).catch(() => null) : [],
       conversation: conversation.concat(reviews.filter(r => r.submitted_at).map(review)).sort(newest).reverse(),
       mergeable: item.mergeable ?? null, canMerge
     });

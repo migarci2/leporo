@@ -35,5 +35,10 @@
   --lp-measure: 844px;
   --lp-body: 1.125rem;
   --lp-leading: 1.6;
+  /* The plus and minus of src/icons.ts, for what opens and closes. */
+  --lp-plus: linear-gradient(currentColor 0 0) center / 14px 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 14px no-repeat;
+  --lp-minus: linear-gradient(currentColor 0 0) center / 14px 2px no-repeat;
 }
 body { -webkit-font-smoothing: antialiased }
+/* Every icon comes from src/icons.ts at its own size. */
+.icon { flex: none; vertical-align: -4px }

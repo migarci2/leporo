@@ -12,7 +12,6 @@ body { text-align: left; font-size: .95rem }
 .community ol, .plain, .standing { list-style: none; padding: 0 }
 .community :focus-visible, dialog :focus-visible { outline-offset: 2px }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.icon { flex: none; vertical-align: -4px }
 .wrap { width: min(100%, 76rem); margin: 0 auto; padding: 2rem var(--pad) 4rem }
 .narrow { text-align: center; padding-top: 5rem }
 .narrow .button { margin-inline: auto }
@@ -160,8 +159,8 @@ aside .note { margin-top: .7rem !important }
 .community .exercise > ol { list-style: decimal; padding-left: 1.5rem; margin: .7rem 0 }
 .try .exercise, .versions .exercise { font-size: .97rem }
 summary { display: flex; align-items: center; min-height: 44px; font-weight: var(--lp-weight-medium); user-select: none }
-summary:not(.account *)::before { content: "+"; width: 1.3rem; font-size: 1.15rem }
-details[open] > summary:not(.account *)::before { content: "−" }
+summary:not(.account *)::before { content: ""; width: 18px; height: 18px; margin-right: .4rem; background: var(--lp-plus) }
+details[open] > summary:not(.account *)::before { background: var(--lp-minus) }
 .example { padding-bottom: .6rem; margin-bottom: 1rem; border-bottom: 1px dashed #ccc }
 .example > .exercise { padding-top: .5rem }
 .steps { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: 1rem }
@@ -259,12 +258,13 @@ code { padding: .15em .4em; font: .88em ui-monospace, SFMono-Regular, Menlo, Con
 .ready h3 { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem }
 .repo-name { display: flex; align-items: center; gap: .6rem; white-space: nowrap }
 .repo-name span { font-weight: var(--lp-weight-semibold) }
-input[type=file] { font: inherit; max-width: 100% }
+input[type=file] { display: block; font: inherit; max-width: 100% }
 ::file-selector-button { min-height: 42px; margin-right: .9rem; padding: 0 .9rem; font: inherit; color: var(--lp-ink); background: #fff; border: 1px solid #cecece; border-radius: 4px; cursor: pointer }
 
 /* Dialogs */
 dialog { width: min(100% - 1.5rem, 40rem); max-height: 90svh; margin: auto; padding: 0 1.4rem 1.4rem; text-align: left; color: inherit; border: 1px solid var(--lp-ink); box-shadow: 4px 4px 0 var(--lp-ink); overflow-wrap: anywhere; overscroll-behavior: contain }
-#clone-dialog { width: min(100% - 1.5rem, 25rem) }
+#clone-dialog, .sure { width: min(100% - 1.5rem, 25rem) }
+.sure { padding-top: 1.4rem }
 dialog::backdrop { background: rgb(0 0 0 / .28) }
 html:has(dialog[open]) { overflow: hidden }
 dialog > header { display: flex; align-items: center; justify-content: space-between; min-height: 4rem }
@@ -300,7 +300,8 @@ dialog .note { margin: .75rem 0 0 }
   .reading, .person { grid-template-columns: minmax(0, 1fr); gap: 1.8rem }
   .reading > .trail { display: none }
   .top > nav:first-child { gap: .8rem; min-height: 60px }
-  .brand { width: 32px; overflow: hidden }
+  #crowd { width: 100vw; height: 86px; margin-inline: calc(50% - 50vw); overflow: hidden }
+  .brand { width: 28px; overflow: hidden }
   .brand img { max-width: none }
   .top .crumbs::before, .mine span, .top .crumbs > :not(:first-child, :last-child, i:nth-last-child(2)) { display: none }
   .tabs { gap: .95rem; font-size: .87rem }
@@ -316,3 +317,40 @@ dialog .note { margin: .75rem 0 0 }
   .versions section + section { border-left: 0; border-top: 1px solid var(--lp-line) }
   footer { gap: 0 1rem }
 }
+
+/* Experiences: an exercise with somebody else’s page inside. */
+.stage { margin-top: 1rem }
+.stage iframe { display: block; width: 100%; border: 0 }
+.idle { display: grid; place-items: center; min-height: 11rem; border: 1px dashed var(--lp-control) }
+.steps .check { width: auto; padding-inline: .7rem; font: var(--lp-weight-medium) .93rem var(--lp-ui) }
+.media { margin: 1rem 0 }
+.media :is(img, video) { display: block; max-width: 100%; height: auto }
+.community textarea.code, dialog textarea.code { font: .85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2 }
+.uses small { margin-left: auto; font-family: ui-monospace, monospace }
+.uses li { flex-wrap: wrap }
+.included li { display: block }
+.included a { font-weight: var(--lp-weight-semibold) }
+.included small { display: block }
+.move { flex-wrap: wrap }
+.move .problem { flex-basis: 100% }
+.versions pre { margin: 0 1.2rem; max-height: 24rem; overflow: auto; font: .8rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+.community .create > h1 { margin-bottom: 1.2rem }
+.create > .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem }
+.idea { margin-bottom: 1.5rem }
+.idea .bar { flex-wrap: nowrap; margin: 0 }
+.community .create .box > .code { min-height: 34rem; border: 0; border-radius: 0; white-space: pre; overflow-x: auto; resize: vertical }
+.create .box > .problem { padding: .8rem 1.2rem; border-top: 1px solid var(--lp-line) }
+.create .side { display: grid; gap: 1.5rem }
+.community .side > .lesson { margin: 0 }
+.side > .form > label:first-child { margin-top: 0 }
+.side .button.primary { margin-top: 1rem }
+.upload { position: relative; margin: 0 0 0 auto; overflow: hidden }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.upload:focus-within { outline: 2px solid var(--lp-ink); outline-offset: 2px }
+.rows { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0 }
+.rows fieldset { margin: 0 0 1rem; padding: 0 0 1rem; border: 0; border-bottom: 1px solid var(--lp-line); min-width: 0 }
+.rows label > :is(input, textarea) { margin-top: .4rem }
+.row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: .6rem; align-items: end }
+.row label { margin-top: .4rem }
+@media (max-width: 900px) { .create > .columns { grid-template-columns: minmax(0, 1fr) } .community .create .box > .code { min-height: 20rem } }
+@media (max-width: 600px) { .idea .bar { flex-wrap: wrap } }
