@@ -8,7 +8,6 @@
   const names = scene.querySelector('.names');
   const lens = scene.querySelector('.lens');
   const concept = scene.querySelector('#concept');
-  const find = scene.querySelector('#find');
   const { reduced } = Hare;
   const clamp = (value, low = 0, high = 1) => max(low, min(high, value));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -184,8 +183,6 @@
   }
 
   function pick(item, keepFocus) {
-    find.setCustomValidity('');
-    find.value = item.name;
     if (item === focus && picked) return;
     focus = item;
     picked = true;
@@ -202,8 +199,6 @@
     sync();
   }
   function release() {
-    find.setCustomValidity('');
-    find.value = '';
     if (!picked) return false;
     picked = false;
     userZoom = 0;
@@ -226,7 +221,7 @@
     request();
   }
 
-  let stale = true, skipped = false, climbing = false, lastScroll = scrollY;
+  let stale = true, skipped = false;
   function measure() {
     if (!stale) return;
     stale = false;
@@ -243,8 +238,7 @@
     const range = document.createRange();
     range.selectNodeContents(opening || picked ? concept : concept.previousElementSibling);
     const copy = range.getBoundingClientRect();
-    const field = find.getBoundingClientRect();
-    const top = (captions.bottom - box.top) / pixel, bottom = (field.top - box.top) / pixel;
+    const top = (captions.bottom - box.top) / pixel, bottom = H - round(clamp(box.height * .05, 22, 44) / pixel);
     wide = box.width >= 860 && box.height >= 560;
     const beside = box.width >= 540 && box.height < 560;
     layout = beside
@@ -253,20 +247,22 @@
       ? { lens: { x: W * .69, y: mix(top, H, .46), r: min((H - top) * .42, W * .19, 124) }, anchor: { x: W * .29, y: mix(top, H, .42) }, top }
       : { lens: { x: W * .5, y: 0, r: min(W * .47, (bottom - top - 22) * .5, 124) }, anchor: { x: W * .22, y: 0 }, top };
     if (!wide && !beside) {
-      layout.lens.y = bottom - layout.lens.r - 2;
+      layout.lens.y = bottom - layout.lens.r - 6;
       layout.anchor.y = top + max(8, (layout.lens.y - layout.lens.r - top) * .4);
     }
     const smallLens = layout.lens.r * pixel < 176;
     if (compact !== smallLens) {
+      const selected = lens.contains(document.activeElement) && document.activeElement.textContent;
       compact = smallLens;
       group = neighbours(focus);
       writeLens();
+      if (selected) (lensNames.find(label => label.textContent === selected) || lensNames[1]).focus({ preventScroll: true });
     }
     layout.center = { x: W * (beside ? .68 : .5), y: beside ? H * .5 : mix(top, bottom, .5) };
     layout.home = beside || wide ? 'middle' : 'left';
     layout.copy = { left: (copy.left - box.left) / pixel, right: (copy.right - box.left) / pixel, top: (copy.top - box.top) / pixel, bottom: (copy.bottom - box.top) / pixel };
     layout.ground = bottom;
-    layout.field = { left: (field.left - box.left) / pixel, right: (field.right - box.left) / pixel };
+    layout.strip = round(min(W - 32 / pixel, (layout.home === 'left' ? 304 : 190) / pixel) / 2);
     for (const entry of domainNames) entry.width = entry.label.offsetWidth / pixel;
   }
 
@@ -352,8 +348,15 @@
       if (size >= 4) cube(item.sx, item.sy + size / 2, size * .8, light);
       else rect(item.sx - size / 2, item.sy - size / 2, max(1, round(size)), max(1, round(size)), mix(23, 190, light));
     }
+    // A strip of ground for the hare. Its ends crumble into loose pixels.
+    for (let i = -layout.strip; i <= layout.strip; i++) {
+      const end = layout.strip - abs(i), x = round(W / 2) + i;
+      const loose = (i * i * 37 + i * 11 + 500) % 101;
+      if (loose < end * 8) rect(x, layout.ground, 1, 1, 23);
+      if (end > 5 && loose < 9) rect(x, layout.ground + 2 + loose % 3, 1, 1, 23);
+    }
     // How far the reader has come down from the cover. The copy appears at the end.
-    const descent = Hare.descent(), way = still ? 1 : descent.way;
+    const descent = Hare.descent(now), way = still ? 1 : descent.way;
     clearBehind(still ? Number(descent.way > .9) : clamp(way * 5 - 3.6));
 
     /* The magnifier: one point, two lines and the graph inside it. */
@@ -428,14 +431,14 @@
     if (hover) tip.textContent = hover.name;
     place(tip, clamp(hover?.sx ?? 0, tip.offsetWidth / 2 / pixel, W - tip.offsetWidth / 2 / pixel), (hover?.sy ?? 0) + 7, hover);
 
-    /* The hare sits on the search field and watches. */
-    const middle = (layout.field.left + layout.field.right) / 2;
+    /* The hare sits on the ground and watches. */
+    const middle = round(W / 2);
     // On narrow screens leave room for three lines of text below the lower nodes.
     const room = layout.lens.r * .65 - 50 / pixel;
     const watch = layout.home === 'left' ? shown : 0;
     hare.scale = mix(3, clamp(room / 18, 1, 3), watch);
-    const home = mix(middle, layout.field.left + 8 * hare.scale, watch);
-    hare.y = layout.ground + 1;
+    const home = mix(middle, middle - layout.strip + 8 * hare.scale, watch);
+    hare.y = layout.ground;
     if (!hare.placed || still) { hare.x = home; hare.placed = true; }
     else if (abs(hare.x - home) > 3 && !hare.running) hare.go(home);
     if (!hare.running && !hare.script.length) {
@@ -449,20 +452,17 @@
       else if (now - touched < 400) hare.wake();
     }
     hare.step(ms);
-    // On the way in from the cover it is still falling down the burrow.
-    if (way < .97) {
-      const seen = descent.seen / pixel;
-      hare.y = seen * mix(.5, layout.ground / H, ease(clamp(way * 1.3 - .3))) - (1 - clamp(way * 5)) * 70;
-      hare.pose = way > .93 ? 'land' : climbing ? 'jump' : 'fall';
-      hare.scale = round(mix(1.5, 3, way) * 2) / 2;
-    }
-    hare.draw(context);
+    // It is the hare that came down from the cover, so the colour runs on without a break.
+    const lead = Hare.lead(way);
+    if (lead && way < 1) hare.shade = lead.shade;
+    else if (lead) lead.shade = hare.shade;
+    if (way === 1) hare.draw(context);
   }
+  /* Where the hare from the cover lands, in CSS pixels. */
+  Hare.perch = () => ({ hare, x: round(hare.x) * pixel, y: round(hare.y) * pixel, size: hare.scale * pixel });
   for (const name of ['pointermove', 'pointerdown', 'keydown']) stage.addEventListener(name, () => { touched = performance.now(); });
   addEventListener('scroll', () => {
     touched = performance.now();
-    climbing = scrollY < lastScroll;
-    lastScroll = scrollY;
     if (reduced.matches) request();
   }, { passive: true });
 
@@ -525,7 +525,12 @@
       ArrowLeft: () => { turn.yaw += .22; }, ArrowRight: () => { turn.yaw -= .22; },
       ArrowUp: () => { turn.pitch = clamp(turn.pitch - .14, -.7, .7); }, ArrowDown: () => { turn.pitch = clamp(turn.pitch + .14, -.7, .7); },
       '+': () => { userZoom = clamp(userZoom + .15, -1, 1); }, '=': () => { userZoom = clamp(userZoom + .15, -1, 1); },
-      '-': () => { userZoom = clamp(userZoom - .15, -1, 1); }
+      '-': () => { userZoom = clamp(userZoom - .15, -1, 1); },
+      // Without a pointer, the way in is the concept of the example. Its connections are buttons.
+      Enter: () => {
+        if (!opening && !picked) pick(projection);
+        lens.querySelector('button').focus({ preventScroll: true });
+      }
     }[event.key];
     if (!action || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
@@ -538,29 +543,6 @@
     turn.yaw = turn.pitch = userZoom = 0;
     if (!release()) request();
   });
-
-  /* Search. */
-  function search() {
-    const text = find.value.trim().toLowerCase();
-    if (!text) return;
-    const matches = test => nodes.find(item => test(item.name.toLowerCase()));
-    const item = matches(name => name === text) || matches(name => name.startsWith(text)) || matches(name => name.includes(text));
-    if (item) pick(item);
-    else {
-      find.setCustomValidity('No concept with that name on this map.');
-      find.reportValidity();
-    }
-  }
-  find.addEventListener('focus', () => {
-    const list = scene.querySelector('#concepts');
-    if (!list.options.length) list.append(...nodes.map(item => new Option('', item.name)));
-  });
-  find.addEventListener('input', () => {
-    find.setCustomValidity('');
-    if (byName.has(find.value)) search();
-    else hare.play([['up', 320]]);
-  });
-  find.form.addEventListener('submit', event => { event.preventDefault(); search(); });
 
   function scroll() {
     const room = scene.offsetHeight - stage.offsetHeight;

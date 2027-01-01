@@ -40,11 +40,14 @@
 .enter:hover { text-decoration: underline; text-underline-offset: .23em }
 :is(.intro-screen:has(#agent[open]), .intro-screen:has(+ main .trail.shown)) :is(.ground, .enter) { visibility: hidden }
 @media (max-height: 620px) {
-  .ground { bottom: calc(var(--den) - 2px); height: 2px; background: var(--lp-ink) }
+  .ground { --hole: 42px; bottom: calc(var(--den) - 2px); height: 2px; background: linear-gradient(90deg, var(--lp-ink) calc(50% - var(--hole)), #0000 0 calc(50% + var(--hole)), var(--lp-ink) 0) }
   .ground canvas { visibility: hidden }
 }
+@media (max-height: 620px) and (max-width: 699px) { .ground { --hole: 28px } }
 .method canvas, .join canvas { display: block; image-rendering: pixelated }
 .burrow { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.lead { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none }
+.method .lead[hidden] { display: none }
 
 /* Trail */
 .trail {
@@ -116,21 +119,6 @@
 .captions .lede { margin-top: .7rem }
 #concept, .stage.open .captions > div:first-child { opacity: 0 }
 .stage.open #concept { opacity: 1 }
-.find { position: absolute; inset: auto 0 max(1.6rem, env(safe-area-inset-bottom)); width: min(100% - 2rem, 19rem); margin: auto }
-.find label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap }
-.find input {
-  width: 100%;
-  height: 46px;
-  padding: 0 1rem;
-  font: inherit;
-  text-align: center;
-  color: var(--lp-ink);
-  background: var(--lp-paper);
-  border: 2px solid var(--lp-ink);
-  border-radius: 0;
-}
-.find input::placeholder { color: var(--lp-muted); opacity: 1 }
-.find input::-webkit-calendar-picker-indicator { display: none !important }
 
 /* Controls and figures */
 .caption {
@@ -243,7 +231,6 @@
   .captions { margin-top: calc(var(--trail) + .8rem) }
   .captions :is(h2, h3) { font-size: 2.1rem }
   .captions .lede { font-size: .88rem; margin-top: .4rem }
-  .find { bottom: .8rem }
 }
 /* Landscape phones: words on the left, map on the right. */
 @media (max-height: 460px) { .method { --trail: 0px } .trail { display: none } }
@@ -252,5 +239,4 @@
   .captions { width: 46%; margin: calc(var(--trail) + 1.4rem) auto 0 2% }
   .captions :is(h2, h3) { font-size: 2.3rem }
   .captions .lede { font-size: .95rem }
-  .find { inset: auto auto 1rem calc(25% - 7rem); width: 14rem }
 }

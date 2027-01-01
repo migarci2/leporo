@@ -75,16 +75,42 @@ const repo = 'https://github.com/migarci2/leporo';
           assert(tries < 20, 'the hares should move');
           await page.waitForTimeout(250);
         }
+        // Scrolling sends one of the three surface hares down the tunnel and brings it back.
+        const journey = await page.evaluate(async () => {
+          const draw = Hare.prototype.draw, seen = new Set(), counts = [];
+          const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+          const entry = document.querySelector('#graph').getBoundingClientRect().top;
+          const lead = document.querySelector('.lead');
+          Hare.prototype.draw = function (ctx) {
+            if (ctx.canvas.closest('.ground')) seen.add(this);
+            return draw.call(this, ctx);
+          };
+          try {
+            for (const top of [0, entry / 2, 0]) {
+              scrollTo({ top, behavior: 'instant' });
+              await frame();
+              seen.clear();
+              await frame();
+              counts.push([seen.size, !!lead && !lead.hidden]);
+            }
+          } finally { Hare.prototype.draw = draw; }
+          return counts;
+        });
+        assert.deepEqual(journey, [[3, false], [2, true], [3, false]], 'one hare should leave the surface and return');
         // The burrow opens until only the map is left.
         const burrow = page.locator('.burrow');
         assert.equal(await burrow.evaluate(canvas => getComputedStyle(canvas).visibility), 'visible');
         await page.click('.enter');
+        await page.waitForFunction(() => scrollY > 10);
+        await page.setViewportSize({ width, height: 900 });
         await page.waitForURL(home + '#graph');
+        assert(await page.locator('#graph').evaluate(el => Math.abs(el.getBoundingClientRect().top) <= 1));
         assert.equal(await burrow.evaluate(canvas => getComputedStyle(canvas).visibility), 'hidden');
         assert.equal(await page.locator('.captions').evaluate(copy => getComputedStyle(copy).opacity), '1');
         await page.goBack();
         await page.waitForURL(home);
         await page.waitForFunction(() => scrollY <= 1);
+        await page.setViewportSize({ width, height: 800 });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         assert.equal(await page.evaluate(() => {
           const hare = new Hare({ x: 4 });
@@ -98,6 +124,7 @@ const repo = 'https://github.com/migarci2/leporo';
       assert.equal(page.url(), home + '#method');
       const progressBefore = await page.evaluate(() => JSON.stringify(localStorage));
       const trail = page.locator('#method nav.trail');
+      await trail.getByRole('link').first().waitFor();
       assert.deepEqual(await trail.getByRole('link').evaluateAll(links => links.map(a => a.hash)),
         ['#graph', '#harness', '#focus', '#reuse', '#review']);
       async function visit(step) {
@@ -111,10 +138,23 @@ const repo = 'https://github.com/migarci2/leporo';
           step + ' heading should be visible below the trail');
       }
       // The map opens on two goals that share a prerequisite, and every point leads to its neighbours.
+      // At this height the lens switches from three to six buttons after picking PCA.
+      if (width === 390) await page.setViewportSize({ width: 375, height: 667 });
       await visit('#graph');
-      const lens = page.locator('.lens'), concept = page.locator('#concept');
+      const atlas = page.locator('#atlas'), lens = page.locator('.lens'), concept = page.locator('#concept');
+      assert.equal(await page.locator('#graph input, #graph datalist').count(), 0);
       assert(await lens.evaluate(element => element.inert));
       assert.equal(await page.locator('#graph .lede').first().innerText().then(text => /1,309 concepts in 18 subjects/.test(text)), true);
+      await atlas.press('Enter');
+      await page.locator('.stage.open').waitFor();
+      assert(await lens.getByRole('button').first().evaluate(button => button === document.activeElement));
+      const neighbour = lens.getByRole('button', { name: 'Principal component analysis', exact: true });
+      await neighbour.press('Enter');
+      assert.equal(await concept.locator('h3').innerText(), 'Principal component analysis');
+      assert(await lens.evaluate(element => element.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      assert(await atlas.evaluate(canvas => canvas === document.activeElement));
+      assert(await lens.evaluate(element => element.inert));
       await page.evaluate(() => scrollBy(0, innerHeight));
       await page.locator('.stage.open').waitFor();
       assert.match(await concept.innerText(), /^Two goals, one prerequisite\./);
@@ -126,24 +166,7 @@ const repo = 'https://github.com/migarci2/leporo';
       if (width === 1440) await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.keyboard.press('Escape');
       assert.match(await concept.innerText(), /^Two goals/);
-      await page.fill('#find', 'fourier an');
-      const concepts = await page.locator('#concepts option').evaluateAll(options => options.map(option => option.value));
-      assert.equal(new Set(concepts).size, 1309);
-      await page.press('#find', 'Enter');
-      assert.equal(await page.inputValue('#find'), 'Fourier analysis');
-      assert.match(await concept.innerText(), /^Fourier analysis\s+One idea, used in .*Musical acoustics/);
-      const neighbour = await lens.getByRole('button').first().innerText();
-      await lens.getByRole('button').first().focus();
-      await page.keyboard.press('Enter');
-      assert.equal(await page.inputValue('#find'), neighbour);
-      assert(await lens.getByRole('button').first().evaluate(button => button === document.activeElement));
-      await page.keyboard.press('Escape');
-      assert.equal(await page.inputValue('#find'), '');
-      assert(await page.locator('#atlas').evaluate(canvas => canvas === document.activeElement));
-      assert.match(await concept.innerText(), /^Two goals/);
-      await page.fill('#find', 'nothing like this');
-      await page.press('#find', 'Enter');
-      assert.equal(await page.locator('#find').evaluate(field => field.checkValidity()), false);
+      if (width === 390) await page.setViewportSize({ width, height: 800 });
 
       // One answer about the prerequisite changes the route for either goal.
       await visit('#harness');

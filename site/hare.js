@@ -259,14 +259,20 @@ const Hare = (() => {
     return request;
   }
 
-  /* How far the reader has come down the burrow, from the cover (0) to the map (1). */
-  function descent() {
+  // The camera can scroll between two canvas callbacks. Give every layer the same position for a frame.
+  let frame, descentState;
+  function descent(now) {
+    if (now !== undefined && frame === now) return descentState;
     const { top } = document.querySelector('#graph').getBoundingClientRect();
     const den = document.querySelector('#home').getBoundingClientRect().bottom - top;
-    return { den, seen: innerHeight - top, way: max(0, min(1, 1 - top / max(1, innerHeight - den))) };
+    const room = max(1, innerHeight - den);
+    // Half a pixel from either end counts as having arrived.
+    const state = { den, seen: innerHeight - top, way: top > room - .5 ? 0 : top < .5 ? 1 : 1 - top / room };
+    if (now !== undefined) { frame = now; descentState = state; }
+    return state;
   }
 
-  return Object.assign(Hare, { INK, descent, fit, live, ready, reduced });
+  return Object.assign(Hare, { INK, descent, gallop: sprite.run, fit, live, ready, reduced });
 })();
 
 /* The hare on the cover runs in, sits on the mark and keeps an eye on the pointer. */
@@ -344,44 +350,69 @@ const Hare = (() => {
   });
 })();
 
-/* Three more hares live on the ground line. Below it, the page opens into the map. */
+/* Three more hares live on the ground line. Below it, the page opens into the map, and one of them leads the way. */
 (() => {
   const ground = document.querySelector('.ground');
   const canvas = ground.querySelector('canvas');
   const context = canvas.getContext('2d');
   const { abs, max, min, random, round } = Math;
   const hares = [.2, .7, .86].map((place, i) => new Hare({ place, scale: 1.5, hops: .1, shade: 2500 - i * 700, rest: 2600 + i * 2300 }));
-  const HOLE = 21, DEEP = 12;
-  let W = 0, H = 0, floor = 0, pointer = null;
+  const HOLE = 21, EDGE = HOLE + 20, DEEP = 12;
+  // Short screens and the open prompt leave no room for hares on the ground. A small one comes in from the side.
+  const short = matchMedia('(max-height: 620px)'), prompt = document.querySelector('#agent');
+  let W = 0, H = 0, floor = 0, pointer = null, lead = null;
 
-  /* Decide the next errand: wander, dive into the hole or come back out. */
+  function measure() {
+    const [width, height] = Hare.fit(canvas, innerWidth < 700 ? 4 / 3 : 2, 2);
+    if (width === W && height === H) return;
+    [W, H] = [width, height];
+    floor = H - DEEP;
+    for (const hare of hares) Object.assign(hare, { x: hare.place * W, y: floor, target: null, arc: null, near: false, seen: hare !== hares[0] });
+  }
+
+  /*
+   * The hare nearest to the burrow leaves the ground when the reader starts down and returns to the same spot.
+   * Until then it is the only one that is drawn elsewhere. Lengths are in CSS pixels from the top of the map.
+   */
+  Hare.lead = way => {
+    if (!way || Hare.reduced.matches) return lead = null;
+    if (!lead) {
+      measure();
+      [lead] = hares.filter(hare => !hare.arc).sort((a, b) => abs(a.x - W / 2) - abs(b.x - W / 2));
+      Object.assign(lead, { target: null, script: [], asleep: 0, lift: 0, near: false });
+    }
+    return lead;
+  };
+
+  Hare.takeoff = hare => {
+    const unit = canvas.clientWidth / W, middle = round(W / 2);
+    // The room between the words of the cover and the ground limits the jump.
+    const headroom = document.querySelector('#graph').getBoundingClientRect().top - prompt.getBoundingClientRect().bottom;
+    if (short.matches || prompt.open) return { headroom, x: -30, size: 1.5, edge: (middle - EDGE + 4) * unit };
+    return { headroom, x: round(hare.x) * unit, size: hare.scale * unit, edge: (middle + (hare.x < middle ? -EDGE : EDGE)) * unit };
+  };
+
+  /* Decide the next errand: nap, wander or jump over the burrow. */
   function errand(hare) {
-    const middle = W / 2, room = max(0, W / 2 - HOLE - 30);
-    const side = hare.x < middle ? -1 : 1;
-    if (hare.inside) {
-      const out = random() < .5 ? -1 : 1;
-      hare.inside = false;
-      hare.leap(middle + out * (HOLE + 20), floor, 20, 560);
-    } else if (hare.near) {
+    const middle = round(W / 2), room = max(0, W / 2 - HOLE - 30);
+    const side = hare.x < middle ? -1 : 1, spot = middle + side * (HOLE + 26 + random() * room);
+    // Two hares never share a place.
+    const free = x => hares.every(other => other === hare || abs((other.arc?.to[0] ?? other.target ?? other.x) - x) > 26);
+    if (hare.near) {
       hare.near = false;
-      hare.inside = true;
-      hare.leap(middle, floor + 36, 26, 620);
-    } else if ((random() < .34 || !hare.seen) && !hares.some(other => other.near || other.inside)) {
+      if (!lead && free(middle - side * EDGE)) hare.leap(middle - side * EDGE, floor, 14, 620);
+    } else if ((random() < .34 || !hare.seen) && !lead && free(middle + side * EDGE)) {
       hare.near = hare.seen = true;
-      hare.go(middle + side * (HOLE + 20));
+      hare.go(middle + side * EDGE);
     } else if (random() < .3) hare.nap(hare.rest = 5500 + random() * 4000);
-    else hare.go(middle + side * (HOLE + 26 + random() * room));
+    else if (free(spot)) hare.go(spot);
     if (hare.napping) return;
     hare.rest = hare.near ? 700 : 2200 + random() * 5200;
   }
 
   Hare.live(ground, (now, ms) => {
-    const [width, height] = Hare.fit(canvas, innerWidth < 700 ? 4 / 3 : 2, 2);
-    if (width !== W) {
-      [W, H] = [width, height];
-      floor = H - DEEP;
-      for (const hare of hares) Object.assign(hare, { x: hare.place * W, y: floor, target: null, arc: null, near: false, inside: false, seen: hare !== hares[0] });
-    }
+    measure();
+    Hare.lead(Hare.descent(now).way);
     context.clearRect(0, 0, W, H);
     context.fillStyle = Hare.INK;
     const middle = round(W / 2);
@@ -391,22 +422,17 @@ const Hare = (() => {
     [3, 4, 4, 5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1].forEach((high, i) => {
       for (const x of [middle - HOLE - i - 1, middle + HOLE + i]) context.fillRect(x, floor - high, 1, high);
     });
-    // A diving hare disappears below the ground.
-    context.save();
-    context.beginPath();
-    context.rect(0, 0, W, floor + 1);
-    context.clip();
     for (const hare of hares) {
+      if (hare === lead) continue;
       if (!hare.running && !hare.script.length) {
-        if (pointer && !hare.inside && abs(pointer.x - hare.x) < 26 && pointer.y > H - 60) {
+        if (pointer && abs(pointer.x - hare.x) < 26 && pointer.y > H - 60) {
           hare.go(min(W - 20, max(20, hare.x + (pointer.x < hare.x ? 1 : -1) * 70)));
-          if (abs(hare.target - W / 2) < HOLE + 20) hare.go(W / 2 + (hare.x < W / 2 ? -1 : 1) * (HOLE + 20));
+          if (abs(hare.target - W / 2) < EDGE) hare.go(W / 2 + (hare.x < W / 2 ? -1 : 1) * EDGE);
         } else if ((hare.rest -= ms) < 0 && ms) errand(hare);
       }
       hare.step(ms);
-      if (!hare.inside || hare.arc) hare.draw(context);
+      hare.draw(context);
     }
-    context.restore();
   });
   document.querySelector('#home').addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || !W || Hare.reduced.matches) return;
@@ -414,11 +440,4 @@ const Hare = (() => {
     pointer = { x: (event.clientX - box.left) / pixel, y: (event.clientY - box.top) / pixel };
   });
   document.querySelector('#home').addEventListener('pointerleave', () => { pointer = null; });
-  document.addEventListener('leporo:dive', () => {
-    const first = hares.filter(hare => !hare.inside).sort((a, b) => abs(a.x - W / 2) - abs(b.x - W / 2))[0];
-    if (!first) return;
-    first.near = false;
-    first.inside = true;
-    first.leap(W / 2, floor + 36, 30, 620);
-  });
 })();

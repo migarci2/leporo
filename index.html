@@ -76,7 +76,7 @@
 
       <section id="graph" class="scene" aria-labelledby="graph-title">
         <div class="stage">
-          <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, and Escape to return."></canvas>
+          <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open orthogonal projection and its connections, and Escape to return."></canvas>
           <div class="names" aria-hidden="true"></div>
           <div class="captions">
             <div>
@@ -89,11 +89,6 @@
             </div>
           </div>
           <div class="lens" role="group" aria-label="Connected concepts"></div>
-          <form class="find">
-            <label for="find">Find a concept</label>
-            <input id="find" list="concepts" placeholder="Find a concept" autocomplete="off" spellcheck="false" enterkeyhint="search">
-            <datalist id="concepts"></datalist>
-          </form>
           <canvas class="burrow" aria-hidden="true"></canvas>
         </div>
       </section>

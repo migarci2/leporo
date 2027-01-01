@@ -3,9 +3,9 @@
   const scene = document.querySelector('#graph'), stage = scene.querySelector('.stage');
   const canvas = stage.querySelector('.burrow'), context = canvas.getContext('2d');
   const enter = document.querySelector('.enter'), words = stage.querySelectorAll('.captions, .names');
-  const { max, min, round, sin } = Math;
+  const { abs, cos, max, min, PI, round, sin, sqrt } = Math;
   const { INK, fit, live, reduced } = Hare;
-  const mix = (a, b, t) => a + (b - a) * t, clamp = t => max(0, min(1, t));
+  const mix = (a, b, t) => a + (b - a) * t, clamp = t => max(0, min(1, t)), smooth = t => t * t * (3 - 2 * t);
   let W = 0, H = 0, hidden = null;
 
   // The walls get lighter towards the map.
@@ -14,8 +14,8 @@
     x: (i * .618034 % 1 - .5) * 1.3, y: i * .7548777 % 1, w: 1 + i % 3, h: 1 + (i % 5 === 0), tone: i % 4 ? '#383838' : '#5c5c5c'
   }));
 
-  const request = live(stage, () => {
-    const { way: p, den, seen } = Hare.descent();
+  const request = live(stage, now => {
+    const { way: p, den, seen } = Hare.descent(now);
     const gone = p > (reduced.matches ? .9 : .97);
     if (gone !== hidden) canvas.style.visibility = (hidden = gone) ? 'hidden' : '';
     // The words of each place stay in it.
@@ -30,7 +30,8 @@
     const reach = [min(150, innerWidth * .42) / pixel, den * .37 / pixel], full = [W * 1.25, H * 1.25];
     const [a, b] = reach.map((from, i) => from * (full[i] / from) ** grow);
     const middle = W / 2, cy = (reduced.matches ? den : seen) * mix(.55, .5, p) / pixel;
-    const mouth = (innerWidth < 700 ? 28 : 42) / pixel * (1 + grow * 14);
+    // The mouth keeps the width of the gap in the ground until the hare has gone through.
+    const mouth = (innerWidth < 700 ? 28 : 42) / pixel * (1 + clamp((p - .42) / .48) ** 1.6 * 14);
     const deep = reduced.matches ? round(den / pixel) + 3 : H;
 
     context.fillStyle = INK;
@@ -81,25 +82,82 @@
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
 
-  /* The link jumps straight to the map. With motion, a hare goes first and the page follows it down. */
-  enter.addEventListener('click', event => {
+  /*
+   * One of the hares on the ground leads the way. The scroll alone decides how far it has come, so the same path
+   * takes it back: a run to the edge, a jump through the mouth and a long fall to the map.
+   */
+  const lead = document.createElement('canvas'), ink = lead.getContext('2d');
+  Object.assign(lead, { className: 'lead', width: 32, height: 40, hidden: true });
+  lead.setAttribute('aria-hidden', 'true');
+  scene.after(lead);
+  const EDGE = .14, JUMP = .16, LAND = .95, REST = .98;
+  let mark = 0, moved = 0, back = false;
+
+  live(stage, (now, ms) => {
+    const { way: p } = Hare.descent(now), hare = Hare.lead(p);
+    const hidden = !hare || p === 1;
+    if (lead.hidden !== hidden) lead.hidden = hidden;
+    if (hidden) { mark = p; return; }
+    if (abs(p - mark) > .004) { back = p < mark; mark = p; moved = now; }
+    const from = Hare.takeoff(hare), { edge, headroom } = from, to = Hare.perch();
+    const middle = stage.clientWidth / 2, left = from.x < middle, idle = now - moved > 140;
+    let { x, size } = from, y = 0;
+
+    if (p < EDGE) {
+      x = mix(from.x, edge, p / EDGE);
+      if (idle || abs(edge - from.x) < 1) hare.step(ms);
+      else Object.assign(hare, { pose: Hare.gallop(abs(x - from.x) / size), flip: left === back, script: [], lift: 0 });
+    } else if (p < LAND) {
+      // A ballistic jump: it rises a little, crosses the mouth after `over` and falls to the map.
+      const rise = max(3, min(46, headroom - 14 * size));
+      const t = clamp((p - JUMP) / (LAND - JUMP)), push = 2 * (rise + sqrt(rise * (rise + to.y))), over = push / (push + to.y);
+      x = t < over ? mix(middle, edge, (1 - t / over) ** 2) : mix(middle, to.x, smooth((t - over) / (1 - over)));
+      y = t * (t * (push + to.y) - push);
+      size = mix(size, to.size, t * t);
+      // It stretches out flat wherever its upright body would touch the words above.
+      const flat = headroom + y < 22 * size || (t > over * .4 && t < over * .65);
+      const pose = p < JUMP ? 'crouch' : flat ? 'run2' : t < over * .5 ? 'jump' : 'fall';
+      Object.assign(hare, { pose, flip: !left, script: [], lift: 0 });
+    } else {
+      ({ x, y, size } = to);
+      if (idle || p > REST) Object.assign(hare, { pose: to.hare.pose, flip: to.hare.flip, lift: to.hare.running ? 0 : to.hare.lift });
+      else Object.assign(hare, { pose: p < .965 ? 'land' : 'gather', flip: !left, lift: 0 });
+    }
+
+    // Draw it at its own size and let the canvas travel.
+    const spot = { x: hare.x, y: hare.y, scale: hare.scale }, ratio = devicePixelRatio || 1;
+    const snap = value => round(value * ratio) / ratio;
+    ink.clearRect(0, 0, 32, 40);
+    Object.assign(hare, { x: 16, y: 33, scale: 1 });
+    hare.draw(ink);
+    Object.assign(hare, spot);
+    lead.style.transform = `translate(${snap(x - 16 * size)}px, ${snap(y - 33 * size)}px) scale(${size})`;
+  });
+
+  /* With motion, the links on the cover take the reader down at the pace of the hare. Any gesture stops the trip. */
+  for (const link of document.querySelectorAll('#home a:is([href="#graph"], [href="#method"])')) link.addEventListener('click', event => {
     if (reduced.matches || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    document.dispatchEvent(new Event('leporo:dive'));
-    const from = scrollY, distance = scene.getBoundingClientRect().top, started = performance.now(), stop = new AbortController();
+    const from = scrollY, started = performance.now(), stop = new AbortController();
     for (const name of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(name, () => stop.abort(), { passive: true, signal: stop.signal });
     requestAnimationFrame(function travel(now) {
       if (stop.signal.aborted) return;
-      const t = clamp((now - started - 380) / 1700), eased = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      const t = clamp((now - started) / 2300), eased = (1 - cos(PI * t)) / 2;
+      // Measured on every frame, because the screen can turn on the way.
+      const end = scrollY + scene.getBoundingClientRect().top;
       if (t === 1) {
         stop.abort();
         // Save the cover as the Back destination before painting the final frame.
         scrollTo({ top: from, behavior: 'instant' });
-        history.pushState(null, '', '#graph');
+        history.pushState(null, '', link.hash);
       }
-      scrollTo({ top: from + distance * eased, behavior: 'instant' });
+      scrollTo({ top: mix(from, end, eased), behavior: 'instant' });
       if (t < 1) return requestAnimationFrame(travel);
-      stage.querySelector('#atlas').focus({ preventScroll: true });
+      // Continue from the same place as a plain link: the map itself, or the start of the walk.
+      const place = link === enter ? stage.querySelector('#atlas') : document.querySelector('#method');
+      if (link !== enter) place.tabIndex = -1;
+      place.focus({ preventScroll: true });
+      if (link !== enter) place.removeAttribute('tabindex');
     });
   });
 })();
