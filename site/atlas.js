@@ -71,15 +71,18 @@
     const mean = axis => mix(first[axis], topic.parents.reduce((sum, field) => sum + field[axis], 0) / count, pull);
     around(topic, { x: mean('x'), y: mean('y'), z: mean('z') }, .08 + random() * .24);
   }
-  const projection = byName.get('Orthogonal projection');
-  const related = ['Linear algebra', 'Inner products', 'Geometry', 'Principal component analysis', 'Computer graphics', 'Least squares']
+  for (const name of ['Inner products', 'Principal component analysis', 'Least squares'])
+    link(byName.get('Orthogonal projection'), byName.get(name), 2);
+
+  const pitchNode = byName.get('Pitch');
+  const related = ['Acoustics', 'Musical acoustics', 'Psychophysics', 'Phonetics', 'Melodic contour', 'Mandarin tones']
     .map(name => byName.get(name));
-  for (const i of [1, 3, 5]) link(projection, related[i], 2);
+  for (const item of related) link(pitchNode, item, 2);
 
   let compact = false;
   /* Six neighbours at most, or three when the magnifier is small. A topic with few links borrows the most connected ones of its field. */
   function neighbours(item) {
-    if (item === projection) return compact ? [related[1], related[3], related[5]] : related;
+    if (item === pitchNode) return compact ? [related[1], related[3], related[5]] : related;
     const rank = list => [...list].sort((a, b) => b.links.length - a.links.length);
     const direct = item.kind === 2 ? item.links : rank(item.links);
     const more = item.parents.length ? rank(item.parents[0].links) : [];
@@ -136,7 +139,7 @@
   /* Camera. Every value follows its goal, so any gesture can interrupt the last one. */
   const camera = { x: 0, y: 0, z: 1.1, depth: 0, open: 0, grow: 1, yaw: 0, pitch: 0, zoom: 0 };
   const turn = { yaw: 0, pitch: 0 };
-  let focus = projection, picked = false, group = neighbours(projection), dive = 0, opening = false;
+  let focus = pitchNode, picked = false, group = neighbours(pitchNode), dive = 0, opening = false;
   let hover = null, pointer = null, drag = null, userZoom = 0, wide = true;
   let layout = { lens: { x: 0, y: 0, r: 0 }, anchor: { x: 0, y: 0 }, top: 0, ground: 0 };
   const hare = new Hare({ gaze: 'up', hops: .06, scale: 3 });
@@ -159,7 +162,7 @@
       if (i) {
         label.type = 'button';
         label.onclick = event => pick(item, event.detail === 0);
-        if (focus === projection && item.kind === 1) label.className = 'quiet';
+        if (focus === pitchNode && !compact && i % 2) label.className = 'quiet';
       }
       if (i === (compact ? 1 : 2) || (!i && compact)) label.classList.add('above');
       label.textContent = item.name;
@@ -169,10 +172,19 @@
   }
 
   const listing = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
-  const [conceptTitle, conceptText] = concept.children;
+  const [conceptTitle, pronunciation, conceptText] = concept.children;
   const story = [conceptTitle.textContent, conceptText.textContent];
+  const phonetics = new Map([
+    ['Pitch', pronunciation.textContent],
+    ['Acoustics', '/əˈkuː.stɪks/'],
+    ['Musical acoustics', '/ˈmjuː.zɪ.kəl əˈkuː.stɪks/'],
+    ['Psychophysics', '/ˌsaɪ.koʊˈfɪz.ɪks/'],
+    ['Phonetics', '/foʊˈnet̬.ɪks/'],
+    ['Melodic contour', '/məˈlɑː.dɪk ˈkɑːn.tʊr/'],
+    ['Mandarin tones', '/ˈmæn.dɚ.ɪn toʊnz/']
+  ]);
   function describe(item) {
-    if (item === projection) return story;
+    if (item === pitchNode) return story;
     const fields = item.parents.map(parent => parent.name);
     if (item.kind === 2) return [item.name, fields.length > 1
       ? 'One idea, used in ' + listing(fields.slice(0, 4)) + (fields.length > 4 ? ' and more.' : '.')
@@ -189,7 +201,6 @@
     group = neighbours(item);
     camera.grow = reduced.matches ? 1 : 0;
     hover = null;
-    [conceptTitle.textContent, conceptText.textContent] = describe(item);
     const inside = lens.contains(document.activeElement);
     writeLens();
     // The chosen button is gone, so keep the focus where Escape still works.
@@ -203,15 +214,18 @@
     picked = false;
     userZoom = 0;
     hover = null;
-    focus = projection;
-    group = neighbours(projection);
-    [conceptTitle.textContent, conceptText.textContent] = story;
+    focus = pitchNode;
+    group = neighbours(pitchNode);
     writeLens();
     sync();
     return true;
   }
   function sync() {
     const open = opening || picked;
+    if (conceptTitle.textContent !== focus.name) {
+      [conceptTitle.textContent, conceptText.textContent] = describe(focus);
+      pronunciation.firstElementChild.textContent = phonetics.get(focus.name) || '';
+    }
     if (stage.classList.contains('open') !== open) {
       stage.classList.toggle('open', open);
       hare.play([['startle', 150], ['up', 340], ['upblink', 90], ['up', 200]]);
@@ -221,7 +235,7 @@
     request();
   }
 
-  let stale = true, skipped = false;
+  let stale = true;
   function measure() {
     if (!stale) return;
     stale = false;
@@ -272,21 +286,21 @@
   }
 
   /* Keep the copy readable by fading the drawing behind it. */
-  function clearBehind(strength) {
+  function clearBehind() {
     const { left, right, top, bottom } = layout.copy, soft = 16;
     for (let y = max(0, floor(top - soft)); y < min(H, bottom + soft); y++) {
       for (let x = max(0, floor(left - soft)); x < min(W, right + soft); x++) {
         const outside = hypot(max(left - x, 0, x - right), max(top - y, 0, y - bottom));
         const at = y * W + x;
-        if (outside < soft) grey[at] = mix(grey[at], 255, (1 - ease(outside / soft)) * strength);
+        if (outside < soft) grey[at] = mix(grey[at], 255, 1 - ease(outside / soft));
       }
     }
   }
 
   let paintedLens = null;
   function paint(now, ms) {
-    // Half the frames are enough while only the top edge shows below the cover.
-    if (ms && !dive && scene.getBoundingClientRect().top > innerHeight * .5 && (skipped = !skipped)) return;
+    // A single frame supplies the view down the tunnel before the map scrolls into view.
+    if (!stale && ms && scene.getBoundingClientRect().top > innerHeight) return;
     measure();
     if (!W || !H) return;
     const still = reduced.matches, follow = rate => still ? 1 : 1 - exp(-ms / rate);
@@ -355,9 +369,7 @@
       if (loose < end * 8) rect(x, layout.ground, 1, 1, 23);
       if (end > 5 && loose < 9) rect(x, layout.ground + 2 + loose % 3, 1, 1, 23);
     }
-    // How far the reader has come down from the cover. The copy appears at the end.
-    const descent = Hare.descent(now), way = still ? 1 : descent.way;
-    clearBehind(still ? Number(descent.way > .9) : clamp(way * 5 - 3.6));
+    clearBehind();
 
     /* The magnifier: one point, two lines and the graph inside it. */
     const shown = camera.open;
@@ -384,7 +396,7 @@
         const reach = r * .62 * (camera.grow > .99 ? 1 : camera.grow);
         return { x: x + cos(angle) * reach * 1.04, y: y - r * .05 + sin(angle) * reach, item };
       });
-      const main = focus === projection && !compact ? [1, 3, 5] : null;
+      const main = focus === pitchNode && !compact ? [1, 3, 5] : null;
       for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
         if (!spots[i].item.links.includes(spots[j].item)) continue;
         const strong = !i && (!main || main.includes(j - 1));
@@ -394,7 +406,7 @@
       if (!still) spots.slice(1).forEach((spot, i) => {
         if (main && !main.includes(i)) return;
         const t = (time * .55 + i * .37) % 1.6;
-        const backwards = focus === projection && group[i] !== related[1];
+        const backwards = focus === pitchNode && group[i] !== related[1];
         if (t < 1) rect(mix(spot.x, spots[0].x, backwards ? 1 - t : t) - 1, mix(spot.y, spots[0].y, backwards ? 1 - t : t) - 1, 4, 4, 23);
       });
       const cubeSize = max(4, r / 16);
@@ -452,14 +464,8 @@
       else if (now - touched < 400) hare.wake();
     }
     hare.step(ms);
-    // It is the hare that came down from the cover, so the colour runs on without a break.
-    const lead = Hare.lead(way);
-    if (lead && way < 1) hare.shade = lead.shade;
-    else if (lead) lead.shade = hare.shade;
-    if (way === 1) hare.draw(context);
+    hare.draw(context);
   }
-  /* Where the hare from the cover lands, in CSS pixels. */
-  Hare.perch = () => ({ hare, x: round(hare.x) * pixel, y: round(hare.y) * pixel, size: hare.scale * pixel });
   for (const name of ['pointermove', 'pointerdown', 'keydown']) stage.addEventListener(name, () => { touched = performance.now(); });
   addEventListener('scroll', () => {
     touched = performance.now();
@@ -528,7 +534,7 @@
       '-': () => { userZoom = clamp(userZoom - .15, -1, 1); },
       // Without a pointer, the way in is the concept of the example. Its connections are buttons.
       Enter: () => {
-        if (!opening && !picked) pick(projection);
+        if (!opening && !picked) pick(pitchNode);
         lens.querySelector('button').focus({ preventScroll: true });
       }
     }[event.key];
@@ -558,7 +564,7 @@
   addEventListener('resize', scroll);
 
   writeLens();
-  const request = Hare.live(stage, paint);
+  const request = Hare.live(scene.parentElement, paint);
   new ResizeObserver(() => { stale = true; request(); }).observe(stage);
   document.fonts.ready.then(() => { stale = true; request(); });
   lens.inert = true;

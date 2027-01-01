@@ -270,7 +270,7 @@ const Hare = (() => {
   let frame, descentState;
   function descent(now) {
     if (now !== undefined && frame === now) return descentState;
-    const { top } = document.querySelector('#graph').getBoundingClientRect();
+    const { top } = document.querySelector('#harness').getBoundingClientRect();
     const den = document.querySelector('#home').getBoundingClientRect().bottom - top;
     const room = max(1, innerHeight - den);
     // Half a pixel from either end counts as having arrived.
@@ -357,7 +357,7 @@ const Hare = (() => {
   });
 })();
 
-/* Three more hares live on the ground line. Below it, the page opens into the map, and one of them leads the way. */
+/* Three more hares live on the ground line. Below it, the page opens into the harness, and one of them leads the way. */
 (() => {
   const ground = document.querySelector('.ground');
   const canvas = ground.querySelector('canvas');
@@ -379,7 +379,7 @@ const Hare = (() => {
 
   /*
    * The hare nearest to the burrow leaves the ground when the reader starts down and returns to the same spot.
-   * Until then it is the only one that is drawn elsewhere. Lengths are in CSS pixels from the top of the map.
+   * Until then it is the only one that is drawn elsewhere. Lengths are in CSS pixels from the top of the harness.
    */
   Hare.lead = way => {
     if (!way || Hare.reduced.matches) return lead = null;
@@ -394,7 +394,7 @@ const Hare = (() => {
   Hare.takeoff = hare => {
     const unit = canvas.clientWidth / W, middle = round(W / 2);
     // The room between the words of the cover and the ground limits the jump.
-    const headroom = document.querySelector('#graph').getBoundingClientRect().top - prompt.getBoundingClientRect().bottom;
+    const headroom = document.querySelector('#harness').getBoundingClientRect().top - prompt.getBoundingClientRect().bottom;
     if (short.matches || prompt.open) return { headroom, x: -30, size: 1.5, edge: (middle - EDGE + 4) * unit };
     return { headroom, x: round(hare.x) * unit, size: hare.scale * unit, edge: (middle + (hare.x < middle ? -EDGE : EDGE)) * unit };
   };

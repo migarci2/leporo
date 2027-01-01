@@ -1,11 +1,10 @@
-/* The walkthrough: trail, route, projection, applications and review. */
+/* The walkthrough: an example week, prerequisites, transfer and review. */
 (() => {
-  const { abs, atan2, cos, exp, floor, max, min, PI, round, sin } = Math;
+  const { abs, floor, max, min, PI, round, sin } = Math;
   const { INK, fit, live, reduced } = Hare;
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
-  const clamp = (value, low, high) => max(low, min(high, value));
-  const number = value => String(round(value * 10) / 10 || 0).replace('-', '−');
+  const clamp = value => max(0, min(1, value));
   const select = (buttons, index) => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 
   /* Straight lines without smoothing. `dash` alternates drawn and empty pixels. */
@@ -39,13 +38,13 @@
         links.forEach((link, i) => i === current ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current'));
       }
       stops = links.map(link => link.offsetLeft + link.offsetWidth / 2);
-      // The hare is busy with the map until the first question comes into view.
+      // The hare operates the printer before joining the trail.
       if (!current) goal = -40;
       else {
         const end = current < 4 ? tops[current + 1] : sections[4].getBoundingClientRect().bottom;
-        const part = clamp((edge - tops[current]) / (end - tops[current]), 0, 1);
+        const part = clamp((edge - tops[current]) / (end - tops[current]));
         const next = stops[current + 1] ?? stops[4];
-        goal = stops[current] + (next - stops[current]) * clamp(part * 1.25 - .25, 0, 1);
+        goal = stops[current] + (next - stops[current]) * clamp(part * 1.25 - .25);
       }
       request?.();
     }
@@ -66,387 +65,214 @@
     read();
   })();
 
-  /* Harness: one answer decides which stone comes next. */
-  const goals = $$('.goals button');
-  const setGoal = (() => {
-    const canvas = $('.route canvas'), context = canvas.getContext('2d');
-    const checks = $$('.check button'), labels = $$('.route li');
-    const feedback = $('#route-feedback'), next = $('#next-step');
-    const hare = new Hare({ scale: 1.5, hops: .08 });
-    let answer = -1, goal = 0, stone = 0, spots = [], placed = false, press = [0, 0, 0];
-    const titles = ['Least squares', 'PCA'];
-    const replies = [
-      () => 'Correct. At the closest point, nothing of r is left along x. You can skip projection and go straight to ' + ['least squares', 'PCA'][goal] + '.',
-      () => 'Not quite. yᵀr equals ‖r‖², which is zero only when y is already on the line. Projection comes first.',
-      () => 'Not quite. r is zero only when y is already on the line. Projection comes first.',
-      () => 'No problem. Projection comes first, with one worked example.'
-    ];
-    function update(jump) {
-      labels[2].textContent = titles[goal];
-      stone = answer < 0 ? 0 : answer ? 1 : 2;
-      labels.forEach((label, i) => {
-        label.classList.toggle('on', i === stone || (answer > 0 && i === 2));
-        label.classList.toggle('off', answer === 0 && i === 1);
-      });
-      if (answer >= 0) {
-        feedback.textContent = replies[answer]();
-        next.href = answer ? '#focus' : '#reuse';
-        next.firstChild.textContent = answer ? 'Work through projection ' : 'Go to ' + ['least squares ', 'PCA '][goal];
-      }
-      if (jump && spots.length) {
-        const far = abs(spots[stone] - hare.x);
-        if (far > 2) hare.leap(spots[stone], 47, far > spots[1] ? 16 : 11, far > spots[1] ? 760 : 520);
-        else hare.hop(5);
-      }
-      request();
+  // A local voice is optional. The written pronunciation also works offline.
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+    const speech = window.speechSynthesis;
+    const buttons = $$('.pronunciation').map(label => {
+      const term = label.previousElementSibling;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Hear pronunciation in US English');
+      button.setAttribute('aria-describedby', term.id);
+      button.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2zM13 7q3 3 0 6M16 4q5 6 0 12"/></svg>';
+      button.onclick = () => {
+        speech.cancel();
+        const word = new SpeechSynthesisUtterance(term.textContent);
+        word.lang = voice.lang;
+        word.voice = voice;
+        word.rate = .88;
+        word.onstart = () => button.classList.add('speaking');
+        word.onend = word.onerror = () => button.classList.remove('speaking');
+        speech.speak(word);
+      };
+      label.append(button);
+      return button;
+    });
+    let voice;
+    function voices() {
+      voice = speech.getVoices().find(v => v.localService && /^en[-_]US\b/i.test(v.lang));
+      for (const button of buttons) button.hidden = !voice;
     }
-    hare.onstop = () => { press[stone] = 1; };
-    const request = live(canvas, (now, ms) => {
-      const [W, H] = fit(canvas, 2, 2);
-      spots = [W / 6, W / 2, W * 5 / 6];
-      if (!hare.arc) hare.x = spots[stone];
-      hare.y = hare.arc ? hare.y : 47;
-      hare.step(ms);
-      context.clearRect(0, 0, W, H);
-      line(context, spots[0], 56, spots[1], 56, answer > 0 ? INK : '#c9c9c9', 1, answer > 0 ? 0 : 3);
-      line(context, spots[1], 56, spots[2], 56, answer > 0 ? INK : '#c9c9c9', 1, answer > 0 ? 0 : 3);
-      if (!answer) {
-        const width = spots[2] - spots[0];
-        for (let i = 0; i <= width; i += 1) if (floor(i / 3) % 2 === 0) {
-          const t = i / width;
-          square(context, spots[0] + i, 46 - 16 * 4 * t * (1 - t), 1, '#8a8a8a');
-        }
+    speech.addEventListener('voiceschanged', voices);
+    voices();
+  }
+
+  /* One illustrative week. Tuesday’s result also drives the last figure. */
+  let missed = false, day = 0;
+  const lever = $('#print-plan'), ticket = $('#ticket'), screen = lever.querySelector('span');
+  const [learn, studyTime, review, reviewTime, , examTime] = ticket.querySelectorAll('dd');
+  const reason = ticket.querySelector('p');
+  const plans = [
+    ['Monday', learn.textContent, 15, review.textContent, reason.textContent],
+    ['Tuesday', 'Tone pairs', 10, 'Mandarin tones', 'You recognised single tones yesterday. Now listen for two in a row.'],
+    ['Wednesday', 'Neutral tone', 15, 'Pitch contours', 'Tone pairs can wait until Thursday. Listen for an unstressed syllable.'],
+    ['Thursday', 'Tone changes', 10, 'Tone pairs', 'Listen for a tone that changes when another tone follows it.'],
+    ['Friday', 'No new topic', 0, 'Tone changes', 'A short warm-up, then a listening exam with a new voice.']
+  ];
+  const retry = ['Wednesday', 'Neutral tone', 10, 'Tone pairs', 'Tone pairs were hard yesterday. Try them again after one night.'];
+
+  function showPlan() {
+    const [name, topic, minutes, due, why] = day === 2 && missed ? retry : plans[day];
+    const exam = day === plans.length - 1;
+    ticket.querySelector('b').textContent = name;
+    ticket.querySelector('span').textContent = exam ? '5 min + exam' : '20 min';
+    learn.textContent = topic;
+    studyTime.textContent = minutes ? minutes + ' min' : '—';
+    review.textContent = due;
+    reviewTime.textContent = (exam ? 5 : 20 - minutes) + ' min';
+    examTime.textContent = exam ? 'Today 10:00' : 'Fri 10:00';
+    reason.textContent = why;
+  }
+
+  /* The lever, the hare’s nose and the feed rollers share a clock. */
+  (() => {
+    const canvas = lever.querySelector('canvas'), context = canvas.getContext('2d');
+    const stage = $('#harness'), hare = new Hare({ x: 40, y: 23, hops: 0 });
+    let started, retract = false;
+    Hare.perch = () => {
+      const box = canvas.getBoundingClientRect(), size = box.width / canvas.width;
+      return { hare, size, x: box.left + hare.x * size, y: box.bottom - stage.getBoundingClientRect().top };
+    };
+    const request = live(stage, (now, ms) => {
+      const { way } = Hare.descent(now);
+      const lead = Hare.lead(way);
+      if (lead && way < 1) hare.shade = lead.shade;
+      else if (lead) lead.shade = hare.shade;
+      if (started === undefined && way >= .95 && lever.getBoundingClientRect().bottom > 0) started = now;
+      const t = reduced.matches ? 1000 : started === undefined ? 0 : now - started;
+      // The nose reaches the knob before the arm pivots, then the spring follows it back.
+      const push = clamp((t - 150) / 170) * clamp((560 - t) / 150);
+      const handle = round(52 + 10 * push);
+      const y = round(22 - Math.sqrt(116 - (handle - 56) ** 2));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      line(context, 56, 22, handle, y, INK, 2);
+      context.fillRect(52, 21, 9, 2);
+      context.fillRect(53, 20, 7, 1);
+      context.fillRect(handle - 3, y - 2, 7, 5);
+      context.fillRect(handle - 2, y - 3, 5, 7);
+      context.fillStyle = '#fff';
+      context.fillRect(handle - 1, y - 1, 2, 1);
+      if (t < 600) {
+        const back = clamp((t - 360) / 165);
+        hare.x = 40 + round((1 - back) * (2 * clamp((t - 70) / 80) + 10 * push));
+        hare.lift = 2 * sin(back * PI);
+        hare.pose = t < 80 ? 'crouch' : t < 360 ? 'rise2' : t < 525 ? 'gather' : 'land';
+        hare.script.length = 0;
+      } else {
+        hare.x = 40;
+        hare.step(ms);
       }
-      spots.forEach((x, i) => {
-        press[i] *= exp(-ms / 90);
-        const down = round(press[i] * 2) * (ms ? 1 : 0), solid = i === stone || i === 0 || (answer > 0 && i === 1);
-        // A flat stone, drawn like the cubes on the map.
-        for (let j = 0; j < 6; j++) {
-          context.fillStyle = solid ? '#9a9a9a' : '#ececec';
-          context.fillRect(round(x) - 20 + abs(j - 3) * 2 - 2, 45 + j + down, 40 - abs(j - 3) * 4 + 4, 1);
-        }
-        context.fillStyle = solid ? INK : '#c4c4c4';
-        context.fillRect(round(x) - 22, 48 + down, 44, 1);
-        for (let j = 0; j < 4; j++) context.fillRect(round(x) - 22 + j * 2, 49 + j + down, 44 - j * 4, 10 - j + 3);
-      });
+      if (way === 1 || reduced.matches) hare.draw(context);
+
+      if (retract && t >= 215) { showPlan(); retract = false; }
+      const feed = retract ? 1 - t / 215 : clamp((t - 265) / 455);
+      ticket.style.transform = feed === 1 ? '' : 'translateY(' + round((feed - 1) * 104) + '%)';
+      const next = day === plans.length - 1 ? 'Start over' : 'Print ' + plans[day + 1][0];
+      const text = t === 0 ? 'Print ' + plans[day][0] : t < 720 ? 'Printing…' : next;
+      if (screen.textContent !== text) screen.textContent = text;
+    });
+    lever.disabled = false;
+    lever.onclick = () => {
+      if (started !== undefined || reduced.matches) day = (day + 1) % plans.length;
+      retract = !reduced.matches && started !== undefined;
+      if (!retract) showPlan();
+      started = performance.now();
+      request();
+    };
+    $('.reprint').onclick = () => {
+      day = 2;
+      showPlan();
+      retract = false;
+      started = undefined;
+      request();
+    };
+  })();
+
+  /* Skills on the way to tone pairs. */
+  (() => {
+    const canvas = $('.route canvas'), context = canvas.getContext('2d');
+    const hare = new Hare({ y: 33, scale: 1.6 });
+    live(canvas, (now, ms) => {
+      const [w, h] = fit(canvas, 2, 2);
+      const x = w / 2;
+      context.clearRect(0, 0, w, h);
+      line(context, w / 6, 40, x, 40, INK, 2);
+      line(context, x, 40, w * 5 / 6, 40, '#aaa', 2, 4);
+      for (const pos of [w / 6, x, w * 5 / 6]) square(context, pos, 41, 12, pos > x ? '#909090' : INK);
+      square(context, w * 5 / 6, 41, 8, '#fff');
+      line(context, w / 6 - 4, 40, w / 6 - 2, 42, '#fff', 2);
+      line(context, w / 6 - 2, 42, w / 6 + 2, 38, '#fff', 2);
+      hare.x = x;
+      hare.step(ms);
       hare.draw(context);
     });
-    checks.forEach((button, i) => button.onclick = () => { answer = i; select(checks, i); update(true); });
-    return i => { goal = i; select(goals, i); update(answer === 0); };
   })();
 
-  /* A 148 × 112 plane, scaled by whole device pixels. */
-  const WIDE = 148, TALL = 112;
-  function plane(canvas, marks) {
-    const context = canvas.getContext('2d');
-    Object.assign(canvas, { width: WIDE, height: TALL });
-    const labels = Object.fromEntries(marks.map(name => {
-      const label = document.createElement('span');
-      label.textContent = name;
-      label.hidden = true;
-      canvas.after(label);
-      return [name, label];
-    }));
-    let pixel = 2;
-    return {
-      context,
-      size() {
-        const ratio = devicePixelRatio || 1, room = canvas.parentElement.parentElement.clientWidth;
-        pixel = max(1, floor(min(3, room / WIDE) * ratio)) / ratio;
-        canvas.style.width = WIDE * pixel + 'px';
-        canvas.style.height = TALL * pixel + 'px';
-      },
-      grid(X, Y, unit) {
-        context.clearRect(0, 0, WIDE, TALL);
-        const [x0, y0] = [X(0), Y(0)];
-        for (let x = x0 % unit; x < WIDE; x += unit) for (let y = y0 % unit; y < TALL; y += unit) square(context, x, y, 1, '#bdbdbd');
-        line(context, 0, y0, WIDE, y0, '#dedede');
-        line(context, x0, 0, x0, TALL, '#dedede');
-      },
-      label(name, x, y) {
-        labels[name].hidden = x === undefined;
-        labels[name].style.transform = `translate(${round(x * pixel)}px, ${round(y * pixel)}px) translate(-50%, -50%)`;
-      },
-      locate(event) {
-        const box = canvas.getBoundingClientRect();
-        return [(event.clientX - box.left) / pixel, (event.clientY - box.top) / pixel];
-      }
-    };
-  }
-
-  /* Projection onto a fixed line. The hare stands next to p. */
-  function projectionPlot(canvas, start, area) {
-    const unit = 20, X = x => 14 + x * unit, Y = y => 98 - y * unit;
-    const view = plane(canvas, ['x', 'y', 'p']), { context } = view;
-    const beside = 11, hare = new Hare({ hops: .03, speed: 88 });
-    const slope = x => Y((x - X(0)) / unit / 2);
-    hare.ground = slope;
-    hare.x = X(start * 2) + beside;
-    return {
-      hare, view,
-      to(b) { hare.go(X(b * 2) + beside); },
-      shown: () => (hare.x - beside - X(0)) / unit / 2,
-      at([x, y]) { return ((x - X(0)) * 2 + (Y(0) - y)) / unit / 5; },
-      paint(ms) {
-        view.size();
-        const b = this.shown(), px = X(b * 2), py = Y(b), best = abs(b - 2) < .02;
-        if (!hare.running) {
-          hare.flip = b > 1.2;
-          hare.gaze = b < 2.7 ? 'up' : 'sit';
-        }
-        hare.step(ms);
-        view.grid(X, Y, unit);
-        if (area) {
-          // The squared error is the area of this square.
-          const rx = 3 - 2 * b, ry = 4 - b;
-          context.fillStyle = '#ededed';
-          context.beginPath();
-          for (const [x, y] of [[2 * b, b], [3, 4], [3 - ry, 4 + rx], [2 * b - ry, b + rx]]) context.lineTo(X(x), Y(y));
-          context.fill();
-        }
-        line(context, X(-1), Y(-.5), X(8), Y(4), '#8a8a8a');
-        line(context, X(0), Y(0), X(3), Y(4), INK);
-        line(context, X(0), Y(0) , X(2), Y(1), INK, 2);
-        line(context, X(2) - 5, Y(1) - 1, X(2), Y(1), INK, 2);
-        line(context, X(2) - 3, Y(1) + 4, X(2), Y(1), INK, 2);
-        line(context, px, py, X(3), Y(4), INK, 1, 3);
-        if (best) {
-          line(context, px - 7, py + 3, px - 10, py - 3);
-          line(context, px - 10, py - 3, px - 3, py - 7);
-        }
-        square(context, X(3), Y(4), 5);
-        square(context, px, py, 5);
-        view.label('y', X(3) - 1, Y(4) - 9);
-        if (abs(px - X(2)) > 13) view.label('x', X(2) + 5, Y(1) + 9);
-        else view.label('x');
-        view.label('p', px - 1, py + 10);
-        hare.draw(context);
-      }
-    };
-  }
-  function drag(canvas, view, move) {
-    let held = false;
-    canvas.addEventListener('pointerdown', event => { held = true; canvas.setPointerCapture(event.pointerId); move(view.locate(event)); });
-    canvas.addEventListener('pointermove', event => { if (held) move(view.locate(event)); });
-    for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => { held = false; });
-  }
-  function write(list, rows) {
-    [...list.children].forEach((row, i) => {
-      row.children[0].textContent = rows[i][0];
-      row.children[1].textContent = rows[i][1];
-      row.classList.toggle('best', Boolean(rows[i][2]));
-    });
-  }
-
-  /* Focus */
+  /* One rising contour, first in notes, then in speech. */
   (() => {
-    const canvas = $('#projection'), slider = $('#coefficient'), steps = $$('.working li'), more = $('#demonstrate');
-    const plot = projectionPlot(canvas, .6);
-    const request = live(canvas, (now, ms) => plot.paint(ms));
-    function set(b) {
-      b = clamp(round(b * 10) / 10, 0, 3);
-      slider.value = b;
-      slider.setAttribute('aria-valuetext', 'b = ' + number(b) + ', squared distance ' + number(25 - 20 * b + 5 * b * b));
-      plot.to(b);
-      write($('#projection-values'), [
-        ['p = bx', '(' + number(2 * b) + ', ' + number(b) + ')'],
-        ['‖y − p‖²', number(25 - 20 * b + 5 * b * b), b === 2],
-        ['xᵀr', number(10 - 5 * b), b === 2]
-      ]);
-      request();
-    }
-    slider.oninput = () => set(slider.valueAsNumber);
-    drag(canvas, plot.view, point => set(plot.at(point)));
-    more.onclick = () => {
-      const next = steps.find(step => step.hidden);
-      if (next) next.hidden = false;
-      else steps.forEach(step => { step.hidden = true; });
-      const left = steps.filter(step => step.hidden).length;
-      more.textContent = left === 3 ? 'Show the first step' : left ? 'Show the next step' : 'Hide the steps';
-      if (next) set(2);
-    };
-    set(.6);
+    const canvas = $('.sound canvas'), context = canvas.getContext('2d');
+    live(canvas, now => {
+      const [w, h] = fit(canvas, 2);
+      context.clearRect(0, 0, w, h);
+      const half = w / 2;
+      for (let y = 16; y <= 44; y += 7) line(context, 3, y, half - 12, y, '#ccc');
+      for (let i = 0; i < 4; i++) {
+        const x = 8 + (half - 28) * i / 3, y = 44 - i * 7;
+        square(context, x, y, 5);
+        line(context, x + 1, y - 14, x + 1, y, INK, 2);
+      }
+      line(context, half - 5, 29, half + 4, 29, INK, 2);
+      for (const side of [-1, 1]) line(context, half, 29 + side * 4, half + 4, 29, INK, 2);
+      for (let i = 0; i < half - 20; i++) {
+        const t = i / (half - 20), x = half + 12 + i, y = 44 - 24 * t * t;
+        const wave = sin(PI * t) * (4 + 8 * abs(sin(19 * t + 21 * t * t)));
+        line(context, x, y - wave, x, y + wave, '#ddd');
+        square(context, x, y, 2);
+      }
+      if (!reduced.matches) {
+        const t = now / 2900 % 1;
+        if (t < .5) {
+          const i = floor(t * 8);
+          square(context, 8 + (half - 28) * i / 3, 44 - i * 7, 9);
+        } else square(context, half + 12 + (half - 20) * (2 * t - 1), 44 - 24 * (2 * t - 1) ** 2, 6);
+      }
+    });
   })();
 
-  /* Reuse */
-  (() => {
-    const canvas = $('#application-plot'), slider = $('#parameter');
-    const buttons = $$('.applications button'), link = $('#related'), note = $('#application');
-    const fixed = projectionPlot(canvas, 1, true);
-    const values = [1, 0];
-    const best = atan2(1, 2);
-    const cloud = [[3, 4], [5, 0], [-3, -4], [-5, 0]];
-    const sitter = new Hare({ hops: .03 });
-    let mode = 0, angle = 0, tour = null;
-    const radians = degrees => degrees === 27 ? best : degrees * PI / 180;
-    const variance = turn => 17 * cos(turn) ** 2 + 12 * cos(turn) * sin(turn) + 8 * sin(turn) ** 2;
-
-    function paintCloud(ms) {
-      const unit = 12, X = x => 74 + x * unit, Y = y => 56 - y * unit;
-      const { view } = fixed, { context } = view;
-      view.size();
-      angle += (radians(values[1]) - angle) * (ms ? 1 - exp(-ms / 110) : 1);
-      const ux = cos(angle), uy = sin(angle), optimal = abs(angle - best) < .004;
-      view.grid(X, Y, unit);
-      line(context, X(-9 * ux), Y(-9 * uy), X(9 * ux), Y(9 * uy), INK, 2);
-      for (const [x, y] of cloud) {
-        const t = x * ux + y * uy;
-        line(context, X(t * ux), Y(t * uy), X(x), Y(y), INK, 1, 3);
-        square(context, X(t * ux), Y(t * uy), 7);
-        square(context, X(t * ux), Y(t * uy), 3, '#fff');
-        square(context, X(x), Y(y), 5);
-      }
-      for (const name of ['x', 'y', 'p']) view.label(name);
-      sitter.x = X(0);
-      sitter.y = Y(0) - 1;
-      if (!sitter.script.length) { sitter.flip = angle < 0; sitter.gaze = abs(angle) > .9 ? 'up' : 'sit'; }
-      sitter.step(ms);
-      sitter.draw(context);
-    }
-    const request = live(canvas, (now, ms) => {
-      if (tour && ms) {
-        tour.time += ms;
-        if (tour.time > 700) { set(mode ? 27 : 2); if (mode) sitter.hop(3); tour = null; }
-      }
-      mode ? paintCloud(ms) : fixed.paint(ms);
-    });
-    function set(value) {
-      values[mode] = value;
-      slider.value = value;
-      if (mode) {
-        const kept = variance(radians(value)), found = value === 27;
-        slider.setAttribute('aria-valuetext', (found ? '26.6' : value) + ' degrees, ' + round(kept * 4) + '% of the variance');
-        write($('#application-values'), [
-          ['Direction u', (found ? '26.6' : number(value)) + '°', found],
-          ['Variance kept', round(kept * 4) + '%', found],
-          ['Mean squared error', number(25 - kept), found]
-        ]);
-      } else {
-        const b = value, error = 25 - 20 * b + 5 * b * b;
-        fixed.to(b);
-        slider.setAttribute('aria-valuetext', 'b = ' + number(b) + ', squared error ' + number(error));
-        write($('#application-values'), [
-          ['Coefficient b', number(b), b === 2], ['Prediction bx', '(' + number(2 * b) + ', ' + number(b) + ')'], ['‖y − bx‖²', number(error), b === 2]
-        ]);
-      }
-      request();
-    }
-    function choose(next, event) {
-      mode = next;
-      setGoal(mode);
-      select(buttons, mode);
-      Object.assign(slider, mode ? { min: -90, max: 90, step: 1 } : { min: 0, max: 3, step: .1 });
-      slider.setAttribute('aria-label', mode ? 'Angle of the direction u in degrees' : 'Coefficient b');
-      $('#unknown').textContent = mode ? 'u' : 'b';
-      note.textContent = mode
-        ? 'The four points are centered. Turn the line to minimize their mean squared distance to it, dividing by n = 4. The best u is parallel to (2, 1).'
-        : 'The line through x is given. Move along it to minimize ‖y − bx‖², the area of the grey square.';
-      link.href = 'lesson.html?lesson=' + goals[mode].dataset.goal + '&from=reuse';
-      link.firstChild.textContent = (mode ? 'PCA' : 'Least squares') + ' lesson ';
-      canvas.style.cursor = '';
-      if (event) values[mode] = mode ? -20 : 1;
-      if (mode) angle = radians(values[1]);
-      set(values[mode]);
-      // Show the search once. Any input from the reader takes over.
-      tour = reduced.matches ? null : { time: 0 };
-      if (reduced.matches && event) set(mode ? 27 : 2);
-    }
-    for (const group of [goals, buttons]) group.forEach((button, i) => button.onclick = event => choose(i, event));
-    slider.oninput = () => { tour = null; set(slider.valueAsNumber); };
-    drag(canvas, fixed.view, ([x, y]) => {
-      tour = null;
-      if (!mode) return set(clamp(round(fixed.at([x, y]) * 10) / 10, 0, 3));
-      let degrees = atan2(56 - y, x - 74) * 180 / PI;
-      if (degrees > 90) degrees -= 180;
-      if (degrees < -90) degrees += 180;
-      set(round(degrees));
-    });
-    // Keep the selected example when returning from the reader in this tab.
-    let initial = 0;
-    try {
-      if (['#focus', '#reuse'].includes(location.hash) && sessionStorage.getItem('leporo.goal') === 'pca') initial = 1;
-    } catch { /* Storage is optional. */ }
-    for (const lesson of $$('#focus a, #related')) lesson.addEventListener('click', () => {
-      try { sessionStorage.setItem('leporo.goal', goals[mode].dataset.goal); } catch { /* Storage is optional. */ }
-    });
-    choose(initial);
-  })();
-
-  /* Review: memory fades, an answer brings it back. */
+  /* Shorten the gap if Tuesday’s attempt was missed. */
   (() => {
     const canvas = $('.timeline canvas'), context = canvas.getContext('2d');
-    const days = $$('.days button'), answers = $$('.choices button');
-    const question = $('#review-question'), feedback = $('#review-feedback');
-    const hare = new Hare({ scale: 1.5, hops: .06, speed: 92 });
-    const dates = [0, 3, 8], strength = [3.4, 7.5, 16];
-    const results = [null, null, null];
-    let day = 0, W = 240, placed = false, level = 0;
-    const reviews = [
-      ['Project y = (4, 3) onto the line through x = (1, 2). What is b?', ['2', '5', '10'], 0,
-        'xᵀy = 4 + 6 = 10 and xᵀx = 5, so b = 2.', 'Next question on day 3.'],
-      ['A least squares fit leaves r = (4, −2). Which x did it use?', ['(2, 1)', '(1, 2)', '(4, −2)'], 1,
-        'Only (1, 2) is perpendicular to r, since 4 − 4 = 0.', 'Next question on day 8.'],
-      ['PCA finds eigenvalues 12 and 4. How much variance does the first component keep?', ['25%', '67%', '75%'], 2,
-        '12 / (12 + 4) = 75%.', 'The next gap would be longer still.']
-    ];
-    const X = date => W * (.1 + .09 * date);
-    function recall(x) {
-      const date = (x / W - .1) / .09;
-      let i = dates.findLastIndex(start => start <= date + .02);
-      if (i < 0) return 0;
-      const hold = strength[i] * (results[i] === false ? .4 : 1);
-      return exp(-(date - dates[i]) / hold);
-    }
+    const results = $$('#review .options button'), days = $$('.timeline li');
+    const hare = new Hare({ scale: 1.6, y: 35, speed: 115 });
+    const feedback = $('#review-feedback'), success = feedback.textContent;
+    let width;
     const request = live(canvas, (now, ms) => {
-      const [width, H] = fit(canvas, 2, 2);
-      if (width !== W || !placed) { W = width; hare.x = X(dates[day]); hare.target = null; placed = true; }
-      const top = 34, bottom = H - 5, Y = value => bottom - (bottom - top) * value;
-      const wanted = Y(recall(hare.x));
-      level = ms && level ? level + (wanted - level) * (1 - exp(-ms / 55)) : wanted;
-      hare.y = level;
-      if (!hare.running && !hare.script.length) hare.flip = false;
-      hare.step(ms);
-      context.clearRect(0, 0, W, H);
-      line(context, X(0), bottom, W, bottom, '#c9c9c9', 1, 2);
-      let last = Y(1);
-      for (let x = round(X(0)); x < W; x++) {
-        const value = Y(recall(x)), reached = x <= hare.x + 1;
-        context.fillStyle = '#f3f3f3';
-        context.fillRect(x, round(value), 1, bottom - round(value));
-        context.fillStyle = reached ? INK : '#adadad';
-        const from = min(last, value), to = max(last, value);
-        if (value < last - 2) { for (let y = round(from); y < to; y += 4) context.fillRect(x, y, 1, 2); }
-        else context.fillRect(x, round(from), 1, max(1, round(to) - round(from) + 1));
-        last = value;
+      const [w, h] = fit(canvas, 2, 2);
+      const x = i => w * (i + .5) / days.length, due = missed ? 2 : 3;
+      if (width !== w || reduced.matches) { hare.x = x(due); hare.target = null; width = w; }
+      context.clearRect(0, 0, w, h);
+      line(context, x(0), 40, x(4), 40, '#aaa', 2, 4);
+      line(context, x(1), 40, x(due), 40, INK, 2);
+      for (let i = 0; i < days.length; i++) {
+        square(context, x(i), 41, 10);
+        if (i !== 1 && i !== due) square(context, x(i), 41, 6, '#fff');
       }
-      dates.forEach((date, i) => {
-        const x = X(date);
-        square(context, x, bottom, 7);
-        if (i !== day && results[i] !== true) square(context, x, bottom, 3, '#fff');
-      });
+      line(context, x(4), 16, x(4), 36, INK, 2);
+      for (let i = 0; i < 11; i++) line(context, x(4) + i, 16 + i / 2, x(4) + i, 26 - i / 2);
+      hare.step(ms);
       hare.draw(context);
     });
-    function show(next) {
-      day = next;
-      select(days, day);
-      select(answers, -1);
-      question.textContent = reviews[day][0];
-      answers.forEach((answer, i) => { answer.textContent = reviews[day][1][i]; });
-      feedback.textContent = '';
-      if (placed) hare.go(X(dates[day]));
+    function update() {
+      select(results, Number(missed));
+      const due = missed ? 2 : 3;
+      days.forEach((label, i) => label.classList.toggle('due', i === due));
+      feedback.textContent = missed ? 'Tone pairs come back tomorrow. Wednesday’s ticket now gives you ten minutes to review them.' : success;
+      if (day === 2) showPlan();
+      if (width) hare.go(width * (due + .5) / days.length);
       request();
     }
-    hare.onstop = () => { hare.hop(2); };
-    days.forEach((button, i) => button.onclick = () => { if (i !== day) show(i); });
-    answers.forEach((button, i) => button.onclick = () => {
-      const correct = i === reviews[day][2];
-      select(answers, i);
-      results[day] = correct;
-      feedback.textContent = (correct ? 'Correct. ' : 'Not quite. ') + reviews[day][3] + ' ' + (correct ? reviews[day][4] : 'You would see a new one tomorrow.');
-      if (correct) hare.hop(3);
-      else hare.play([['startle', 260], ['sit', 160], ['blink', 110], ['sit', 120], ['blink', 110]]);
-      request();
-    });
+    results.forEach((button, i) => button.onclick = () => { missed = !!i; update(); });
+    update();
   })();
 
   /* Community: everyone comes running. */

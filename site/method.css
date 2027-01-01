@@ -1,4 +1,4 @@
-/* One continuous walk from the map to the review. Each figure answers to the reader. */
+/* One continuous walk from the harness to the review. Each figure answers to the reader. */
 .method { --trail: 5rem; position: relative; margin-top: calc(var(--den) * -1) }
 /* The layer of earth that shows below the cover. */
 .intro-screen, .method { --den: clamp(5.5rem, 14svh, 8rem) }
@@ -9,7 +9,7 @@
 }
 .method section { scroll-margin-top: calc(var(--trail) - 1px) }
 .method section:not(.scene), .join { width: min(100% - 2rem, 42rem); margin-inline: auto; padding-block: clamp(3.4rem, 7.5svh, 6rem) }
-.method section + section:not(#harness), .join { border-top: 1px solid var(--lp-line) }
+.method .journey ~ section, .join { border-top: 1px solid var(--lp-line) }
 .method .lede { max-width: 32rem }
 .intro-screen { z-index: 1 }
 .ground {
@@ -76,8 +76,129 @@
 .trail a[aria-current] { color: var(--lp-ink) }
 @media (scripting: enabled) { .trail:not(.shown) { opacity: 0; visibility: hidden } }
 
+/* The hare lands on the printer. The slot clips the paper as it feeds out. */
+.method #harness {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  min-height: 100svh;
+  padding: calc(var(--trail) + 1.5rem) 1rem 2rem;
+  scroll-margin-top: 0;
+}
+.pronunciation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .4rem;
+  color: var(--lp-muted);
+  font: 1rem/1.5 var(--lp-numeric);
+}
+.pronunciation button { position: relative; display: grid; place-items: center; width: 24px; height: 24px; pointer-events: auto }
+.pronunciation button::before { content: ""; position: absolute; inset: -10px }
+.pronunciation button:hover, .pronunciation button.speaking { color: var(--lp-ink) }
+.machine { margin-top: 1rem; width: min(100%, 25rem); min-width: 0 }
+#print-plan { display: block; width: 100%; position: relative; user-select: none; -webkit-tap-highlight-color: transparent }
+#print-plan:active { transform: none }
+#print-plan :is(canvas, img) { width: 100%; pointer-events: none }
+#print-plan span {
+  position: absolute;
+  inset: 65.4% 0 auto;
+  display: grid;
+  place-items: center;
+  height: 17.3%;
+  color: var(--lp-paper);
+  font: 400 min(5.5vw, 1.5rem)/1 var(--lp-display);
+}
+.paper { position: relative; width: 83%; margin: -5% auto 0; overflow: hidden; padding-bottom: 6px }
+#ticket {
+  position: relative;
+  padding: 1.3rem 1rem .95rem;
+  background: var(--lp-paper);
+  border-inline: 2px solid;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+#ticket::after {
+  content: "";
+  position: absolute;
+  inset: 100% -2px auto;
+  height: 6px;
+  background: conic-gradient(from 135deg at top, transparent 90deg, var(--lp-ink) 0) 0 0/12px 6px repeat-x;
+}
+#ticket .heading, #ticket dl > div { display: flex; align-items: center; justify-content: space-between }
+#ticket .heading { padding-bottom: .4rem; border-bottom: 1px dashed var(--lp-control) }
+#ticket b { font: 400 2rem/1 var(--lp-display) }
+#ticket span, #ticket dd:last-child { font-size: .875rem; color: #464646; white-space: nowrap }
+#ticket dl { margin: .6rem 0 }
+#ticket dl > div { gap: .6rem; padding: .13rem 0 }
+#ticket dt { flex: 0 0 4.15rem; color: #555; font: 500 .8rem/1.3 monospace; text-transform: uppercase }
+#ticket dd { margin: 0 }
+#ticket dd:first-of-type { margin-right: auto; font-weight: var(--lp-weight-semibold) }
+#ticket p { box-sizing: content-box; border-top: 1px dashed var(--lp-control); padding-top: .7rem; margin: 0; color: #515151; font-size: .94rem; line-height: 1.4; text-wrap: pretty; min-height: 2lh }
+.machine .status { margin-top: 1.25rem }
+@media (max-width: 431px), (max-height: 760px) {
+  .method #harness { padding-block: calc(var(--trail) + 1.2rem) 1.3rem }
+  .machine { margin-top: .6rem }
+  #ticket { padding: 1rem .7rem .75rem; font-size: .9rem }
+  #ticket dt { flex-basis: 3.25rem; font-size: .73rem }
+  #ticket dl > div { gap: .27rem }
+  #ticket dd:last-child { font-size: .8rem }
+  #ticket p { font-size: .88rem }
+  .machine .status { margin-top: .86rem; font-size: .82rem }
+}
+@media (max-height: 760px) {
+  .machine { max-width: 21rem }
+  #harness .lede { font-size: .95rem; line-height: 1.4; margin-top: .5rem }
+  #harness h2 { font-size: 2.65rem }
+  #print-plan span { font-size: min(5.5vw, 1.2rem) }
+  #ticket dl { margin: .35rem 0 }
+  #ticket p { padding-top: .4rem }
+}
+@media (max-width: 359px) {
+  .method #harness { padding-inline: .5rem }
+  .explanation { padding-inline: .5rem }
+  #ticket { padding-inline: .52rem; font-size: .85rem }
+  #ticket p { min-height: 3lh }
+  .machine .status { font-size: .78rem }
+}
+@media (max-width: 509px) and (max-height: 620px) {
+  .method { --trail: 3rem }
+  .trail canvas { display: none }
+  .trail a { place-items: center; padding-bottom: 0 }
+  .method #harness { padding-block: calc(var(--trail) + .5rem) .5rem }
+  #harness h2 { font-size: 2.25rem }
+  #harness .pronunciation { margin-top: .15rem }
+  #harness .lede { font-size: .9rem; margin-top: .3rem }
+  .machine { max-width: 19rem; margin-top: .2rem }
+  #ticket { padding: .5rem }
+  #ticket b { font-size: 1.55rem }
+  #ticket dl > div { padding: 0 }
+  #ticket p { font-size: .82rem }
+  .machine .status { margin-top: .45rem }
+}
+@media (min-width: 510px) and (max-height: 570px) {
+  .method #harness { grid-template-columns: repeat(2, minmax(0, 22rem)); justify-content: center; align-items: center; gap: 1rem; padding-block: calc(var(--trail) + .5rem) .5rem }
+  .machine { margin: 0; max-width: 18rem }
+  #print-plan span { font-size: min(2.7vw, 1.05rem) }
+  .machine .status { font-size: .76rem; margin-top: .4rem }
+  #ticket { font-size: .83rem; padding: .5rem }
+  #ticket b { font-size: 1.45rem }
+  #ticket p { font-size: .8rem; min-height: 3lh }
+  #ticket dl > div { padding: 0 }
+}
+@media (min-width: 510px) and (max-width: 609px) and (max-height: 570px) {
+  .method #harness { padding-inline: .5rem; gap: .5rem; grid-template-columns: 1fr 16.5rem }
+  #harness h2 { font-size: 2.1rem }
+  #ticket dt { flex-basis: 3rem; font-size: .68rem }
+  #ticket, #ticket dd:last-child { font-size: .79rem }
+}
+
 /* Map */
-.scene { height: 330svh; scroll-margin-top: 0 !important }
+.scene { height: 290svh; scroll-margin-top: 0 !important }
 .stage { position: sticky; top: 0; height: 100svh; min-height: 30rem; overflow: hidden }
 #atlas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab }
 #atlas:focus-visible { outline-offset: -6px }
@@ -117,20 +238,12 @@
 }
 .captions > div { grid-area: 1 / 1; position: relative }
 .captions .lede { margin-top: .7rem }
-#concept, .stage.open .captions > div:first-child { opacity: 0 }
+.stage:not(.open) #concept, .stage.open .captions > div:first-child { opacity: 0; visibility: hidden }
 .stage.open #concept { opacity: 1 }
 
 /* Controls and figures */
-.caption {
-  max-width: 34rem;
-  font-size: 1.07rem;
-  font-weight: var(--lp-weight-semibold);
-  letter-spacing: -.012em;
-  margin: 1.6rem auto 0;
-  text-wrap: balance;
-}
 .note { max-width: 30rem; min-height: 3em; margin: 1rem auto 0; color: #505050; text-wrap: balance }
-.learn-link, .evidence summary {
+.reprint, .evidence summary {
   display: inline-flex;
   align-items: center;
   min-height: 46px;
@@ -140,10 +253,7 @@
   text-underline-offset: .24em;
   gap: .45rem;
 }
-.learn-link span { color: var(--lp-ink) }
-.example-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.65rem; margin-top: .6rem }
 .options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .55rem; margin-top: 1.1rem }
-.goals, .applications { margin-top: 1.7rem }
 .options button {
   min-height: 46px;
   min-width: 3.75rem;
@@ -154,42 +264,20 @@
   font-variant-numeric: tabular-nums;
 }
 .options [aria-pressed=true] { background: var(--lp-ink); color: var(--lp-paper); border-color: var(--lp-ink) }
-.route, .timeline { position: relative; width: min(100%, 30rem); margin: 1.4rem auto 0 }
-.route canvas { width: 100%; height: 132px }
-.route ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: .2rem 0 0; padding: 0; list-style: none; font-weight: var(--lp-weight-medium); color: var(--lp-muted) }
-.route li.on { color: var(--lp-ink) }
-.route li.off { text-decoration: line-through }
-.plane { position: relative; width: fit-content; max-width: 100%; margin: 1.6rem auto 0 }
-.plane canvas { touch-action: pan-y; cursor: ew-resize }
-.plane span { position: absolute; left: 0; top: 0; font: 400 1.45rem/1 var(--lp-display); pointer-events: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 2px #fff }
-.slider { display: flex; align-items: center; gap: .9rem; width: min(100%, 24rem); margin: .8rem auto 0; font: 400 1.5rem/1 var(--lp-display) }
-.slider input { flex: 1; min-width: 0; height: 46px; margin: 0; background: none; appearance: none; cursor: grab; touch-action: pan-y }
-.slider input:active { cursor: grabbing }
-.slider input::-webkit-slider-runnable-track { height: 2px; background: var(--lp-ink) }
-.slider input::-moz-range-track { height: 2px; background: var(--lp-ink) }
-.slider input::-webkit-slider-thumb { appearance: none; width: 18px; height: 26px; margin-top: -12px; background: var(--lp-ink); border: 3px solid #fff; outline: 2px solid var(--lp-ink); outline-offset: -1px; border-radius: 0 }
-.slider input::-moz-range-thumb { width: 14px; height: 20px; background: var(--lp-ink); border: 3px solid #fff; outline: 2px solid var(--lp-ink); outline-offset: -1px; border-radius: 0 }
-.readout { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 27rem); margin: .7rem auto 0; font-variant-numeric: tabular-nums }
-.readout dt { color: var(--lp-muted); font-size: .9rem }
-.readout dd { margin: .1rem 0 0; font-weight: var(--lp-weight-semibold); font-size: 1.12rem }
-.readout .best dd::after { content: " ✓" }
-.working { list-style: none; margin: 1.1rem auto 0; padding: 0; max-width: 31rem }
-.working li { padding: .7rem 0; border-top: 1px solid var(--lp-line); color: #505050; text-wrap: balance }
-.working b { display: block; color: var(--lp-ink); font-weight: var(--lp-weight-semibold); font-variant-numeric: tabular-nums }
-.timeline canvas { width: 100%; height: 148px }
-.days { position: relative; height: 46px }
-.days button {
-  position: absolute;
-  min-width: 46px;
-  min-height: 46px;
-  transform: translateX(-50%);
+.route, .timeline, .sound { width: min(100%, 30rem); margin: 1.4rem auto 0 }
+.route canvas, .timeline canvas, .sound canvas { width: 100%; height: 112px }
+.route ol, .timeline ol, .sound figcaption {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: .2rem auto 0;
+  padding: 0;
+  list-style: none;
   font-weight: var(--lp-weight-medium);
   color: var(--lp-muted);
 }
-.days button:nth-child(1) { left: 10% }
-.days button:nth-child(2) { left: 37% }
-.days button:nth-child(3) { left: 82% }
-.days [aria-pressed=true] { color: var(--lp-ink); text-decoration: underline; text-underline-offset: .32rem }
+.route li:nth-child(2), .timeline .due { color: var(--lp-ink); font-weight: var(--lp-weight-bold) }
+.reprint { margin-top: .55rem; color: var(--lp-ink); text-decoration: underline }
 .evidence { margin: .65rem auto 0; max-width: 29rem }
 .evidence summary { list-style: none }
 .evidence summary::after { content: "+"; color: var(--lp-ink) }
@@ -204,8 +292,10 @@
 .join a { width: fit-content; margin: 1.75rem auto 0; padding-inline: 1.25rem }
 
 @media (hover: hover) and (pointer: fine) {
-  .learn-link:hover, .evidence summary:hover { color: var(--lp-ink); text-decoration: underline }
-  .days button:hover, .trail a:hover { color: var(--lp-ink) }
+  #print-plan:hover span { text-decoration: underline; text-underline-offset: .15em }
+  .reprint:hover { color: var(--lp-muted) }
+  .evidence summary:hover { color: var(--lp-ink); text-decoration: underline }
+  .trail a:hover { color: var(--lp-ink) }
   .options button:hover { border-color: var(--lp-ink) }
   .join a.button:hover { background: #333 }
 }
@@ -216,15 +306,13 @@
   .trail { transition: opacity 200ms ease-out }
   .names span { transition: opacity 180ms ease-out }
   .lens > * { transition: opacity 160ms ease-out }
-  .working li:not([hidden]) { animation: arrive 260ms ease-out }
-  @keyframes arrive { from { opacity: 0; transform: translateY(-6px) } }
 }
 @media (prefers-reduced-motion: reduce) { .scene { height: 220svh } }
 @media (min-width: 1600px) { .names > *, .lens > * { font-size: 1rem } .lens > * { max-width: 9rem } .lens b { max-width: 8rem } }
 @media (max-width: 510px) {
   .captions .lede { font-size: .95rem; line-height: 1.45 }
   .options button { padding-inline: .8rem }
-  .readout dt { font-size: .84rem }
+  .route ol, .timeline ol { font-size: .9rem }
   .lens > * { font-size: .8rem; max-width: 6.2rem }
 }
 @media (max-width: 359px), (max-width: 510px) and (max-height: 600px) {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leporo — Keep what you learn.</title>
-  <meta name="description" content="An open-source learning app that runs on your computer. Try a lesson in your browser or copy a setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent.">
+  <meta name="description" content="An open-source learning app that runs on your computer. Explore a sample study week with the learning harness or set up Leporo with your coding agent.">
   <meta property="og:title" content="Leporo — Keep what you learn.">
   <meta property="og:description" content="Open lessons for any subject, on your own computer.">
   <meta property="og:type" content="website">
@@ -20,8 +20,8 @@
   <script defer src="site/hare.js"></script>
   <script defer src="site/knowledge.js"></script>
   <script defer src="site/atlas.js"></script>
-  <script defer src="site/burrow.js"></script>
   <script defer src="site/method.js"></script>
+  <script defer src="site/burrow.js"></script>
 </head>
 <body>
   <header id="home" class="intro-screen">
@@ -61,129 +61,117 @@
       <p id="feedback" role="status"></p>
     </div>
     <div class="ground" aria-hidden="true"><canvas></canvas></div>
-    <a class="enter" href="#graph">Look inside <span aria-hidden="true">↓</span></a>
+    <a class="enter" href="#harness">Look inside <span aria-hidden="true">↓</span></a>
   </header>
   <main>
     <div id="method" class="method">
       <nav class="trail" aria-label="How it works">
         <canvas aria-hidden="true"></canvas>
-        <a href="#graph">Graph</a>
         <a href="#harness">Harness</a>
+        <a href="#graph">Graph</a>
         <a href="#focus">Focus</a>
         <a href="#reuse">Reuse</a>
         <a href="#review">Review</a>
       </nav>
 
-      <section id="graph" class="scene" aria-labelledby="graph-title">
-        <div class="stage">
-          <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open orthogonal projection and its connections, and Escape to return."></canvas>
-          <div class="names" aria-hidden="true"></div>
-          <div class="captions">
-            <div>
-              <h2 id="graph-title">Everything connects.</h2>
-              <p class="lede">An illustrative map of 1,309 concepts in 18 subjects. Scroll to go in, drag to turn it, or pick any point.</p>
-            </div>
-            <div id="concept" aria-live="polite">
-              <h3>Two goals, one prerequisite.</h3>
-              <p class="lede">Least squares and PCA both depend on orthogonal projection. Learn it once and both paths get shorter.</p>
-            </div>
+      <div class="journey">
+        <section id="harness" aria-labelledby="harness-title">
+          <div class="explanation">
+            <h2 id="harness-title">Learning harness</h2>
+            <div class="pronunciation" lang="en-US">/ˈlɝː.nɪŋ ˈhɑːr.nəs/</div>
+            <p class="lede">The harness is Leporo’s study planner. It uses your goal and past answers to decide what to learn, what to review and when to take an exam.</p>
           </div>
-          <div class="lens" role="group" aria-label="Connected concepts"></div>
+          <div class="machine">
+            <button type="button" id="print-plan" aria-controls="ticket" disabled>
+              <canvas width="100" height="23" aria-hidden="true"></canvas>
+              <img src="site/printer.svg" width="400" height="116" alt="">
+              <span>Print Tuesday</span>
+            </button>
+            <div class="paper">
+              <div id="ticket" role="status" aria-atomic="true">
+                <div class="heading"><b>Monday</b><span>20 min</span></div>
+                <dl>
+                  <div><dt>Learn</dt><dd>Mandarin tones</dd><dd>15 min</dd></div>
+                  <div><dt>Review</dt><dd>Pitch contours</dd><dd>5 min</dd></div>
+                  <div><dt>Exam</dt><dd>Listening</dd><dd>Fri 10:00</dd></div>
+                </dl>
+                <p>You hear pitch changes in music. Now listen for them in speech.</p>
+              </div>
+            </div>
+            <p class="status">Sample week · Tap the lever to print a plan.</p>
+          </div>
           <canvas class="burrow" aria-hidden="true"></canvas>
-        </div>
-      </section>
+        </section>
 
-      <section id="harness" aria-labelledby="harness-title">
-        <h2 id="harness-title">Skip what you already know.</h2>
-        <p class="lede">Choose a goal. Before teaching it, the harness checks the skill it depends on. Your answer sets the route.</p>
-        <div class="options goals" role="group" aria-label="Choose a goal">
-          <button type="button" data-goal="least-squares" aria-pressed="true">Least squares</button>
-          <button type="button" data-goal="pca" aria-pressed="false">PCA</button>
-        </div>
-        <p class="caption" id="probe">Let p = bx be the orthogonal projection of y onto a nonzero vector x, with r = y − p. What must be true?</p>
-        <div class="options check" role="group" aria-labelledby="probe">
-          <button type="button" aria-pressed="false">xᵀr = 0</button>
-          <button type="button" aria-pressed="false">yᵀr = 0</button>
-          <button type="button" aria-pressed="false">r = 0</button>
-          <button type="button" aria-pressed="false">Not sure</button>
-        </div>
+        <section id="graph" class="scene" aria-labelledby="graph-title">
+          <div class="stage">
+            <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open pitch and its connections, and Escape to return."></canvas>
+            <div class="names" aria-hidden="true"></div>
+            <div class="captions">
+              <div>
+                <h2 id="graph-title">Knowledge graph</h2>
+                <div class="pronunciation" lang="en-US">/ˈnɑː.lɪdʒ ɡræf/</div>
+                <p class="lede">Each dot is an idea. Links show where it’s used. Explore 1,309 concepts across 18 subjects. Drag to turn or pick a point.</p>
+              </div>
+              <div id="concept" aria-live="polite">
+                <h3 id="concept-title">Pitch</h3>
+                <div class="pronunciation" lang="en-US"><span>/pɪtʃ/</span></div>
+                <p class="lede">Pitch is how high or low a sound seems. The same point connects musical notes and Mandarin tones.</p>
+              </div>
+            </div>
+            <div class="lens" role="group" aria-label="Connected concepts"></div>
+          </div>
+        </section>
+      </div>
+
+      <section id="focus" aria-labelledby="focus-title">
+        <h2 id="focus-title">Cognitive load</h2>
+        <div class="pronunciation" lang="en-US">/ˈkɑːɡ.nə.t̬ɪv loʊd/</div>
+        <p class="lede">Cognitive load is how much you have to hold in mind at once. The harness checks prerequisites so you can focus on one new skill.</p>
         <div class="route">
           <canvas aria-hidden="true"></canvas>
           <ol>
-            <li>Check</li>
-            <li>Projection</li>
-            <li id="goal">Least squares</li>
+            <li>Pitch</li>
+            <li>Single tones</li>
+            <li>Tone pairs</li>
           </ol>
         </div>
-        <p id="route-feedback" class="note" role="status">Answer to see where the route goes.</p>
-        <a class="learn-link" id="next-step" href="#focus">Work through projection <span aria-hidden="true">↓</span></a>
-      </section>
-
-      <section id="focus" aria-labelledby="focus-title">
-        <h2 id="focus-title">Change one thing at a time.</h2>
-        <p class="lede">Keep x = (2, 1) and y = (3, 4) fixed. Slide the hare along the line to find the point p = bx closest to y.</p>
-        <div class="plane"><canvas id="projection" aria-hidden="true"></canvas></div>
-        <label class="slider"><span>b</span><input type="range" id="coefficient" min="0" max="3" step="0.1" value="0.6" aria-label="Coefficient b"></label>
-        <dl class="readout" id="projection-values">
-          <div><dt>p = bx</dt><dd></dd></div>
-          <div><dt>‖y − p‖²</dt><dd></dd></div>
-          <div><dt>xᵀr</dt><dd></dd></div>
-        </dl>
-        <ol class="working" aria-live="polite">
-          <li hidden><b>b = xᵀy / xᵀx = 10 / 5 = 2</b> Divide the dot product by the squared length of x.</li>
-          <li hidden><b>p = 2x = (4, 2)</b> Take two steps along x.</li>
-          <li hidden><b>r = y − p = (−1, 2), so xᵀr = −2 + 2 = 0</b> What’s left is perpendicular to the line, so every other point on it is farther from y.</li>
-        </ol>
-        <div class="example-actions">
-          <button type="button" class="learn-link" id="demonstrate">Show the first step</button>
-          <a class="learn-link" href="lesson.html?lesson=projection&amp;from=focus">Full lesson <span aria-hidden="true">→</span></a>
-        </div>
+        <p class="note">On Monday you listen for one tone. Pairs wait until you can tell the individual tones apart.</p>
       </section>
 
       <section id="reuse" aria-labelledby="reuse-title">
-        <h2 id="reuse-title">Same projection, new unknown.</h2>
-        <p class="lede">Least squares and PCA both drop perpendiculars onto a line. What changes is the quantity you solve for.</p>
-        <div class="options applications" role="group" aria-label="Choose an application">
-          <button type="button" aria-pressed="true">Least squares</button>
-          <button type="button" aria-pressed="false">PCA</button>
-        </div>
-        <div class="plane"><canvas id="application-plot" aria-hidden="true"></canvas></div>
-        <label class="slider"><span id="unknown">b</span><input type="range" id="parameter" min="0" max="3" step="0.1" value="1" aria-label="Coefficient b"></label>
-        <dl class="readout" id="application-values">
-          <div><dt></dt><dd></dd></div>
-          <div><dt></dt><dd></dd></div>
-          <div><dt></dt><dd></dd></div>
-        </dl>
-        <p class="note" id="application" aria-live="polite"></p>
-        <a class="learn-link" id="related" href="lesson.html?lesson=least-squares&amp;from=reuse">Least squares lesson <span aria-hidden="true">→</span></a>
+        <h2 id="reuse-title">Transfer</h2>
+        <div class="pronunciation" lang="en-US">/ˈtræns.fɝː/</div>
+        <p class="lede">Transfer means using a skill in a new setting. When you start Mandarin, the harness checks what you already know from music.</p>
+        <figure class="sound">
+          <canvas aria-hidden="true"></canvas>
+          <figcaption><span>Melody</span><span>Speech</span></figcaption>
+        </figure>
+        <p class="note">You can already hear a rise in pitch. The new skill is telling when that rise changes the meaning of a word.</p>
       </section>
 
       <section id="review" aria-labelledby="review-title">
-        <h2 id="review-title">Answer again after a gap.</h2>
-        <p class="lede">Recalling a method after some forgetting helps you keep it. In this sample schedule, a correct answer earns a longer gap.</p>
+        <h2 id="review-title">Spaced repetition</h2>
+        <div class="pronunciation" lang="en-US">/speɪst ˌrep.əˈtɪʃ.ən/</div>
+        <p class="lede">Review a skill after a gap. The harness lengthens the gap when recall comes easily. See how Tuesday’s result changes the week.</p>
+        <div class="options" role="group" aria-label="Tuesday’s result on tone pairs">
+          <button type="button" aria-pressed="true">Recalled it</button>
+          <button type="button" aria-pressed="false">Missed it</button>
+        </div>
         <div class="timeline">
           <canvas aria-hidden="true"></canvas>
-          <div class="days" role="group" aria-label="Sample review schedule">
-            <button type="button" aria-pressed="true">Today</button>
-            <button type="button" aria-pressed="false">Day 3</button>
-            <button type="button" aria-pressed="false">Day 8</button>
-          </div>
+          <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
         </div>
-        <div class="recall">
-          <p id="review-question" class="caption" aria-live="polite">Project y = (4, 3) onto the line through x = (1, 2). What is b?</p>
-          <div class="options choices" role="group" aria-labelledby="review-question">
-            <button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">5</button><button type="button" aria-pressed="false">10</button>
-          </div>
-          <p id="review-feedback" class="note" role="status"></p>
-        </div>
+        <p id="review-feedback" class="note" role="status">Tone pairs can wait until Thursday. Friday’s exam tests them with a voice you haven’t heard before.</p>
+        <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
         <details class="evidence">
           <summary>Why this method?</summary>
-          <p>To reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a>, each step stays in view. You can check whether r is perpendicular to x without having to remember the coordinates of p.</p>
-          <p><a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/1/Published">Worked examples</a> let you see each decision. Alternating them with problems gives you a chance to make those decisions yourself.</p>
+          <p>In this example, reviews get the first minutes of a 20-minute study session. The remaining time goes to a new skill. After four days of practice, Friday’s exam checks whether you can use the skill with a new speaker.</p>
+          <p>Breaking a complex task into smaller steps can reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a> while you build up the skills it requires.</p>
           <p><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Retrieval practice</a> asks you to bring the idea back from memory. Trying it in a different setting can help you <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">apply it to new problems</a>.</p>
           <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember.</p>
         </details>
-        <p class="status">The map, route and dates on this page are illustrations. Leporo doesn’t choose lessons or schedule reviews automatically yet.</p>
+        <p class="status">This is an interactive example. The machine uses a sample week and graph. It doesn’t read your progress or schedule real exams.</p>
       </section>
     </div>
 

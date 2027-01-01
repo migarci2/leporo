@@ -16,7 +16,9 @@ Start with [orthogonal projection](https://migarci2.github.io/leporo/lesson.html
 
 In Community, [Linear regression](https://migarci2.github.io/leporo/community.html#courses/linear-regression) and [Dimensionality reduction](https://migarci2.github.io/leporo/community.html#courses/dimensionality-reduction) share a unit on projection. Start it in one course and pick up where you left off in the other. The same works for fractions in the Spanish and Python courses. Share a course, a unit or a lesson by link, or edit an exercise and try it before proposing a change on GitHub.
 
-The [interactive walkthrough](https://migarci2.github.io/leporo/#method) uses a sample graph and review schedule to show how Leporo could choose what to study next. Automatic scheduling, prerequisite assessment, lesson plugins and Gemini integration are future work. This preview makes no model calls.
+In [How it works](https://migarci2.github.io/leporo/#method), the hare prints a sample week of Mandarin practice. Press the lever to advance a day. Change Tuesday’s result under **Review** and print Wednesday again to see how the plan changes. The example uses a fixed study budget and a sample graph. It never reads or changes your progress. Key terms include a pronunciation guide and a listen button when your browser offers a local US English voice.
+
+Automatic scheduling for your own courses, prerequisite assessment, lesson plugins and Gemini integration are future work. This preview makes no model calls.
 
 ## Run locally
 

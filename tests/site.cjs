@@ -79,7 +79,7 @@ const repo = 'https://github.com/migarci2/leporo';
         const journey = await page.evaluate(async () => {
           const draw = Hare.prototype.draw, seen = new Set(), counts = [];
           const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-          const entry = document.querySelector('#graph').getBoundingClientRect().top;
+          const entry = document.querySelector('#harness').getBoundingClientRect().top;
           const lead = document.querySelector('.lead');
           Hare.prototype.draw = function (ctx) {
             if (ctx.canvas.closest('.ground')) seen.add(this);
@@ -105,16 +105,18 @@ const repo = 'https://github.com/migarci2/leporo';
           return counts;
         });
         assert.deepEqual(journey, [[3, false], [2, true], [3, false]], 'one hare should leave the surface and return');
-        // The burrow opens until only the map is left.
+        // The hare lands at the printer, even if the screen changes mid-flight.
         const burrow = page.locator('.burrow');
         assert.equal(await burrow.evaluate(canvas => getComputedStyle(canvas).visibility), 'visible');
         await page.click('.enter');
         await page.waitForFunction(() => scrollY > 10);
         await page.setViewportSize({ width, height: 900 });
-        await page.waitForURL(home + '#graph');
-        assert(await page.locator('#graph').evaluate(el => Math.abs(el.getBoundingClientRect().top) <= 1));
+        await page.waitForURL(home + '#harness');
+        assert(await page.locator('#harness').evaluate(el => Math.abs(el.getBoundingClientRect().top) <= 1));
         assert.equal(await burrow.evaluate(canvas => getComputedStyle(canvas).visibility), 'hidden');
-        assert.equal(await page.locator('.captions').evaluate(copy => getComputedStyle(copy).opacity), '1');
+        await page.waitForFunction(() => document.querySelector('#print-plan span').textContent === 'Print Tuesday'
+          && !document.querySelector('#ticket').style.transform);
+        assert(await page.locator('#print-plan').evaluate(button => button === document.activeElement));
         await page.goBack();
         await page.waitForURL(home);
         await page.waitForFunction(() => scrollY <= 1);
@@ -126,7 +128,7 @@ const repo = 'https://github.com/migarci2/leporo';
           hare.go(4);
           hare.step(50);
           return hare.x;
-        }), 4, 'reversing a slider should cancel a pending run');
+        }), 4, 'returning to the starting point should cancel a pending run');
       }
       await page.click('a[href="#method"]');
       assert.equal(page.url(), home + '#method');
@@ -134,7 +136,9 @@ const repo = 'https://github.com/migarci2/leporo';
       const trail = page.locator('#method nav.trail');
       await trail.getByRole('link').first().waitFor();
       assert.deepEqual(await trail.getByRole('link').evaluateAll(links => links.map(a => a.hash)),
-        ['#graph', '#harness', '#focus', '#reuse', '#review']);
+        ['#harness', '#graph', '#focus', '#reuse', '#review']);
+      assert.equal(await page.locator('#method a[href*="lesson.html"], #probe, #review-question, #coefficient, #parameter').count(), 0);
+      assert.equal(await trail.locator('[aria-current="step"]').getAttribute('href'), '#harness');
       async function visit(step) {
         const link = trail.locator('a[href="' + step + '"]');
         await link.click();
@@ -144,109 +148,83 @@ const repo = 'https://github.com/migarci2/leporo';
         const title = await page.locator(step).getByRole('heading').first().boundingBox();
         assert(title.y >= bar.y + bar.height - 1 && title.y + title.height <= page.viewportSize().height,
           step + ' heading should be visible below the trail');
+        const pronunciation = page.locator(step + ' .pronunciation').first();
+        assert(await pronunciation.isVisible() && /^\/.+\/$/.test((await pronunciation.innerText()).trim()), step + ' should show pronunciation');
       }
-      // The map opens on two goals that share a prerequisite, and every point leads to its neighbours.
-      // At this height the lens switches from three to six buttons after picking PCA.
+
+      // The machine prints one sample week without changing the learner’s progress.
+      await visit('#harness');
+      assert.match(await page.locator('#harness h2').innerText(), /Learning harness/i);
+      const print = page.locator('button#print-plan'), ticket = page.locator('#ticket');
+      const monday = await ticket.innerText();
+      for (const pattern of [/Monday/i, /Learn/i, /Mandarin tones/i, /Review/i, /Exam/i, /Fri/i, /\d+:\d\d/])
+        assert.match(monday, pattern);
+      await print.click();
+      assert.match(await ticket.innerText(), /Tuesday.*Review.*Mandarin tones/is);
+      for (const day of [/Wednesday/i, /Thursday/i, /Friday.*Exam.*Today/is]) {
+        await print.press('Enter');
+        assert.match(await ticket.innerText(), day);
+      }
+      await print.press('Space');
+      assert.equal(await ticket.innerText(), monday);
+
+      // Explore the links from pitch to music and speech with the keyboard and pointer.
       if (width === 390) await page.setViewportSize({ width: 375, height: 667 });
       await visit('#graph');
       const atlas = page.locator('#atlas'), lens = page.locator('.lens'), concept = page.locator('#concept');
       assert.equal(await page.locator('#graph input, #graph datalist').count(), 0);
       assert(await lens.evaluate(element => element.inert));
-      assert.equal(await page.locator('#graph .lede').first().innerText().then(text => /1,309 concepts in 18 subjects/.test(text)), true);
+      assert.match(await page.locator('#graph .lede').first().innerText(), /1,309.*18/s);
       await atlas.press('Enter');
       await page.locator('.stage.open').waitFor();
       assert(await lens.getByRole('button').first().evaluate(button => button === document.activeElement));
-      const neighbour = lens.getByRole('button', { name: 'Principal component analysis', exact: true });
+      const neighbour = lens.getByRole('button', { name: 'Mandarin tones', exact: true });
       await neighbour.press('Enter');
-      assert.equal(await concept.locator('h3').innerText(), 'Principal component analysis');
+      assert.equal(await concept.locator('h3').innerText(), 'Mandarin tones');
+      assert.match(await concept.locator('.pronunciation').innerText(), /toʊnz/);
       assert(await lens.evaluate(element => element.contains(document.activeElement)));
       await page.keyboard.press('Escape');
       assert(await atlas.evaluate(canvas => canvas === document.activeElement));
       assert(await lens.evaluate(element => element.inert));
       await page.evaluate(() => scrollBy(0, innerHeight));
       await page.locator('.stage.open').waitFor();
-      assert.match(await concept.innerText(), /^Two goals, one prerequisite\./);
-      for (const name of ['Inner products', 'Least squares', 'Principal component analysis'])
+      assert.equal(await concept.locator('h3').innerText(), 'Pitch');
+      for (const name of ['Mandarin tones', 'Musical acoustics', 'Phonetics'])
         assert(await lens.getByRole('button', { name, exact: true }).isVisible(), name);
       if (width === 1440) await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await lens.getByRole('button', { name: 'Least squares', exact: true }).click();
-      assert.match(await concept.innerText(), /^Least squares/);
+      await lens.getByRole('button', { name: 'Musical acoustics', exact: true }).click();
+      assert.equal(await concept.locator('h3').innerText(), 'Musical acoustics');
       if (width === 1440) await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.keyboard.press('Escape');
-      assert.match(await concept.innerText(), /^Two goals/);
+      assert.equal(await concept.locator('h3').innerText(), 'Pitch');
+      assert.equal((await concept.locator('.pronunciation').innerText()).trim(), '/pɪtʃ/');
       if (width === 390) await page.setViewportSize({ width, height: 800 });
 
-      // One answer about the prerequisite changes the route for either goal.
-      await visit('#harness');
-      const checks = page.locator('#harness .check').getByRole('button'), next = page.locator('#next-step');
-      const route = page.locator('#route-feedback');
-      assert.equal(await checks.count(), 4);
-      await checks.nth(1).click();
-      assert.match(await route.innerText(), /^Not quite/);
-      assert.equal(await next.getAttribute('href'), '#focus');
-      await checks.last().click();
-      assert.equal(await next.getAttribute('href'), '#focus');
-      await checks.first().click();
-      assert.match(await route.innerText(), /^Correct.*least squares/);
-      assert.equal(await next.getAttribute('href'), '#reuse');
-      await page.click('#harness button[data-goal="pca"]');
-      assert.match(await route.innerText(), /PCA/);
-      assert.equal(await page.locator('#goal').innerText(), 'PCA');
-      await next.click();
-      assert.equal(page.url(), home + '#reuse');
-      assert.equal(await page.locator('.applications [aria-pressed=true]').innerText(), 'PCA');
-      assert.equal(await page.locator('#related').getAttribute('href'), 'lesson.html?lesson=pca&from=reuse');
-
-      // Projection onto a fixed line, by slider and by steps.
       await visit('#focus');
-      const values = list => page.locator(list + ' dd').allInnerTexts();
-      await page.locator('#coefficient').focus();
-      await page.keyboard.press('End');
-      assert.deepEqual(await values('#projection-values'), ['(6, 3)', '10', '−5']);
-      await page.keyboard.press('Home');
-      assert.deepEqual(await values('#projection-values'), ['(0, 0)', '25', '10']);
-      for (const [i, shown] of [/10 \/ 5 = 2/, /\(4, 2\)/, /\(−1, 2\).*= 0/s].entries()) {
-        await page.click('#demonstrate');
-        assert.equal(await page.locator('.working li:visible').count(), i + 1);
-        assert.match(await page.locator('.working li').nth(i).innerText(), shown);
-      }
-      assert.deepEqual(await values('#projection-values'), ['(4, 2)', '5', '0']);
-      await page.click('#demonstrate');
-      assert.equal(await page.locator('.working li:visible').count(), 0);
-      assert.equal(await page.locator('#focus a[href^="lesson"]').getAttribute('href'), 'lesson.html?lesson=projection&from=focus');
-
-      // The same projection with two different unknowns.
       await visit('#reuse');
-      await page.click('.applications button:first-child');
-      assert.deepEqual(await values('#application-values'), ['2', '(4, 2)', '5']);
-      assert.equal(await page.locator('#related').getAttribute('href'), 'lesson.html?lesson=least-squares&from=reuse');
-      await page.click('.applications button:last-child');
-      assert.deepEqual(await values('#application-values'), ['26.6°', '80%', '5']);
-      assert.equal(await page.locator('#related').getAttribute('href'), 'lesson.html?lesson=pca&from=reuse');
-      await page.locator('#parameter').fill('0');
-      assert.deepEqual(await values('#application-values'), ['0°', '68%', '8']);
-
-      // Sample schedule.
       await visit('#review');
-      await page.click('.choices button:last-child');
-      assert.match(await page.locator('#review-feedback').innerText(), /^Not quite.*tomorrow/);
-      await page.click('.days button:nth-child(3)');
-      assert.equal(await page.locator('#review-feedback').innerText(), '');
-      await page.click('.choices button:first-child');
-      assert.match(await page.locator('#review-feedback').innerText(), /^Not quite/);
-      await page.click('.choices button:last-child');
-      assert.match(await page.locator('#review-feedback').innerText(), /^Correct/);
-      assert(await page.getByText('doesn’t choose lessons or schedule reviews automatically yet').isVisible());
+      const outcomes = page.locator('#review .options'), feedback = page.locator('#review-feedback');
+      await outcomes.getByRole('button', { name: 'Missed it' }).click();
+      assert.match(await feedback.innerText(), /tomorrow/i);
+      await page.click('.reprint');
+      assert.equal(page.url(), home + '#harness');
+      assert.match(await ticket.innerText(), /Wednesday.*Review.*Tone pairs.*10 min/is);
+      await visit('#review');
+      await outcomes.getByRole('button', { name: 'Recalled it' }).click();
+      assert.match(await feedback.innerText(), /Thursday/i);
+      await page.click('.reprint');
+      assert.match(await ticket.innerText(), /Wednesday.*Review.*Pitch contours.*5 min/is);
       assert.equal(await page.getByRole('link', { name: 'Explore Community' }).getAttribute('href'), 'community.html');
       assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), progressBefore);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      await page.click('#related');
+
+      // Old links from the previous walkthrough still return to the right section.
+      await page.goto(new URL('lesson.html?lesson=pca&from=reuse', home).href);
       await page.getByRole('heading', { name: 'Principal component analysis', exact: true }).waitFor();
       await page.click('#exit');
       await page.locator('#pause a').click();
       await page.waitForURL(home + '#reuse');
-      await page.locator('#application:not(:empty)').waitFor();
-      assert.equal(await page.locator('.applications [aria-pressed=true]').innerText(), 'PCA');
+      await trail.locator('a[aria-current="step"][href="#reuse"]').waitFor();
       await page.getByRole('link', { name: 'Try a lesson' }).click();
       await page.getByRole('button', { name: 'Show solution' }).waitFor();
       assert.equal(await page.locator('#steps > section').count(), 2);

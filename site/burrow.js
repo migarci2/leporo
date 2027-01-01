@@ -1,8 +1,8 @@
-/* The way in. A burrow cut through the earth below the cover widens with the scroll until only the map is left. */
+/* The way in. A burrow cut through the earth below the cover widens with the scroll until the hare reaches the printer. */
 (() => {
-  const scene = document.querySelector('#graph'), stage = scene.querySelector('.stage');
+  const stage = document.querySelector('#harness'), atlas = document.querySelector('#atlas');
   const canvas = stage.querySelector('.burrow'), context = canvas.getContext('2d');
-  const enter = document.querySelector('.enter'), words = stage.querySelectorAll('.captions, .names');
+  const enter = document.querySelector('.enter'), words = stage.querySelector('.explanation'), machine = stage.querySelector('.machine');
   const { abs, cos, max, min, PI, round, sin, sqrt } = Math;
   const { INK, fit, live, reduced } = Hare;
   const mix = (a, b, t) => a + (b - a) * t, clamp = t => max(0, min(1, t)), smooth = t => t * t * (3 - 2 * t);
@@ -20,7 +20,8 @@
     if (gone !== hidden) canvas.style.visibility = (hidden = gone) ? 'hidden' : '';
     // The words of each place stay in it.
     enter.style.opacity = reduced.matches ? '' : clamp(1.2 - p * 14);
-    for (const layer of words) layer.style.opacity = reduced.matches ? Number(gone) : clamp(p * 5 - 3.6);
+    machine.style.opacity = reduced.matches ? '' : clamp((p - .54) / .24);
+    words.style.opacity = reduced.matches ? '' : clamp((p - .92) / .065);
     if (gone) return;
     const pixel = innerWidth < 700 ? 3 : 4;
     [W, H] = fit(canvas, pixel);
@@ -66,9 +67,13 @@
 
     // Clear air behind the label, only inside the opening.
     const air = reduced.matches ? 1 : clamp(1.2 - p * 14);
-    if (!air) return;
+    const view = reduced.matches ? 1 : clamp((.76 - p) / .3);
+    if (!view) return;
     context.save();
     context.globalCompositeOperation = 'destination-over';
+    context.beginPath();
+    context.rect(0, 0, W, deep);
+    context.clip();
     context.globalAlpha = air;
     context.translate(round(middle), den * .55 / pixel);
     context.scale(1, .34);
@@ -77,16 +82,20 @@
     glow.addColorStop(1, '#fff0');
     context.fillStyle = glow;
     context.fillRect(-W, -H * 3, W * 2, H * 6);
+    context.globalAlpha = view;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(atlas, atlas.width * .2, atlas.height * .31, atlas.width * .6, atlas.height * .5, 0, 0, W, H * .83);
     context.restore();
   }, () => false);
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
 
-  // Scroll controls the path of one hare from the ground to the map and back.
+  // Scroll controls the path of one hare from the ground to the printer and back.
   const lead = document.createElement('canvas'), ink = lead.getContext('2d');
   Object.assign(lead, { className: 'lead', width: 32, height: 40, hidden: true });
   lead.setAttribute('aria-hidden', 'true');
-  scene.after(lead);
+  stage.after(lead);
   const EDGE = .14, JUMP = .16, LAND = .95, REST = .98;
   let mark = 0, moved = 0, back = false, drift = 0;
 
@@ -106,12 +115,14 @@
       if (idle || abs(edge - from.x) < 1) hare.step(ms);
       else Object.assign(hare, { pose: Hare.gallop(abs(x - from.x) / size), flip: left === back, script: [], lift: 0 });
     } else if (p < LAND) {
-      // A ballistic jump: it rises a little, crosses the mouth after `over` and falls to the map.
+      // A ballistic jump: it rises a little, crosses the mouth after `over` and falls to the printer.
       const rise = max(3, min(46, headroom - 14 * size));
       const t = clamp((p - JUMP) / (LAND - JUMP)), push = 2 * (rise + sqrt(rise * (rise + to.y))), over = push / (push + to.y);
-      x = t < over ? mix(middle, edge, (1 - t / over) ** 2) : mix(middle, to.x, smooth((t - over) / (1 - over)));
       y = t * (t * (push + to.y) - push);
-      size = mix(size, to.size, t * t);
+      // Clear the rim before turning towards the lever, especially on landscape phones.
+      const rim = min(12 * size, to.y / 2), turn = smooth(clamp((y - rim) / (to.y - rim)));
+      x = t < over ? mix(middle, edge, (1 - t / over) ** 2) : mix(middle, to.x, turn);
+      size = mix(size, to.size, turn);
       // It stretches out flat wherever its upright body would touch the words above.
       const flat = headroom + y < 22 * size || (t > over * .4 && t < over * .65);
       const pose = p < JUMP ? 'crouch' : flat ? 'run2' : t < over * .5 ? 'jump' : 'fall';
@@ -151,7 +162,7 @@
   });
 
   /* With motion, the links on the cover take the reader down at the pace of the hare. Any gesture stops the trip. */
-  for (const link of document.querySelectorAll('#home a:is([href="#graph"], [href="#method"])')) link.addEventListener('click', event => {
+  for (const link of document.querySelectorAll('#home a:is([href="#harness"], [href="#method"])')) link.addEventListener('click', event => {
     if (reduced.matches || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const from = scrollY, started = performance.now(), stop = new AbortController();
@@ -160,7 +171,7 @@
       if (stop.signal.aborted) return;
       const t = clamp((now - started) / 2300), eased = (1 - cos(PI * t)) / 2;
       // Measured on every frame, because the screen can turn on the way.
-      const end = scrollY + scene.getBoundingClientRect().top;
+      const end = scrollY + stage.getBoundingClientRect().top;
       if (t === 1) {
         stop.abort();
         // Save the cover as the Back destination before painting the final frame.
@@ -169,8 +180,8 @@
       }
       scrollTo({ top: mix(from, end, eased), behavior: 'instant' });
       if (t < 1) return requestAnimationFrame(travel);
-      // Continue from the same place as a plain link: the map itself, or the start of the walk.
-      const place = link === enter ? stage.querySelector('#atlas') : document.querySelector('#method');
+      // Continue from the same place as a plain link: the lever, or the start of the walk.
+      const place = link === enter ? stage.querySelector('#print-plan') : document.querySelector('#method');
       if (link !== enter) place.tabIndex = -1;
       place.focus({ preventScroll: true });
       if (link !== enter) place.removeAttribute('tabindex');
