@@ -25,7 +25,7 @@ const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () =>
   const browser = await chromium.launch({ channel: 'chrome' });
   const errors = [];
 
-  async function open(root, steps, held, code, repo = 'ada/number-line') {
+  async function open(root, steps, held, code, repo = 'ada/number-line', experience = repo) {
     const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
     const page = await context.newPage(), asked = [];
     page.setDefaultTimeout(6000);
@@ -35,13 +35,46 @@ const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () =>
       return code ? route.fulfill({ contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: code }) : route.abort();
     });
     await page.goto(root + 'community.html');
-    await page.evaluate(([repo, sha, steps, held]) => LeporoCourses.saveCopy({
-      format: 'leporo-course/1', course: 'line', lessons: { line: { title: 'On a line', experience: repo, steps, held } },
+    await page.evaluate(([repo, sha, steps, held, experience]) => LeporoCourses.saveCopy({
+      format: 'leporo-course/1', course: 'line', lessons: { line: { title: 'On a line', experience, steps, held } },
       courses: { line: { title: 'Lines', units: ['line'], dependencies: { [repo]: sha } } }, units: { line: { title: 'Lines', lessons: ['line'] } }
-    }), [repo, sha, steps, held]);
+    }), [repo, sha, steps, held, experience]);
     await page.goto(root + 'lesson.html?lesson=line&from=copy/line');
     return { page, context, asked, frame: page.frameLocator('#steps section:last-child iframe'),
       load: page.getByRole('button', { name: 'Load ' + repo }), saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('leporo.copy.line.line.preview.v1'))) };
+  }
+
+  /** A shared experience as one block of a mixed lesson, between plugins of Leporo. */
+  async function mix() {
+    const repo = 'ada/number-line', question = { experience: 'standard', type: 'question', body: ['What is half of 8?'], options: ['2', '3', '4', '5'], answer: 2, solution: ['4 and 4 make 8.'] };
+    const { page, context, asked, frame, load, saved } = await open(file, [question, { experience: repo, ...about.steps[0] }], { experience: repo, ...about.held }, html, repo, 'mixed');
+    await page.keyboard.press('3');
+    await page.keyboard.press('Enter');
+    await press(page, 'Continue');
+    await load.waitFor();
+    assert.deepEqual(asked, [], 'reaching the block asks for nothing');
+    await load.click();
+    await frame.locator('input').fill('0.75');
+    await frame.getByRole('button').click();
+    await page.locator('section:last-child .verdict.right').waitFor();
+    await press(page, 'Continue');
+    assert.match(await page.locator('#steps section').last().innerText(), /2 of 2 correct/);
+    await press(page, 'Open independent check');
+    await frame.locator('input').fill('0.4');
+    await frame.getByRole('button').click();
+    await page.locator('.verdict.right').waitFor();
+    assert.equal((await saved()).answers[0].passed, true);
+    assert.equal(asked.length, 1);
+    // The course has to pin it, as in any other lesson, and no step can take a result from it.
+    const refused = await page.evaluate(repo => {
+      const copy = LeporoCourses.readCopy('line'), { steps } = copy.lessons.line, tries = [
+        { ...copy, courses: { line: { title: 'Lines', units: ['line'] } } },
+        { ...copy, lessons: { line: { ...copy.lessons.line, steps: [{ ...steps[1], id: 'place' }, steps[0]] } } },
+        { ...copy, lessons: { line: { ...copy.lessons.line, steps: [{ ...steps[1], data: [] }, steps[0]] } } }];
+      return tries.map(data => { try { LeporoCourses.pack(data, 'line'); return false; } catch { return true; } });
+    }, repo);
+    assert.deepEqual(refused, [true, true, true]);
+    await context.close();
   }
 
   async function learn(root) {
@@ -203,7 +236,7 @@ const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () =>
   }
 
   try {
-    await Promise.all([learn(file), learn(web), refuse()]);
+    await Promise.all([learn(file), learn(web), mix(), refuse()]);
     await Promise.all([resist(file), leave(file, exits[0]), leave(web, exits[1]), rest(web)]);
     await Promise.all([resist(web), leave(web, exits[2]), leave(web, exits[3]), leave(web, exits[4])]);
     assert.deepEqual(hits, [], 'nothing left any frame');

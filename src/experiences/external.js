@@ -16,7 +16,7 @@ const validStep = step => fields(step, ['type', 'title', 'body', 'data', 'soluti
 
 /** The experiences that the lessons of a course need, in order. */
 export const needs = lessons => [...new Set(lessons.flatMap(lesson =>
-  [lesson, ...lesson.steps, lesson.held].map(item => item.experience).filter(id => repository.test(id))))];
+  [lesson, ...lesson.steps, lesson.held, ...(lesson.reviews ?? [])].map(item => item.experience).filter(id => repository.test(id))))];
 
 /** experience.json describes what a repository shares and carries one complete example lesson. */
 export function manifest(item) {
@@ -66,6 +66,7 @@ export const external = id => ({
   id,
   name: id,
   fields: [],
+  validStep,
   validate,
   graded: () => true,
   canOpen: () => true,

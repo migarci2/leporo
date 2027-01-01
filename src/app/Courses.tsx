@@ -69,7 +69,7 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
           {unit.summary && <p>{unit.summary}</p>}
           {rows.map(row => <a key={row.id} href={row.href} class="row lesson">
             <span class={'dot ' + row.mode} aria-hidden="true" /><span>{row.title}
-              {row.languages && <small>{row.experience} · {row.languages}</small>}
+              {row.format && <small>{row.format}</small>}
             </span><small>{row.label} <Icon name="right" /></small>
           </a>)}
         </details>;

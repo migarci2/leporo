@@ -29,11 +29,11 @@ function Card({ item, expanded, back }: { item: Assignment; expanded: boolean; b
   const { task, courses } = item, first = courses[0];
   const type = task.mode;
   const detail = type === 'learn' ? task.remaining + (task.remaining === 1 ? ' step' : ' steps') :
-    type === 'resume' || type === 'missed' || type === 'done' ? task.label : task.languages ? '1 exercise' : '1 question';
+    type === 'resume' || type === 'missed' || type === 'done' ? task.label : task.experience ? '1 exercise' : '1 question';
   const content = <>
     <div class="kind">
       <Icon name={type === 'learn' || type === 'resume' ? 'book' : type === 'check' ? 'check' : 'review'} />
-      <strong>{labels[type]}</strong><span>·</span>{task.languages && task.experience + ' · '}{detail}
+      <strong>{labels[type]}</strong><span>·</span>{task.experience && task.experience + ' · '}{detail}
       {back && <Icon name="chevron" />}
     </div>
     <h2 id={back ? undefined : 'plan-title'}>{task.title}</h2>

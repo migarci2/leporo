@@ -14,14 +14,16 @@ A local, open-source app for learning anything.</p>
 
 Open [Linear regression](https://migarci2.github.io/leporo/app.html?course=linear-regression). Find the closest point on a line and use it to fit a sensor calibration. Switch to [Dimensionality reduction](https://migarci2.github.io/leporo/app.html?course=dimensionality-reduction) and the projection lesson remembers your place. The same works for fractions in the Spanish and Python courses.
 
-In [Working with lists in Python](app.html?course=python-lists), [watch how a slice works](lesson.html?lesson=list-slices&from=app/python-lists), then [write a function to fill a printer tray](lesson.html?lesson=slice-lab&from=app/python-lists). Choose Python or JavaScript and run the cases offline. Both [learning experiences](docs/experiences.md) lead to an independent check and scheduled reviews.
+In [Working with lists in Python](app.html?course=python-lists), [watch how a slice works](lesson.html?lesson=list-slices&from=app/python-lists), then [write a function to fill a printer tray](lesson.html?lesson=slice-lab&from=app/python-lists). Choose Python or JavaScript and run the cases offline.
+
+Try several [learning experiences](docs/experiences.md) in one lesson with [Two angles, one target](lesson.html?lesson=paired-angles&from=app/projectile-motion). Watch a short video, aim a ball at a flag, answer a question and write a function. The next launch uses the angle your code returned. A separate check and two scheduled review problems test the same idea in different ways.
 
 ## Your study week
 
 - [Today](https://migarci2.github.io/leporo/app.html) suggests what to study next. Uncheck a course to skip it for the day. A lesson shared across courses appears once and counts toward each of them.
 - [Courses](https://migarci2.github.io/leporo/app.html?courses) lets you open any lesson, import a course or assemble a new one from the units in the catalog. Clone a course to edit it. Archive a course to take it out of your plan and restore it later with your work intact.
 - [Reviews](https://migarci2.github.io/leporo/app.html?reviews) shows independent checks and upcoming reviews. A missed check puts the solution first and prompts a retry in a day. A correct answer doubles the interval, starting at two days and stopping at thirty.
-- [Plan](https://migarci2.github.io/leporo/app.html?plan) sets course priorities and a goal for each weekday. The default is 24 steps. A standard lesson takes 12 steps, including three worked examples and six practice questions. Each coding exercise, check or review takes one step. Set a day to zero to leave new lessons off the list while keeping due reviews and checks.
+- [Plan](https://migarci2.github.io/leporo/app.html?plan) sets course priorities and a goal for each weekday. The default is 24 steps. A standard lesson takes 12 steps, including three worked examples and six practice questions. Each block in a mixed lesson, coding exercise, check or review takes one step. Set a day to zero to leave new lessons off the list while keeping due reviews and checks.
 - [Graph](https://migarci2.github.io/leporo/app.html?graph) connects saved articles to concepts and active lessons. Follow a prerequisite, open a lesson and return to the same concept. Saving an article leaves your lesson progress untouched.
 
 The [walkthrough](https://migarci2.github.io/leporo/#method) illustrates a longer-term goal. Follow the hare from a sample week through a graph of 1,316 concepts across 18 subjects. Try changing Tuesday’s result and print Wednesday again. This example leaves your library untouched. Graph-based placement, automatic connections between subjects and multi-lesson exams remain future work.
@@ -50,6 +52,7 @@ cd leporo
 The app opens on **Today** at `http://127.0.0.1:4317/` and runs until you press **Ctrl+C**. No Node installation, account, model key or subscription is needed to study. [Set up with your agent](https://migarci2.github.io/leporo/) copies the same instructions for Antigravity, Codex, Cursor, OpenCode, Claude Code or another coding agent.
 
 - **1–4** selects an answer, **Enter** checks or continues, and **Escape** pauses. In the editor, **Enter** inserts a line and **Ctrl/⌘ + Enter** runs your code. The visible controls also work with touch.
+- In the video player, **K** plays or pauses, **←** and **→** skip five seconds, **M** mutes and **F** toggles fullscreen where available. Choose a speed or open **Video transcript** to read along. The reader remembers your position on this device.
 - [lesson.html](lesson.html) includes the fonts, illustrations, example lessons and both interpreters. MicroPython and QuickJS run small functions locally with WebAssembly. Drafts are saved per language. Linked media load only when you choose to contact their host.
 - Your plan, daily step counts, attempts and editable copies stay in this browser profile at this address. The local server and the hosted version have separate storage. Keep the same port when returning. Direct file storage varies by browser. Clearing site data removes these records.
 - **Start over** resets one lesson. **Download course** saves an editable copy without personal answers. For a durable course folder, use the [CLI](docs/cli.md).

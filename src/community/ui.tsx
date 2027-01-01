@@ -1,7 +1,8 @@
 import { Icon, type IconName } from '../Icon';
+import { Video } from '../Video';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ago, type Comment, type Me, type Step } from './api';
+import { ago, type Comment, type Lesson, type Me, type Step } from './api';
 import { Account } from './Account';
 import { Hare } from './Hare';
 import { personLink } from './route';
@@ -147,10 +148,9 @@ const Line = ({ text, other }: { text: string; other?: string }) =>
   <>{other === undefined || other === text ? rich(text) : words(other, text)}</>;
 
 function Media({ items }: { items: NonNullable<Step['media']> }) {
-  return <>{items.map((item, i) => <figure class="media" key={i}>
+  return <>{items.map((item, i) => item.type === 'video' && item.src.startsWith('data:') ? <Video media={item} key={i} /> : <figure class="media" key={i}>
     {!item.src.startsWith('data:') ? <a href={item.src} rel="nofollow noopener">{item.type === 'image' ? item.alt : 'Video'} <Icon name="out" /></a>
-      : item.type === 'image' ? <img src={item.src} alt={item.alt} />
-      : <video src={item.src} controls playsInline preload="metadata" aria-label={item.caption || 'Lesson video'} />}
+      : <img src={item.src} alt={(item as { alt: string }).alt} />}
     {item.caption && <figcaption class="note">{item.caption}</figcaption>}
     {item.type === 'video' && <details><summary>Transcript</summary><p>{item.transcript}</p></details>}
   </figure>)}</>;
@@ -186,9 +186,11 @@ function Activity({ step, source, check, done }: {
   </>;
 }
 
-/** An exercise you can answer, wherever it appears. `other` marks what differs from another version, `old` says this is the earlier one. */
-export function Exercise({ step, other, old, edit, source, check }: {
-  step: Step; other?: Step; old?: boolean; edit?: () => void; source?: string | (() => Promise<string>); check?: boolean;
+const launch = (step: Step) => `${step.speed} m/s from ${step.angle}°, target ${step.target} ± ${step.tolerance} m`;
+/** An exercise you can answer, wherever it appears. `other` marks what differs from another version, `old` says this is the earlier one.
+    `lesson` names the step whose result this one uses. */
+export function Exercise({ step, lesson, other, old, edit, source, check }: {
+  step: Step; lesson?: Lesson; other?: Step; old?: boolean; edit?: () => void; source?: string | (() => Promise<string>); check?: boolean;
 }) {
   const [picked, pick] = useState<number>();
   const [passed, finish] = useState<boolean>();
@@ -196,8 +198,10 @@ export function Exercise({ step, other, old, edit, source, check }: {
     <p key={i}><Line text={line} other={other && (then?.[i] ?? '')} /></p>);
   const right = picked === step.answer;
   return <div class="exercise">
-    {step.title && step.type !== 'text' && step.type !== 'example' && <h3><Line text={step.title} other={other && (other.title ?? '')} /></h3>}
+    {step.title && (step.experience || step.type !== 'text' && step.type !== 'example') && <h3><Line text={step.title} other={other && (other.title ?? '')} /></h3>}
     {lines(step.body, other?.body)}
+    {step.type === 'trajectory' && <p class="facts"><Line text={launch(step)} other={other && launch(other)} /></p>}
+    {step.from && <p class="note">Uses the result of “{lesson?.steps.find(item => item.id === step.from)?.title}”.</p>}
     {step.media && <Media items={step.media} />}
     {step.type === 'activity' && source !== undefined && <Activity step={step} source={source} check={check} done={finish} />}
     {passed !== undefined && <p class={'verdict ' + (passed ? 'right' : 'wrong')} role="status">{passed ? <><Icon name="check" /> Correct</> : <><Icon name="close" /> Not yet</>}</p>}

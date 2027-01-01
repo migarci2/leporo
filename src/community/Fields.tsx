@@ -24,15 +24,23 @@ export function Cases({ items, set }: { items: NonNullable<Step['cases']>; set: 
   </fieldset>;
 }
 
+const limits = { speed: ['Speed, m/s', 5, 40], angle: ['Starting angle, °', 5, 85], target: ['Target, m', 1, 160], tolerance: ['Tolerance, m', 1, 10] } as const;
+export function Launch({ step, set }: { step: Step; set: (part: Partial<Step>) => void }) {
+  return <div class="launch">{Object.entries(limits).map(([key, [label, min, max]]) => <label key={key}>{label}
+    <input type="number" inputMode="numeric" name={key} min={min} max={max} step={1} required value={step[key as keyof typeof limits]}
+      onInput={e => set({ [key]: Number.isNaN(e.currentTarget.valueAsNumber) ? undefined : e.currentTarget.valueAsNumber })} /></label>)}</div>;
+}
+
 type Item = NonNullable<Step['media']>[number];
 const formats = { image: 'image/png,image/jpeg,image/webp,image/gif', video: 'video/mp4,video/webm' };
-export function MediaFields({ items = [], set }: { items?: Item[]; set: (items: Item[]) => void }) {
+/** `fixed` is for a step that is its video: it can be replaced and never removed. */
+export function MediaFields({ items = [], fixed, set }: { items?: Item[]; fixed?: boolean; set: (items: Item[]) => void }) {
   const [problem, setProblem] = useState(''), [open] = useState(items.length > 0);
   const change = (i: number, part: object) => set(items.with(i, { ...items[i], ...part } as Item));
-  return <details class="rows" open={open}><summary>Images and videos</summary>
+  return <details class="rows" open={open}><summary>{fixed ? 'Video' : 'Images and videos'}</summary>
     {items.map((item, i) => {
       const embedded = item.src.startsWith('data:'), described = item.type === 'image' ? 'alt' : 'transcript';
-      return <fieldset key={items.length + '/' + i}><legend>{item.type === 'image' ? 'Image' : 'Video'}</legend>
+      return <fieldset key={items.length + '/' + i}>{!fixed && <legend>{item.type === 'image' ? 'Image' : 'Video'}</legend>}
         {embedded ? <p class="note">Embedded file, {Math.ceil(item.src.length * .75 / 1024)} KB</p>
           : <label>Link<input type="text" class="src" required placeholder="https://" spellcheck={false} value={item.src} onInput={e => change(i, { src: e.currentTarget.value.trim() })} /></label>}
         <label>{embedded ? 'Replace the file' : 'Or a file'}<input type="file" accept={formats[item.type]} onChange={e => {
@@ -46,11 +54,11 @@ export function MediaFields({ items = [], set }: { items?: Item[]; set: (items: 
         <label>{item.type === 'image' ? 'Describe it for someone who can’t see it' : 'Transcript'}
           <textarea class="described" rows={2} required value={item.type === 'image' ? item.alt : item.transcript} onInput={e => change(i, { [described]: e.currentTarget.value })} /></label>
         <label>Caption<input type="text" class="caption" value={item.caption ?? ''} onInput={e => change(i, { caption: e.currentTarget.value || undefined })} /></label>
-        <button type="button" class="quiet" onClick={() => set(items.toSpliced(i, 1))}>Remove {item.type}</button>
+        {!fixed && <button type="button" class="quiet" onClick={() => set(items.toSpliced(i, 1))}>Remove {item.type}</button>}
       </fieldset>;
     })}
     {problem && <p class="problem" role="alert">{problem}</p>}
-    {items.length < 8 && <div class="actions">
+    {!fixed && items.length < 8 && <div class="actions">
       <button type="button" class="quiet" onClick={() => set([...items, { type: 'image', src: '', alt: '' }])}><Icon name="plus" />Image</button>
       <button type="button" class="quiet" onClick={() => set([...items, { type: 'video', src: '', transcript: '' }])}><Icon name="plus" />Video</button></div>}
   </details>;

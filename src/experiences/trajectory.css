@@ -1,0 +1,16 @@
+.flight{margin-top:20px;border-block:1px solid var(--lp-line);font-variant-numeric:tabular-nums}
+.flight-head,.flight-controls{display:flex;align-items:center;gap:14px;font:var(--lp-weight-semibold) 16px/1.4 var(--lp-ui)}
+.flight-head{justify-content:space-between}
+.flight-head .plain{padding:0;white-space:nowrap}
+.flight canvas{display:block;width:100%;height:auto;aspect-ratio:2.25;min-height:168px;max-height:360px}
+.flight-controls{margin-block:8px}
+.flight-controls strong{text-align:right;min-width:3ch}
+.flight-controls input{height:44px;min-width:0;flex:1;margin:0;accent-color:var(--lp-ink);cursor:ew-resize}
+.flight .note{margin:0 0 12px}
+.trajectory>.actions .plain{margin-left:auto;padding-inline:0}
+@media(max-width:600px){
+ .flight-head,.flight-controls{gap:8px;font-size:14px}
+ .flight-head .plain{font-size:14px}
+ .trajectory .action{min-width:auto}
+ .trajectory>.actions .plain{margin-left:0}
+}

@@ -1,7 +1,7 @@
 import { Icon } from '../Icon';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { act, api, count, official, type Copy, type Me, type Step } from './api';
-import { Cases, MediaFields, Value } from './Fields';
+import { Cases, Launch, MediaFields, Value } from './Fields';
 import { sourceOf } from './Lesson';
 import { Act, Exercise, Table } from './ui';
 
@@ -37,9 +37,11 @@ export function Editor({ target, me, portable, save, close, opened }: {
   const lesson = target.course.lessons[target.lesson], plugin = LeporoCourses.experience(lesson), { step } = target;
   // One step past the end is a new exercise. It starts from the last one.
   const held = step === 'held', fresh = step === lesson.steps.length;
-  const source = held ? lesson.held : lesson.steps[fresh ? step - 1 : step];
-  const practice = !held && plugin.graded(source);
-  const number = held ? 0 : lesson.steps.slice(0, step + 1).filter(plugin.graded).length + Number(fresh);
+  // Two steps can't share a name, so the new one starts without it.
+  const source: Step = held ? lesson.held : fresh ? { ...lesson.steps[step - 1], id: undefined } : lesson.steps[step];
+  const graded = (step: Step) => LeporoCourses.experience(lesson, step).graded(step);
+  const practice = !held && graded(source);
+  const number = held ? 0 : lesson.steps.slice(0, step + 1).filter(graded).length + Number(fresh);
   const what = held ? 'the check' : practice ? 'exercise ' + number : source.title;
   const [draft, setDraft] = useState<Step>(() => draftFor(target) || source);
   const [trying, setTrying] = useState(false);
@@ -75,7 +77,12 @@ export function Editor({ target, me, portable, save, close, opened }: {
     }
     if (!form.current!.reportValidity()) return;
     try { LeporoCourses.pack(edited(clean), target.course.course); setProblem(''); setTrying(true); }
-    catch { setProblem(held || fresh || !practice ? 'Check every field. The independent check must be a new problem.' : 'Check every field. Links need https:// and every picture a description.'); }
+    catch {
+      const feeds = clean.id && lesson.steps.some(item => item.type === 'trajectory' && item.from === clean.id);
+      setProblem('Check every field. ' + (clean.type === 'trajectory' ? 'The target must be within reach at that speed.'
+        : clean.cases && feeds ? 'The first expected result is the angle of a launch, from 5 to 85.'
+        : held || fresh || !practice ? 'The independent check must be a new problem.' : 'Links need https:// and every picture a description.'));
+    }
   }
   const agent = 'Prepare a contribution to the Leporo course ' + target.course.course +
     (portable ? '' : ' (https://github.com/' + target.repo + ')') + '. Read AGENTS.md and CONTRIBUTING.md if present and preserve existing changes. ' +
@@ -94,6 +101,7 @@ export function Editor({ target, me, portable, save, close, opened }: {
       <textarea id="question" rows={3} maxLength={2200} required value={draft.body.join('\n')} onInput={e => change({ body: lines(e.currentTarget.value) })} />
       {draft.table && <Table rows={draft.table} />}
       {draft.cases && <Cases items={draft.cases} set={cases => change({ cases })} />}
+      {draft.type === 'trajectory' && <Launch step={draft} set={change} />}
       {draft.data && <Value label="Data for the activity" rows={4} value={draft.data} set={data => change({ data })} />}
       {draft.options && <fieldset class="options"><legend>Answers</legend>{draft.options!.map((option, i) => <div key={i}>
         <label class="mark"><input type="radio" name="answer" checked={draft.answer === i} aria-label={'Answer ' + (i + 1) + ' is correct'} onChange={() => change({ answer: i })} /></label>
@@ -104,14 +112,14 @@ export function Editor({ target, me, portable, save, close, opened }: {
         <textarea id="hint" rows={2} maxLength={900} value={draft.hint ?? ''} onInput={e => change({ hint: e.currentTarget.value })} /></>}
       {draft.solution && <><label for="explanation">Solution</label>
         <textarea id="explanation" rows={4} maxLength={2200} required value={draft.solution.join('\n')} onInput={e => change({ solution: lines(e.currentTarget.value) })} /></>}
-      <MediaFields items={draft.media} set={media => change({ media })} />
+      <MediaFields items={draft.media} fixed={draft.type === 'video'} set={media => change({ media })} />
       {problem && <p class="problem" role="alert">{problem}</p>}
       <div class="actions"><button class="button primary" type="submit">Try it <Icon name="right" /></button>
-        {save && practice && !fresh && plugin.id !== 'standard' && lesson.steps.length > 1 &&
-          <Act class="quiet" run={async () => { save(edited()); keep(target); dialog.current!.close(); }}>Remove exercise</Act>}</div>
+        {save && !held && !fresh && plugin.id !== 'standard' && lesson.steps.length > 1 &&
+          <Act class="quiet" run={async () => { save(edited()); keep(target); dialog.current!.close(); }}>{practice ? 'Remove exercise' : 'Remove step'}</Act>}</div>
     </form>
     {trying && <section id="trial">
-      <Exercise step={clean} other={fresh ? undefined : source} key={JSON.stringify(clean)} source={sourceOf(target.course, target.lesson)} check={held} />
+      <Exercise step={clean} lesson={lesson} other={fresh ? undefined : source} key={JSON.stringify(clean)} source={sourceOf(target.course, target.lesson, source)} check={held} />
       <button type="button" class="quiet" onClick={() => setTrying(false)}><Icon name="left" /> Keep editing</button>
       {same ? <p class="note">Nothing has changed yet.</p>
         : save ? <>

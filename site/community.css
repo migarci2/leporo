@@ -62,7 +62,7 @@ aside > section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top:
 .mood.draft, .state.draft .icon { color: var(--lp-control) }
 .standing { display: flex; align-items: end; gap: .5rem; border-bottom: 3px solid var(--lp-ink) }
 label, legend { display: block; margin: 1rem 0 .4rem; padding: 0; font-size: .93rem; font-weight: var(--lp-weight-semibold) }
-.community :is(textarea, select, input:is([type=text], [type=search])), dialog :is(textarea, input[type=text]) {
+.community :is(textarea, select:not(.lp-speed), input:is([type=text], [type=search])), dialog :is(textarea, input:is([type=text], [type=number])) {
   display: block; width: 100%; min-height: 44px; padding: .55rem .75rem; resize: vertical; color: var(--lp-ink); background: #fff;
   font: var(--lp-weight-normal) 1rem/1.45 var(--lp-ui); border: 1px solid var(--lp-control); border-radius: 4px;
 }
@@ -164,7 +164,7 @@ details[open] > summary:not(.account *)::before { background: var(--lp-minus) }
 .example { padding-bottom: .6rem; margin-bottom: 1rem; border-bottom: 1px dashed #ccc }
 .example > .exercise { padding-top: .5rem }
 .steps { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: 1rem }
-.steps button { width: 44px; height: 44px; font: var(--lp-weight-normal) 1.6rem/1 var(--lp-display); color: var(--lp-control) }
+.steps button { display: grid; place-items: center; width: 44px; height: 44px; font: var(--lp-weight-normal) 1.6rem/1 var(--lp-display); color: var(--lp-control) }
 .steps button[aria-pressed=true] { color: #fff; background: var(--lp-ink) }
 .choices { display: grid; gap: .5rem; margin-top: 1rem }
 .choices button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 46px; padding: .5rem .85rem; text-align: left; border: 1px solid #c9c9c9; border-radius: 4px }
@@ -278,6 +278,8 @@ dialog form .button, .propose .button { margin: 1rem 0 0 auto }
 .propose { margin-top: .4rem; border-top: 1px solid var(--lp-line) }
 .more { margin-top: 1rem }
 dialog .actions { justify-content: start }
+dialog form .actions { margin-top: 1rem }
+dialog form .actions .button { margin-top: 0 }
 dialog pre { padding: 1rem; margin: 1rem 0 0; white-space: pre-wrap; font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f1f1f1 }
 .command { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .2rem .8rem; background: #f1f1f1 }
 .command code { background: none; padding: 0 }
@@ -350,6 +352,8 @@ dialog .note { margin: .75rem 0 0 }
 .rows { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0 }
 .rows fieldset { margin: 0 0 1rem; padding: 0 0 1rem; border: 0; border-bottom: 1px solid var(--lp-line); min-width: 0 }
 .rows label > :is(input, textarea) { margin-top: .4rem }
+.launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0 1rem }
+.launch input { margin-top: .4rem }
 .row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: .6rem; align-items: end }
 .row label { margin-top: .4rem }
 @media (max-width: 900px) { .create > .columns { grid-template-columns: minmax(0, 1fr) } .community .create .box > .code { min-height: 20rem } }

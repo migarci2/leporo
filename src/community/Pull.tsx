@@ -1,28 +1,32 @@
 import { Icon } from '../Icon';
 import type { ComponentChildren } from 'preact';
-import { act, api, count, official, type Comment, type Copy, type Me, type Move, type PullDetail, type Step, type Version } from './api';
+import { act, api, count, official, type Comment, type Copy, type Lesson, type Me, type Move, type PullDetail, type Step, type Version } from './api';
 import { Hare, Standing } from './Hare';
 import { sourceOf } from './Lesson';
 import { courseLink, read } from './route';
 import { Act, Conversation, Empty, Exercise, Name, State, Sure, useLoad, useText, Waiting } from './ui';
 
 type Source = () => Promise<string>;
-interface Change { lesson: string; title: string; name: string; before?: Step; after?: Step; sources: (Source | undefined)[] }
+interface Change { lesson: string; title: string; name: string; before?: Step; after?: Step; lessons: (Lesson | undefined)[]; sources: (Source | undefined)[] }
 
 function compare(before: Copy | undefined, after: Copy | undefined) {
   const changes: Change[] = [];
   for (const id of new Set([...Object.keys(before?.lessons || {}), ...Object.keys(after?.lessons || {})])) {
     const a = before?.lessons[id], b = after?.lessons[id];
-    const sources = [before, after].map(side => side && sourceOf(side, id)), { graded } = LeporoCourses.experience((b || a)!);
-    const last = Math.max(a?.steps.length ?? 0, b?.steps.length ?? 0);
+    const add = (name: string, left?: Step, right?: Step) => {
+      if (JSON.stringify(left) === JSON.stringify(right)) return;
+      const sources = [left && sourceOf(before!, id, left), right && sourceOf(after!, id, right)];
+      changes.push({ lesson: id, title: (b || a)!.title, name, before: left, after: right, lessons: [a, b], sources });
+    };
     let number = 0;
-    for (let i = 0; i <= last; i++) {
-      const left = i < last ? a?.steps[i] : a?.held, right = i < last ? b?.steps[i] : b?.held, step = (right || left)!;
-      if (i < last && graded(step)) number++;
-      if (JSON.stringify(left) === JSON.stringify(right)) continue;
-      const name = i === last ? 'Independent check' : graded(step) ? 'Exercise ' + number : step.title || 'Method';
-      changes.push({ lesson: id, title: (b || a)!.title, name, before: left, after: right, sources });
+    for (let i = 0; i < Math.max(a?.steps.length ?? 0, b?.steps.length ?? 0); i++) {
+      const left = a?.steps[i], right = b?.steps[i], step = (right || left)!;
+      const graded = LeporoCourses.experience((right ? b : a)!, step).graded(step);
+      if (graded) number++;
+      add(graded ? 'Exercise ' + number : step.title || 'Method', left, right);
     }
+    add('Independent check', a?.held, b?.held);
+    for (let i = 0; i < Math.max(a?.reviews?.length ?? 0, b?.reviews?.length ?? 0); i++) add('Review ' + (i + 1), a?.reviews?.[i], b?.reviews?.[i]);
   }
   return changes;
 }
@@ -34,9 +38,9 @@ function ChangeView({ change }: { change: Change }) {
   return <article class="box change">
     <h3 class="head">{change.title}<i>/</i>{change.name}</h3>
     <div class="versions">
-      {change.before && <section aria-label="Before" class="before"><h4><Icon name="minus" /> Before</h4><Exercise step={change.before} other={change.after} old source={change.sources[0]} /></section>}
+      {change.before && <section aria-label="Before" class="before"><h4><Icon name="minus" /> Before</h4><Exercise step={change.before} lesson={change.lessons[0]} other={change.after} old source={change.sources[0]} /></section>}
       {change.after && <section aria-label="Proposed" class="after"><h4><Icon name="plus" /> {change.before ? 'Proposed' : 'New'}</h4>
-        <Exercise step={change.after} other={change.before} source={change.sources[1]} /></section>}
+        <Exercise step={change.after} lesson={change.lessons[1]} other={change.before} source={change.sources[1]} /></section>}
     </div>
   </article>;
 }

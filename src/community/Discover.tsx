@@ -33,12 +33,15 @@ export function CourseCard({ card }: { card: Tool & Partial<Card> }) {
   </a>;
 }
 
+const about: Record<string, string> = { 'Standard lesson': 'Examples, questions and a check.', Code: 'Write a function and run its tests.',
+  Video: 'Watch it or read the transcript.', '3D simulation': 'Launch a ball at a target.', 'Mixed lesson': 'Several of these in one sequence.' };
 /** What the reader brings with it. Each card opens a lesson that uses it. */
-const included = Object.values({ ...Object.fromEntries(Object.entries(LEPORO_LIBRARY.lessons).reverse().map(([id, lesson]) => {
-  const plugin = LeporoCourses.experience(lesson);
-  return [plugin.id, { id, name: plugin.name, stamp: lesson.stamp }];
-})) });
-const about: Record<string, string> = { 'Standard lesson': 'Examples, questions and a check.', Code: 'Write a function and run its tests.' };
+const included = Object.values({ ...Object.fromEntries(Object.entries(LEPORO_LIBRARY.lessons).reverse().flatMap(([id, lesson]) =>
+  // A mixed lesson brings its blocks too.
+  [undefined, ...(lesson.experience === 'mixed' ? [...lesson.steps, lesson.held] : [])].map(step => {
+    const plugin = LeporoCourses.experience(lesson, step);
+    return [plugin.id, { id, name: plugin.name, stamp: lesson.stamp }];
+  }))) }).sort((a, b) => Object.keys(about).indexOf(a.name) - Object.keys(about).indexOf(b.name));
 
 const verbs = {
   'pull-opened': 'opened a pull request', 'pull-merged': 'merged a pull request', discussion: 'started a discussion',

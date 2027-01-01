@@ -1,4 +1,4 @@
-import type { Copy, Shared, Step } from '../app/model';
+import type { Copy, Lesson, Media, Shared, Step } from '../app/model';
 
 export interface Person { login: string }
 export interface Me { person: Person | null; name?: string; write: boolean; local: boolean; signin: boolean }
@@ -37,7 +37,7 @@ export interface PullDetail {
 }
 export interface Move { course: string; title: string; repo: string; from?: string; to?: string }
 export interface Proposal { sha: string; lesson: string; step: number | 'held'; value: Step; title: string; body: string }
-export type { Copy, Shared, Step };
+export type { Copy, Lesson, Media, Shared, Step };
 
 export class Refused extends Error {
   constructor(public code: string, message: string) { super(message); }

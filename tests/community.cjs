@@ -37,7 +37,7 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
 
     // Discover. Without a server there are no accounts, and nothing pretends to be activity.
     const cards = page.locator('.card');
-    assert.equal(await cards.count(), 4);
+    assert.equal(await cards.count(), await page.evaluate(() => Object.keys(LEPORO_LIBRARY.courses).length));
     assert.equal(await page.getByRole('button', { name: 'Sign in' }).count(), 0);
     assert.equal(await page.getByRole('heading', { name: 'Activity' }).count(), 0);
     await page.fill('#search', 'spanish');
@@ -269,11 +269,84 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     await editor.getByText('Embedded file').waitFor();
     await editor.locator('.described').fill(clip.transcript);
     await attempt();
-    await editor.locator('video[controls]').waitFor();
+    await editor.locator('.lp-player').getByRole('button', { name: 'Play', exact: true }).waitFor();
     await editor.getByRole('button', { name: 'Save to my copy' }).click();
     await editor.getByText('Saved to your copy.').waitFor();
     await editor.getByRole('button', { name: 'Close' }).click();
     assert.deepEqual((await savedLab()).steps[0].media, [{ type: 'video', src: clip.src, transcript: clip.transcript }]);
+
+    // A mixed lesson shows every step in order. Its links and its checks survive an edit.
+    const mixed = await page.evaluate(() => LEPORO_LIBRARY.lessons['paired-angles']), picks = page.locator('.steps button');
+    const named = mixed.steps.map(step => ['text', 'video'].includes(step.type) ? step.title : 'Exercise');
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(root + 'community.html#courses/projectile-motion');
+      assert.equal(await picks.count(), mixed.steps.length);
+      for (const [i, step] of mixed.steps.entries()) {
+        assert((await picks.nth(i).getAttribute('aria-label')).startsWith(named[i]));
+        await picks.nth(i).click();
+        const text = await page.locator('.lesson .body').innerText();
+        assert(text.includes(step.body[0].replaceAll('`', '').replaceAll('**', '')));
+        for (const check of [mixed.held, ...mixed.reviews]) assert(!text.includes(check.body[0].replaceAll('`', '')));
+        if (step.type === 'trajectory') assert(text.includes(step.speed + ' m/s from ' + step.angle + '°, target ' + step.target + ' ± ' + step.tolerance + ' m'));
+        if (step.from) assert(text.includes('Uses the result of “' + mixed.steps.find(item => item.id === step.from).title + '”.'));
+        if (step.type === 'video') await page.locator('.lp-player').getByRole('button', { name: 'Play', exact: true }).waitFor();
+        await fit();
+      }
+    }
+    const flight = mixed.steps.findIndex(step => step.from), program = mixed.steps.findIndex(step => step.id), film = mixed.steps.findIndex(step => step.type === 'video');
+    const changed = structuredClone(mixed);
+    await page.evaluate(() => LeporoCourses.saveCopy(LeporoCourses.pack(LEPORO_LIBRARY, 'projectile-motion')));
+    await page.goto(root + 'community.html?copy=projectile-motion#lessons/paired-angles');
+    const edit = async i => { await picks.nth(i).click(); await page.locator('.exercise .edit').click(); };
+    const keepIt = async () => {
+      await editor.getByRole('button', { name: 'Save to my copy' }).click();
+      await editor.getByText('Saved to your copy.').waitFor();
+      await editor.getByRole('button', { name: 'Close' }).click();
+    };
+    await edit(film);
+    assert.equal(await editor.getByRole('button', { name: /Remove video|^Image$|^Video$/ }).count(), 0);
+    await editor.locator('.described').fill('Watch the two angles.');
+    await attempt();
+    await editor.locator('.lp-player').waitFor();
+    await keepIt();
+    changed.steps[film].media[0].transcript = 'Watch the two angles.';
+    await edit(program);
+    await editor.getByLabel('Expected result').first().fill('95');
+    await attempt();
+    await editor.getByRole('alert').filter({ hasText: 'angle of a launch' }).waitFor();
+    await editor.getByLabel('Input').first().fill('36');
+    await editor.getByLabel('Expected result').first().fill('54');
+    await attempt();
+    await keepIt();
+    changed.steps[program].cases[0] = { input: 36, expected: 54 };
+    await edit(flight);
+    await editor.locator('[name=speed]').fill('41');
+    await attempt();
+    assert.equal(await editor.locator('input:invalid').count(), 1);
+    await editor.locator('[name=speed]').fill('5');
+    await editor.locator('[name=target]').fill('160');
+    await attempt();
+    await editor.getByRole('alert').filter({ hasText: 'within reach' }).waitFor();
+    Object.assign(changed.steps[flight], { speed: 22, angle: 12, target: 43, tolerance: 2 });
+    for (const name of ['speed', 'angle', 'target', 'tolerance']) await editor.locator('[name=' + name + ']').fill(String(changed.steps[flight][name]));
+    await fit();
+    await attempt();
+    await keepIt();
+    const mine = () => page.evaluate(() => LeporoCourses.readCopy('projectile-motion').lessons['paired-angles']);
+    assert.deepEqual(await mine(), changed);
+    // A new step starts from the last one. Taking out a step that another one needs is refused.
+    await page.getByRole('button', { name: 'Add an exercise' }).click();
+    await page.fill('#question', 'Try the other side of the flag.');
+    await attempt();
+    await editor.getByRole('button', { name: 'Save to my copy' }).click();
+    await editor.waitFor({ state: 'detached' });
+    assert.equal((await mine()).steps.length, mixed.steps.length + 1);
+    await edit(program);
+    await editor.getByRole('button', { name: 'Remove exercise' }).click();
+    await editor.getByRole('alert').waitFor();
+    await editor.getByRole('button', { name: 'Close' }).click();
+    assert.equal((await mine()).steps.length, mixed.steps.length + 1);
 
     await page.goto(root + 'community.html?copy=missing#lessons/projection');
     await page.locator('h1', { hasText: 'Copy unavailable' }).waitFor();

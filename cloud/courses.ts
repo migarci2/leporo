@@ -23,7 +23,7 @@ function valid<T>(fn: () => T): T {
   catch { throw new Problem('invalid', 422, 'Check the lesson structure, choices and answer, then try again.'); }
 }
 
-const lessonFields = ['title', 'experience', 'languages', 'steps', 'held'];
+const lessonFields = ['title', 'experience', 'languages', 'steps', 'held', 'reviews'];
 
 export async function catalog(gh: GitHub, repo: string, commit: string) {
   const root = '/' + repoPath(repo) + '/' + sha(commit) + '/examples/';

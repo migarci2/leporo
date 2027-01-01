@@ -63,7 +63,7 @@ export function CourseView({ route, me, copy, portable }: {
       : <div class="wrap"><Waiting rows={5} /></div>}</>;
   }
   const people = info.data?.people.map(p => p.login) || [owner];
-  const practice = (key: string) => course.lessons[key].steps.filter(LeporoCourses.experience(course.lessons[key]).graded).length;
+  const practice = (key: string) => course.lessons[key].steps.filter(step => LeporoCourses.experience(course.lessons[key], step).graded(step)).length;
   const exercises = lessons.reduce((n, key) => n + practice(key), 0);
   const study = copy ? 'app.html?copy=' + id : repo === official ? 'app.html?course=' + id
     : 'app.html?' + new URLSearchParams({ repo, course: id, ...(loaded.data && { ref: loaded.data.sha }) });

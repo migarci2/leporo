@@ -35,7 +35,7 @@ const key = 'leporo.projection.preview.v1';
     assert.equal(await page.locator('.task').count(), 2);
     await page.getByRole('navigation', { name: 'Study' }).getByText('Courses').click();
     await page.locator('.row').first().waitFor();
-    assert.equal(await page.locator('.row').count(), 4);
+    assert.equal(await page.locator('.row').count(), await page.evaluate(() => Object.keys(LEPORO_LIBRARY.courses).length));
     const original = await page.evaluate(id => LeporoCourses.pack(LEPORO_LIBRARY, id), course);
     const item = original.lessons.projection;
     await page.locator('.row').first().click();

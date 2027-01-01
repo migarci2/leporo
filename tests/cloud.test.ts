@@ -203,7 +203,7 @@ test('discovery ignores a broken catalog, filters, sorts and keeps official cour
   const { fake, read } = await setup(t, true);
   fake.breakCatalog('ada/kitchen-maths');
   const { courses } = await read('/courses');
-  assert.equal(courses.length, 5);
+  assert.equal(courses.length, 6);
   assert.equal(courses[0].repo, home);
   assert.equal(courses[0].lessons, 2);
   assert.equal(courses[0].pulls, 1);
@@ -304,6 +304,24 @@ test('invalid exercises never open a pull, moved heads cannot be merged or revie
   assert.notEqual((await read(path)).head.sha, head.sha);
   await api(path + '/reviews', 'POST', { verdict: 'comment', sha: head.sha, body: 'Old version' }, 409);
   assert.equal((await read(linear)).sha, snapshot.sha);
+});
+
+test('a proposal to a mixed lesson keeps its plugins, its links and its reviews', async t => {
+  const { signIn, read } = await setup(t);
+  const { api } = await signIn('migarci2');
+  const path = repo + '/courses/projectile-motion', lesson = 'paired-angles';
+  const { sha, course } = await read(path), old = course.lessons[lesson];
+  const step = old.steps.findIndex((item: any) => item.from), launch = old.steps[step];
+  const input = { sha, lesson, step, title: 'Shorter flight', body: '' };
+  for (const change of [{ speed: 5 }, { from: 'missing' }, { experience: 'standard' }, { experience: 'ada/number-line' }]) {
+    await api(repo + '/proposals', 'POST', { ...input, value: { ...launch, ...change } }, 422);
+  }
+  const value = { ...launch, body: ['Launch it once more.'] };
+  const { number } = await api(repo + '/proposals', 'POST', { ...input, value }, 201);
+  const { head } = await read(repo + '/pulls/' + number);
+  const next = (await read('/repos/' + head.repo + '/courses/projectile-motion?ref=' + head.sha)).course.lessons[lesson];
+  assert.deepEqual(next, { ...old, steps: old.steps.with(step, value) });
+  assert.equal(next.reviews.length, 2);
 });
 
 test('publishing validates first, round trips the course and leaves existing repositories alone', async t => {

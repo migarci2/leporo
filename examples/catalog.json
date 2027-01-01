@@ -23,6 +23,12 @@
       "summary": "Read a Python slice, split a queue into batches and write a function to select the jobs you need.",
       "stamp": "code",
       "units": ["equal-parts", "slicing", "slice-lab"]
+    },
+    "projectile-motion": {
+      "title": "Projectile motion",
+      "summary": "Watch two paths to one flag, then write a function and test its prediction in a 3D launch.",
+      "stamp": "mathematics",
+      "units": ["launch-angles"]
     }
   },
   "units": {
@@ -60,6 +66,11 @@
       "title": "Slicing in code",
       "stamp": "code",
       "lessons": ["slice-lab"]
+    },
+    "launch-angles": {
+      "title": "Launch angles",
+      "stamp": "mathematics",
+      "lessons": ["paired-angles"]
     }
   },
   "lessons": {
@@ -71,6 +82,7 @@
     "scaling-recipes": {"stamp": "mathematics", "summary": "Adjust ingredient quantities when the number of guests changes."},
     "list-slices": {"stamp": "code", "summary": "Predict which jobs a printer keeps when you slice its queue."},
     "splitting-lists": {"stamp": "code", "summary": "Split a list of jobs between people without skipping or repeating a job."},
-    "slice-lab": {"stamp": "code", "summary": "Write and test a slice in Python or JavaScript, including the case where a batch is short."}
+    "slice-lab": {"stamp": "code", "summary": "Write and test a slice in Python or JavaScript, including the case where a batch is short."},
+    "paired-angles": {"stamp": "mathematics", "summary": "Find a second launch angle that lands a ball at the same distance."}
   }
 }

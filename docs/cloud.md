@@ -92,7 +92,7 @@ type Topic = { number: number; title: string; body: string; author: Person; open
 | `POST /api/repos/:owner/:name/fork` | `{ repo }`. Returns the existing fork if there is one. |
 | `GET /api/repos/:owner/:name/history` | `{ commits: { sha, title, author: Person, at, lessons: string[] }[] }`. Last 20 commits touching `examples/`. `lessons` are the lesson IDs whose JSON changed. |
 | `GET /api/repos/:owner/:name/pulls?state=open\|closed` | `{ pulls: Pull[] }` |
-| `GET /api/repos/:owner/:name/pulls/:n` | `{ pull: Pull, base: { repo, sha }, head: { repo, sha }, conversation: Comment[], mergeable: boolean \| null, canMerge: boolean }`. `base.sha` is the merge base. |
+| `GET /api/repos/:owner/:name/pulls/:n` | `{ pull: Pull, base: { repo, sha }, head: { repo, sha }, conversation: Comment[], mergeable: boolean \| null, canMerge: boolean, moves: Move[] \| null }`. `base.sha` is the merge base. `moves` lists every dependency that changes in any course of the repository, as `{ course, title, repo, from?, to? }`. It is null when its catalog can’t be read. |
 | `POST …/pulls/:n/comments` | Body `{ body }`. Answers `{ comment: Comment }` |
 | `POST …/pulls/:n/reviews` | Body `{ verdict: 'approve' \| 'changes' \| 'comment', body, sha }`. Reviews that exact commit. |
 | `POST …/pulls/:n/merge` | Body `{ sha }`. Squash merge. `conflict` when the head moved. |

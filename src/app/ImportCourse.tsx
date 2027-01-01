@@ -1,6 +1,6 @@
 import { Icon } from '../Icon';
 import { useEffect, useState } from 'preact/hooks';
-import { languageNames, lessonIds, type Copy } from './model';
+import { lessonFormat, lessonIds, type Copy } from './model';
 import { openRepo } from './github';
 
 const explain = (error: unknown) => error instanceof Error && error.constructor === Error
@@ -71,7 +71,8 @@ export function ImportCourse({ params }: { params: URLSearchParams }) {
       <p>{course.courses[course.course].summary}</p>
       <ol>{lessonIds(course).map(id => {
         const lesson = course.lessons[id];
-        return <li key={id}>{lesson.title}{lesson.languages && ' · ' + languageNames(lesson)}</li>;
+        const format = lessonFormat(lesson);
+        return <li key={id}>{lesson.title}{format && ' · ' + format}</li>;
       })}</ol>
       <button class="button primary" onClick={save}>Save to my library</button>
       {source && <a class="text-link" href={'app.html?changes=' + source.repo + '&course=' + course.course}>Pull requests <Icon name="right" /></a>}

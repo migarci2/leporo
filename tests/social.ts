@@ -39,7 +39,7 @@ const course = 'courses/linear-regression';
 
 try {
   const guest = await visitor();
-  assert.equal(await guest.locator('.card').count(), 6);
+  assert.equal(await guest.locator('.card').count(), 7);
   await guest.locator('.feed li').first().waitFor();
   await look(guest, 'discover');
 

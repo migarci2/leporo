@@ -1,10 +1,18 @@
 interface Entry { title: string; summary?: string; stamp?: string }
 type Language = keyof typeof import('../experiences/languages.json');
-type Media = { src: string; caption?: string } & (
+export type Media = { src: string; caption?: string } & (
   { type: 'image'; alt: string } | { type: 'video'; transcript: string }
 );
 export interface Step {
-  type: 'text' | 'example' | 'question' | 'code' | 'activity';
+  type: 'text' | 'example' | 'question' | 'code' | 'video' | 'trajectory' | 'activity';
+  /** In a mixed lesson, the plugin of this block. */
+  experience?: string;
+  id?: string;
+  from?: string;
+  speed?: number;
+  angle?: number;
+  target?: number;
+  tolerance?: number;
   title?: string;
   body: string[];
   media?: Media[];
@@ -18,15 +26,17 @@ export interface Step {
   solution?: string[];
 }
 export interface Lesson extends Entry {
-  /** A built-in experience, or the repository of a shared one such as ada/orbit. */
+  /** A built-in experience, `mixed`, or the repository of a shared one such as ada/orbit. */
   experience?: string;
   languages?: Language[];
   steps: Step[];
   held: Step;
+  reviews?: Step[];
 }
 interface Progress {
   at: number;
   check: boolean;
+  variant?: number;
   answers: Record<number, unknown>;
   reviewAt?: number;
   updatedAt?: number;
@@ -47,7 +57,10 @@ declare global {
   const LeporoCourses: {
     slug(value: unknown): value is string;
     languages: Record<Language, { name: string }>;
-    experience(lesson: Lesson): {
+    assessment(lesson: Lesson, variant?: number): Step;
+    nextVariant(lesson: Lesson, saved: Progress): number;
+    videoPlayer(media: Media): HTMLElement;
+    experience(lesson: Lesson, step?: Step): {
       id: string;
       name: string;
       graded(step: Step): boolean;
@@ -107,17 +120,28 @@ export function languageNames(lesson: Lesson) {
   return lesson.languages?.map(id => LeporoCourses.languages[id].name).join(' / ');
 }
 
+export function lessonFormat(lesson: Lesson) {
+  if (lesson.experience !== 'mixed') return languageNames(lesson);
+  const blocks = [...lesson.steps, lesson.held, ...(lesson.reviews ?? [])];
+  return [...new Set(blocks.map(step => {
+    if (step.experience === 'code') return languageNames(lesson);
+    if (step.experience === 'standard') return step.type === 'question' ? 'Questions' : 'Reading';
+    return LeporoCourses.experience(lesson, step).name;
+  }))].join(' · ');
+}
+
 export function schedule(data: Copy, local: boolean, now: number) {
   const lessons = lessonIds(data).map(id => {
     const lesson = data.lessons[id];
     let saved: Progress | null = null;
     try { saved = LeporoCourses.progress(lesson, id, local ? data.course : undefined); }
     catch { /* Storage is optional. The reader can run in memory. */ }
-    const plugin = LeporoCourses.experience(lesson);
-    const done = saved?.check && saved.at === 1;
-    const passed = !!done && plugin.correct(lesson.held, saved?.answers[0]);
-    const reviewAt = done ? saved?.reviewAt || 0 : Infinity;
-    const mode = done ? (reviewAt <= now ? 'review' : passed ? 'done' : 'missed')
+    const assessment = LeporoCourses.assessment(lesson, saved?.variant);
+    const plugin = LeporoCourses.experience(lesson, assessment);
+    const completed = saved?.check && saved.at === 1 ? saved : null;
+    const passed = !!completed && plugin.correct(assessment, completed.answers[0]);
+    const reviewAt = completed ? completed.reviewAt || 0 : saved?.variant ? 0 : Infinity;
+    const mode = reviewAt <= now ? 'review' : completed ? (passed ? 'done' : 'missed')
       : saved?.check || saved?.at === lesson.steps.length ? 'check'
       : saved ? 'resume' : 'learn';
     const action = mode === 'review' ? '&review=1' : mode === 'check' ? '&check=1' : '';
@@ -126,8 +150,14 @@ export function schedule(data: Copy, local: boolean, now: number) {
       mode === 'missed' ? 'Try again ' + date(reviewAt) : mode === 'done' ? 'Review ' + date(reviewAt) :
       mode === 'review' ? 'Review due' : mode === 'check' ? 'Independent check' : 'New';
     const remaining = mode === 'learn' ? lesson.steps.length : mode === 'resume' ? lesson.steps.length - saved!.at : 1;
-    const languages = languageNames(lesson);
-    return { id, title: lesson.title, experience: plugin.name, languages, label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
+    let task = plugin;
+    if (mode === 'learn' || mode === 'resume') task = LeporoCourses.experience(lesson);
+    if (mode === 'review' && completed) {
+      const variant = LeporoCourses.nextVariant(lesson, completed);
+      task = LeporoCourses.experience(lesson, LeporoCourses.assessment(lesson, variant));
+    }
+    return { id, title: lesson.title, experience: task.id === 'standard' || task.id === 'mixed' ? '' : task.name, format: lessonFormat(lesson),
+      label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
   });
   const firstReview = lessons.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
   const next = firstReview.reviewAt <= now ? firstReview :

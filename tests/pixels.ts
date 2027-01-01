@@ -10,22 +10,24 @@ for (const [name, rows] of Object.entries(art)) assert.match(rows, /^[.#]{9}(\|[
 const fake = await startFakeGitHub({ seed: true });
 const server = await startServer({ port: 0, env: fake.env });
 const browser = await chromium.launch({ channel: 'chrome' });
-const pages = ['index.html', 'manifesto.html', 'web.html', 'identity.html', 'lesson.html', 'lesson.html?lesson=slice-lab',
+const pages = ['index.html', 'manifesto.html', 'web.html', 'identity.html', 'lesson.html', 'lesson.html?lesson=slice-lab', 'lesson.html?lesson=paired-angles',
   'app.html', 'app.html?courses', 'app.html?course=python-lists', 'app.html?reviews', 'app.html?plan', 'app.html?graph',
   'community.html', 'community.html#experiences', 'community.html#experiences/lin/orbit', 'community.html#courses/linear-regression',
-  'community.html#courses/linear-regression/projection', 'community.html#courses/linear-regression/pulls/1', 'community.html#@ada'];
+  'community.html#courses/linear-regression/projection', 'community.html#courses/projectile-motion', 'community.html#courses/linear-regression/pulls/1', 'community.html#@ada'];
 
 const inspect = () => {
   const wrong: string[] = [], whole = (n: number) => Math.abs(n - Math.round(n)) < .01;
   for (const el of document.querySelectorAll<SVGSVGElement | HTMLImageElement>('svg, img')) {
     const { width, height } = el.getBoundingClientRect();
-    if (!width || !height || el.closest('figure, .plot, .machine')) continue;
+    if (!width || !height || !el.classList.contains('icon') && el.closest('figure, .plot, .machine')) continue;
     if (el instanceof HTMLImageElement) {
       // Chrome gives a picture without a size 300 × 150 dots of room. Only the grid of the file counts.
       const grid = /wordmark/.test(el.src) ? 72 : /leporo/.test(el.src) ? 101 : /hare/.test(el.src) ? 16 : /meadow/.test(el.src) ? 152 : /art\//.test(el.src) ? 26 : 0;
       if (grid && !whole(width / grid)) wrong.push(el.src + ' at ' + width / grid);
     } else if (el.classList.contains('icon')) {
-      if (width !== 18 || height !== 18 || el.getAttribute('viewBox') !== '0 0 9 9') wrong.push(el.getAttribute('class') + ' at ' + width + ' × ' + height);
+      // Only the button over a video shows its icon at twice the size.
+      const size = el.closest('.lp-cover') ? 36 : 18;
+      if (width !== size || height !== size || el.getAttribute('viewBox') !== '0 0 9 9') wrong.push(el.getAttribute('class') + ' at ' + width + ' × ' + height);
     } else if (!whole(el.getScreenCTM()!.a) && !whole(el.getScreenCTM()!.a * 3)) wrong.push('svg ' + (el.id || el.getAttribute('class')) + ' at ' + el.getScreenCTM()!.a);
   }
   const sign = document.body.innerText.match(/.{0,20}[←↑↓↗✓✗].{0,20}|.{0,20}→$/m);

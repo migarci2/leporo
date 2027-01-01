@@ -1,6 +1,6 @@
 import { Icon } from '../Icon';
 import { useState } from 'preact/hooks';
-import { freeId, languageNames, type Copy } from './model';
+import { freeId, lessonFormat, type Copy } from './model';
 
 const newId = (title: string) => freeId(title, id => id in LEPORO_LIBRARY.courses || localStorage.getItem(LeporoCourses.key(id)) !== null);
 
@@ -54,9 +54,9 @@ export function CourseEditor({ data }: { data?: Copy }) {
   }
   function label(id: string) {
     const unit = source.units[id], count = unit.lessons.length;
-    const languages = new Set(unit.lessons.map(key => languageNames(source.lessons[key])).filter(Boolean));
+    const formats = new Set(unit.lessons.map(key => lessonFormat(source.lessons[key])).filter(Boolean));
     return <span class="unit-label">{unit.title}<small>{count} {count === 1 ? 'lesson' : 'lessons'}
-      {languages.size > 0 && ' · ' + [...languages].join(', ')}</small></span>;
+      {formats.size > 0 && ' · ' + [...formats].join(', ')}</small></span>;
   }
   return <form class="course-editor" onSubmit={event => { event.preventDefault(); save(); }}>
     <h1>{original ? 'Edit course' : 'New course'}</h1>
