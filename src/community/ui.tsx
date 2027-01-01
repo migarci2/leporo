@@ -70,7 +70,7 @@ export function Sure({ label, title, run, class: name, disabled }: { label: stri
 export function Top({ me, path, children }: { me?: Me | null; path?: ComponentChildren; children?: ComponentChildren }) {
   return <header class="top">
     <nav aria-label="Main">
-      <a href="index.html" class="brand"><img src="brand/leporo.svg" width="101" height="28" alt="Leporo" /></a>
+      <a href="index.html" class="brand"><img src="brand/leporo.svg" width="120" height="37" alt="Leporo" /></a>
       <span class="crumbs"><a href="#">Community</a>{path}</span>
       <a class="mine" href="app.html?courses" aria-label="My courses"><Icon name="book" /><span>My courses</span></a>
       <Account me={me} />

@@ -32,7 +32,7 @@
   gap: 1.65rem; min-height: 70px; font-size: .95rem; font-weight: var(--lp-weight-semibold);
 }
 .app-head a, .switcher summary { min-height: 44px; display: flex; align-items: center }
-.brand { flex: none; padding-bottom: 4px }
+.brand { flex: none; padding-bottom: 7px }
 .switcher { position: relative; min-width: 0; width: min(100%, 13.5rem) }
 .switcher summary { gap: .65rem; list-style: none }
 .switcher summary span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -322,7 +322,8 @@ label.subject { cursor: pointer; touch-action: manipulation }
   .task .kind { gap: .35rem; font-size: .83rem }
   .button-row { gap: .4rem .8rem }
   .task .button span { display: none }
-  .app-head .band { gap: .7rem }
+  .app-head .band { gap: .5rem }
+  .switcher summary { gap: .4rem }
   .goals { grid-template-columns: repeat(3, 1fr) }
   .course-row .stamp { display: none }
   .week b { min-width: 25px }

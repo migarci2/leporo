@@ -15,7 +15,8 @@ from .repository import _call, github_repo
 PAGES = ("index", "app", "lesson", "community", "identity", "manifesto", "web")
 # Keep local study files, credentials, work in progress and the Git checkout out of the web root.
 ASSETS = {
-    "brand": "tokens.css favicon.svg app-icon-192.png wordmark.svg leporo.svg hare.svg hare-16.svg share.png community.png",
+    "brand": ("tokens.css favicon.svg favicon-16.png favicon-32.png app-icon-192.png "
+              "wordmark.svg leporo.svg hare.svg hare-16.svg share.png community.png"),
     "brand/fonts": "dm-sans.woff2 jersey-10.woff2 dm-sans-OFL.txt jersey-10-OFL.txt",
     "brand/art": "languages.svg mathematics.svg code.svg hares.svg meadow.svg",
     "site": ("style.css method.css community.css manifesto.css app.css setup.js hare.js burrow.js atlas.js "

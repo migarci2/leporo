@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finding a fraction of a quantity · Leporo</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIgdmlld0JveD0iMCAwIDE2IDE2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxlcG9ybyI+PHN0eWxlPkBtZWRpYShwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXsuaW5re2ZpbGw6I2ZmZn19PC9zdHlsZT48cGF0aCBjbGFzcz0iaW5rIiBmaWxsPSIjMTcxNzE3IiBkPSJNOSAwaDF2MUg5Wk04IDFoMXYxSDhaTTEwIDFoMXYxSDEwWk04IDJoMXYxSDhaTTEwIDJoMXYxSDEwWk04IDNoMXYxSDhaTTExIDNoMnYxSDExWk05IDRoNXYxSDlaTTkgNWgzdjFIOVpNMTMgNWgydjFIMTNaTTggNmg3djFIOFpNNSA3aDl2MUg1Wk0zIDhoMTB2MUgzWk0yIDloMTF2MUgyWk0xIDEwaDEydjFIMVpNMSAxMWgxMnYxSDFaTTEgMTJoMTF2MUgxWk0xIDEzaDExdjFIMVpNMiAxNGg2djFIMlpNMTAgMTRoMnYxSDEwWk0zIDE1aDEwdjFIM1oiLz48cGF0aCBmaWxsPSIjZWM2MzUyIiBkPSJNOSAxaDF2MUg5Wk05IDJoMXYxSDlaTTkgM2gydjFIOVoiLz48L3N2Zz4K" type="image/svg+xml">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIgdmlld0JveD0iMCAwIDE4IDE4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxlcG9ybyI+CiAgPHN0eWxlPkBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsgLmluayB7IGZpbGw6ICNmZmYgfSAucGFwZXIgeyBmaWxsOiAjMTcxNzE3IH0gfTwvc3R5bGU+CiAgPHBhdGggY2xhc3M9InBhcGVyIiBmaWxsPSIjZmZmIiBkPSJNMiAwSDE2VjFIMTdWMkgxOFYxNkgxN1YxN0gxNlYxOEgyVjE3SDFWMTZIMFYySDFWMUgyWiIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMzc1IDEuMTI1KSI+PHBhdGggY2xhc3M9ImluayIgZmlsbD0iIzE3MTcxNyIgZD0iTTkgMGgxdjFIOVpNOCAxaDF2MUg4Wk0xMCAxaDF2MUgxMFpNOCAyaDF2MUg4Wk0xMCAyaDF2MUgxMFpNOCAzaDF2MUg4Wk0xMSAzaDJ2MUgxMVpNOSA0aDV2MUg5Wk05IDVoM3YxSDlaTTEzIDVoMnYxSDEzWk04IDZoN3YxSDhaTTUgN2g5djFINVpNMyA4aDEwdjFIM1pNMiA5aDExdjFIMlpNMSAxMGgxMnYxSDFaTTEgMTFoMTJ2MUgxWk0xIDEyaDExdjFIMVpNMSAxM2gxMXYxSDFaTTIgMTRoNnYxSDJaTTEwIDE0aDJ2MUgxMFpNMyAxNWgxMHYxSDNaIi8+PHBhdGggZmlsbD0iI2VjNjM1MiIgZD0iTTkgMWgxdjFIOVpNOSAyaDF2MUg5Wk05IDNoMnYxSDlaIi8+PC9nPgo8L3N2Zz4K" type="image/svg+xml">
   <style>/* Leporo · light reading surface */
 @font-face {
   font-family: "Jersey 10";
@@ -103,7 +103,7 @@ td,th{padding:.35em .8em;border:1px solid var(--lp-control);text-align:left}
 .verdict{font:var(--lp-weight-bold) 16px/1.45 var(--lp-ui);margin:16px 0 8px}
 [hidden]{display:none!important}
 #pause{margin-top:48px}
-#pause svg{display:block;width:202px;max-width:100%;margin-bottom:30px}
+#pause svg{display:block;width:240px;max-width:100%;margin-bottom:30px}
 #pause p{margin-top:12px}
 .plain{font:var(--lp-weight-medium) 15px/1.4 var(--lp-ui);text-decoration:underline;text-underline-offset:3px;color:var(--lp-muted)}
 a.plain{display:inline-flex;align-items:center;gap:6px;margin-top:12px}
@@ -264,7 +264,16 @@ main:has(#reader:is([data-experience=code],[data-experience=mixed])){max-width:1
 <body>
 <main>
 <div id="pause" hidden>
-<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" viewBox="0 0 101 28" role="img" aria-label="Leporo"><g transform="scale(1.5)"><path fill="#171717" d="M9 0h1v1H9ZM8 1h1v1H8ZM10 1h1v1H10ZM8 2h1v1H8ZM10 2h1v1H10ZM8 3h1v1H8ZM11 3h2v1H11ZM9 4h5v1H9ZM9 5h3v1H9ZM13 5h2v1H13ZM8 6h7v1H8ZM5 7h9v1H5ZM3 8h10v1H3ZM2 9h11v1H2ZM1 10h12v1H1ZM1 11h12v1H1ZM1 12h11v1H1ZM1 13h11v1H1ZM2 14h6v1H2ZM10 14h2v1H10ZM3 15h10v1H3Z"/><path fill="#ec6352" d="M9 1h1v1H9ZM9 2h1v1H9ZM9 3h2v1H9Z"/></g><path fill="#171717" transform="translate(29 8)" d="M0 0h4v1H0ZM0 1h4v1H0ZM0 2h4v1H0ZM0 3h4v1H0ZM0 4h4v1H0ZM8 4h8v1H8ZM20 4h10v1H20ZM36 4h8v1H36ZM48 4h4v1H48ZM54 4h4v1H54ZM62 4h8v1H62ZM0 5h4v1H0ZM8 5h8v1H8ZM20 5h10v1H20ZM36 5h8v1H36ZM48 5h4v1H48ZM54 5h4v1H54ZM62 5h8v1H62ZM0 6h4v1H0ZM6 6h4v1H6ZM14 6h4v1H14ZM20 6h4v1H20ZM28 6h4v1H28ZM34 6h4v1H34ZM42 6h4v1H42ZM48 6h6v1H48ZM60 6h4v1H60ZM68 6h4v1H68ZM0 7h4v1H0ZM6 7h4v1H6ZM14 7h4v1H14ZM20 7h4v1H20ZM28 7h4v1H28ZM34 7h4v1H34ZM42 7h4v1H42ZM48 7h6v1H48ZM60 7h4v1H60ZM68 7h4v1H68ZM0 8h4v1H0ZM6 8h12v1H6ZM20 8h4v1H20ZM28 8h4v1H28ZM34 8h4v1H34ZM42 8h4v1H42ZM48 8h4v1H48ZM60 8h4v1H60ZM68 8h4v1H68ZM0 9h4v1H0ZM6 9h12v1H6ZM20 9h4v1H20ZM28 9h4v1H28ZM34 9h4v1H34ZM42 9h4v1H42ZM48 9h4v1H48ZM60 9h4v1H60ZM68 9h4v1H68ZM0 10h4v1H0ZM6 10h4v1H6ZM20 10h4v1H20ZM28 10h4v1H28ZM34 10h4v1H34ZM42 10h4v1H42ZM48 10h4v1H48ZM60 10h4v1H60ZM68 10h4v1H68ZM0 11h4v1H0ZM6 11h4v1H6ZM20 11h4v1H20ZM28 11h4v1H28ZM34 11h4v1H34ZM42 11h4v1H42ZM48 11h4v1H48ZM60 11h4v1H60ZM68 11h4v1H68ZM0 12h4v1H0ZM6 12h4v1H6ZM14 12h4v1H14ZM20 12h4v1H20ZM28 12h4v1H28ZM34 12h4v1H34ZM42 12h4v1H42ZM48 12h4v1H48ZM60 12h4v1H60ZM68 12h4v1H68ZM0 13h4v1H0ZM6 13h4v1H6ZM14 13h4v1H14ZM20 13h4v1H20ZM28 13h4v1H28ZM34 13h4v1H34ZM42 13h4v1H42ZM48 13h4v1H48ZM60 13h4v1H60ZM68 13h4v1H68ZM0 14h4v1H0ZM8 14h8v1H8ZM20 14h10v1H20ZM36 14h8v1H36ZM48 14h4v1H48ZM62 14h8v1H62ZM0 15h4v1H0ZM8 15h8v1H8ZM20 15h10v1H20ZM36 15h8v1H36ZM48 15h4v1H48ZM62 15h8v1H62ZM20 16h4v1H20ZM20 17h4v1H20ZM20 18h4v1H20ZM20 19h4v1H20Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" viewBox="0 0 120 37" role="img" aria-label="Leporo">
+  <g transform="translate(-2 0) scale(2)"><path fill="#171717" d="M9 0h1v1H9ZM8 1h1v1H8ZM10 1h1v1H10ZM8 2h1v1H8ZM10 2h1v1H10ZM8 3h1v1H8ZM11 3h2v1H11ZM9 4h5v1H9ZM9 5h3v1H9ZM13 5h2v1H13ZM8 6h7v1H8ZM5 7h9v1H5ZM3 8h10v1H3ZM2 9h11v1H2ZM1 10h12v1H1ZM1 11h12v1H1ZM1 12h11v1H1ZM1 13h11v1H1ZM2 14h6v1H2ZM10 14h2v1H10ZM3 15h10v1H3Z"/><path fill="#ec6352" d="M9 1h1v1H9ZM9 2h1v1H9ZM9 3h2v1H9Z"/></g>
+  <path transform="translate(36 13)" fill="#171717" fill-rule="evenodd" d="
+    M0 0H4V19H0Z
+    M9 4H19V6H21V13H11V16H20V18H18V19H9V17H7V6H9Z M11 7V10H17V7Z
+    M24 4H36V6H38V17H36V19H28V24H24Z M28 7V16H34V7Z
+    M43 4H53V6H55V17H53V19H43V17H41V6H43Z M45 7V16H51V7Z
+    M58 4H62V6H64V4H68V8H64V10H62V19H58Z
+    M72 4H82V6H84V17H82V19H72V17H70V6H72Z M74 7V16H80V7Z"/>
+</svg>
 
 <h1 id="paused-title"></h1>
 <p class="note" id="position"></p>

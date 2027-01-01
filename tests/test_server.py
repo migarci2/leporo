@@ -45,6 +45,7 @@ class ReaderCLI(unittest.TestCase):
                      "site/web.css", "site/web.js", "site/leporo-chrome.zip",
                      "site/courses.js", "site/style.css", "site/app.css", "brand/tokens.css",
                      "brand/fonts/dm-sans.woff2", "brand/fonts/jersey-10.woff2", "brand/favicon.svg",
+                     "brand/favicon-16.png", "brand/favicon-32.png", "brand/leporo.svg", "brand/wordmark.svg",
                      "brand/art/mathematics.svg", "brand/art/meadow.svg", "site/hare.js"):
             self.assertEqual((self.output / name).read_bytes(), (ROOT / name).read_bytes(), name)
         with ZipFile(self.output / "site/leporo-chrome.zip") as extension:
@@ -54,8 +55,10 @@ class ReaderCLI(unittest.TestCase):
             self.assertEqual(set(manifest["permissions"]), {"activeTab", "scripting", "sidePanel", "storage"})
             self.assertNotIn("host_permissions", manifest)
             self.assertNotIn("content_scripts", manifest)
+            for path in (*manifest["icons"].values(), "brand/leporo.svg", "brand/hare.svg"):
+                self.assertEqual(extension.read(path), (self.output / path).read_bytes(), path)
             for path in (manifest["side_panel"]["default_path"], manifest["background"]["service_worker"],
-                         *manifest["icons"].values(), "panel.js", "panel.css", "LICENSE", "NOTICE.md",
+                         "panel.js", "panel.css", "LICENSE", "NOTICE.md",
                          "preact-LICENSE.txt", "brand/fonts/jersey-10-OFL.txt", "brand/fonts/dm-sans-OFL.txt"):
                 self.assertIn(path, extension.namelist())
         self.assertIn('data-portable', (self.output / "community.html").read_text())

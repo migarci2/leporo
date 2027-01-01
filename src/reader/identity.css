@@ -18,4 +18,4 @@ nav{padding:0 0 max(3rem,env(safe-area-inset-bottom));gap:26px;font-size:16px}
 #progress svg{display:block;width:80px}
 #icons{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:22px;max-width:620px}
 #icons li{display:flex}
-@media(max-width:600px){h1{padding:60px 0;gap:20px}h1 img:first-child{width:128px}h1 img:last-child{width:216px}section{gap:28px;padding:36px 0}#progress{gap:4vw}#progress svg{width:48px}section img{max-width:78px}section .lockup{max-width:100%}small{font-size:14px}}
+@media(max-width:600px){h1{padding:60px 0;gap:20px}h1 img:first-child{width:128px}h1 img:last-child{width:252px}section{gap:28px;padding:36px 0}#progress{gap:4vw}#progress svg{width:48px}section img{max-width:78px}section .lockup{max-width:240px}small{font-size:14px}}

@@ -23,7 +23,7 @@ aside > section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top:
 .top { border-bottom: 1px solid var(--lp-line) }
 .top > nav { width: min(100%, 76rem); margin: 0 auto; padding-inline: var(--pad) }
 .top > nav:first-child { display: flex; align-items: center; gap: 1.2rem; min-height: 70px; font-weight: var(--lp-weight-semibold) }
-.brand { flex: none; padding-bottom: 4px }
+.brand { flex: none; padding-bottom: 7px }
 .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .55rem; min-width: 0 }
 .top .crumbs { flex: 1; flex-wrap: nowrap; white-space: nowrap; color: var(--lp-muted) }
 .top .crumbs::before { content: ""; height: 22px; border-left: 1px solid var(--lp-line); margin-right: .65rem }

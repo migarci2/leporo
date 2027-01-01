@@ -1,3 +1,4 @@
+.navigation img { margin-bottom: 7px }
 main { width: min(100% - 2.5rem, 36rem); margin: 0 auto 5rem; text-align: left; text-wrap: pretty }
 header { margin: clamp(2rem, 4vw, 3.75rem) 0 1.65rem; text-align: center }
 h1, h2 { font: 400 min(11.5vw, 4.25rem)/1 var(--lp-display); margin: 0; text-wrap: balance }

@@ -22,7 +22,7 @@ const inspect = () => {
     if (!width || !height || !el.classList.contains('icon') && el.closest('figure, .plot, .machine')) continue;
     if (el instanceof HTMLImageElement) {
       // Chrome gives a picture without a size 300 × 150 dots of room. Only the grid of the file counts.
-      const grid = /wordmark/.test(el.src) ? 72 : /leporo/.test(el.src) ? 101 : /hare/.test(el.src) ? 16 : /meadow/.test(el.src) ? 152 : /art\//.test(el.src) ? 26 : 0;
+      const grid = /wordmark/.test(el.src) ? 84 : /leporo\.svg/.test(el.src) ? 120 : /hare/.test(el.src) ? 16 : /meadow/.test(el.src) ? 152 : /art\//.test(el.src) ? 26 : 0;
       if (grid && !whole(width / grid)) wrong.push(el.src + ' at ' + width / grid);
     } else if (el.classList.contains('icon')) {
       // Only the button over a video shows its icon at twice the size.

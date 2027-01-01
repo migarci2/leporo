@@ -12,10 +12,10 @@ Keep the hare, lettering and actions on a single centre line. Use dark ink on wh
 
 | Asset | Use |
 | --- | --- |
-| [Hare](brand/hare.svg) | Place the seated hare above the lettering. Scale the 16 × 16 grid by whole numbers. [Small stamps](brand/hare-16.svg) use the same silhouette. |
-| [Wordmark](brand/wordmark.svg) | Hand-drawn 72 × 20 lettering. On the cover, place it below the hare. |
-| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the 101 × 28 logo where space is limited, at its own size or a whole multiple. |
-| [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
+| [Hare](brand/hare.svg) | Always reuse this seated hare, including its coral ear, eye and paw gap, in the logo, icons and [small stamps](brand/hare-16.svg). Scale the 16 × 16 grid by whole numbers where possible. |
+| [Wordmark](brand/wordmark.svg) | Hand-drawn 84 × 24 lettering. On the cover, place it below the hare. |
+| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the 120 × 37 logo in headers, at its own size or a whole multiple. The hare sits on the letters’ baseline at twice its native size. |
+| [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. Keep the white backing on the toolbar PNGs so the hare stays visible on any theme. |
 | [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
 | [Animated hare](site/hare.js) | Reuse the same poses for running, jumping, resting and looking up at the map. |
 | [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. Course pages keep a repository’s structure in Leporo’s own ink, type and icons. Every account is a hare, and a login always gives the same one. The black hare marks the next lesson. |

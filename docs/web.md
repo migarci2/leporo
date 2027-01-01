@@ -49,7 +49,7 @@ Keep the JSON quotes intact. HTML entities such as `&quot;` would make the block
 
 ## Test a published page
 
-1. [Download the extension](../site/leporo-chrome.zip) and unzip it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
+1. [Download the extension](../site/leporo-chrome.zip) and unzip it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. To update the panel and toolbar icon, replace the files in the same folder and click **Reload** on Leporo.
 2. Visit the article over HTTP or HTTPS and click the Leporo icon. Check the titles, summaries and prerequisites in the panel. If the declaration is missing, inspect the published HTML for a stripped tag, duplicate blocks or escaped quotes.
 3. Check **Send to**. Use **Local** for `leporo serve`, **Web** for the [public app](https://migarci2.github.io/leporo/app.html?graph) or **My own installation** for another trusted HTTPS site or loopback address. Leave the panel open and choose **Review in Leporo**.
 4. Check the source, concepts and prerequisites. **Edit draft** lets you change IDs and links. **Save to graph** adds the reading without marking a lesson or check as passed. Visit a concept to see the articles and active lessons that use its ID.
