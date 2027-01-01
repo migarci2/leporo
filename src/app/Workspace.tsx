@@ -48,7 +48,7 @@ export function Header({ tab, courses, selected }: {
   }, []);
   return <header class="app-head">
     <div class="band">
-      <a href="index.html" class="brand"><img src="brand/leporo.svg" alt="Leporo" width="111" height="31" /></a>
+      <a href="index.html" class="brand"><img src="brand/leporo.svg" alt="Leporo" width="120" height="37" /></a>
       <details class="switcher" ref={menu}>
         <summary><span>{selected ? nameOf(selected) : 'All courses'}</span><Icon name="arrow" /></summary>
         <div class="menu">

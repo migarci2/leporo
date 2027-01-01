@@ -184,7 +184,7 @@ function Panel() {
   }, []);
   return <>
     <header>
-      <img src="brand/leporo.svg" alt="Leporo" width="103" />
+      <img src="brand/leporo.svg" alt="Leporo" width="120" height="37" />
       <a href={address + '?graph'} target="_blank" rel="noopener">My graph ↗</a>
     </header>
     {page?.url ? <Capture page={page} address={address} key={page.at} /> :

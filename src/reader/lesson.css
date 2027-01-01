@@ -51,7 +51,7 @@ td,th{padding:.35em .8em;border:1px solid var(--lp-control);text-align:left}
 .verdict{font:var(--lp-weight-bold) 16px/1.45 var(--lp-ui);margin:16px 0 8px}
 [hidden]{display:none!important}
 #pause{margin-top:48px}
-#pause svg{display:block;width:202px;max-width:100%;margin-bottom:30px}
+#pause svg{display:block;width:240px;max-width:100%;margin-bottom:30px}
 #pause p{margin-top:12px}
 .plain{font:var(--lp-weight-medium) 15px/1.4 var(--lp-ui);text-decoration:underline;text-underline-offset:3px;color:var(--lp-muted)}
 a.plain{display:inline-flex;align-items:center;gap:6px;margin-top:12px}

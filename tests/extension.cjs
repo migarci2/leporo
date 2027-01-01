@@ -56,6 +56,23 @@ async function panelClient(browser, id) {
     const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const manifest = await worker.evaluate(() => chrome.runtime.getManifest());
     assert(!manifest.host_permissions && !manifest.content_scripts);
+    // Toolbar PNGs must carry both the silhouette and its backing on any browser theme.
+    for (const size of [16, 32]) {
+      const { width, height, ink, paper, coral } = await worker.evaluate(async size => {
+        const { action, icons } = chrome.runtime.getManifest();
+        const response = await fetch(chrome.runtime.getURL((action.default_icon || icons)[size]));
+        const icon = await createImageBitmap(await response.blob());
+        const ctx = new OffscreenCanvas(size, size).getContext('2d');
+        ctx.drawImage(icon, 0, 0);
+        const pixels = ctx.getImageData(0, 0, size, size).data;
+        const count = (...rgba) => pixels.filter((_, i) => i % 4 === 0 && rgba.every((v, j) => pixels[i + j] === v)).length;
+        return { width: icon.width, height: icon.height, ink: count(23, 23, 23, 255),
+          paper: count(255, 255, 255, 255), coral: count(236, 99, 82, 255) };
+      }, size);
+      assert.equal(width, size);
+      assert.equal(height, size);
+      assert(ink > size * size / 4 && paper > size * size / 4 && coral > 0);
+    }
     const errors = [], sent = [], local = 'http://127.0.0.1:4317/', web = 'https://study.test/leporo/';
     context.on('weberror', err => errors.push(err.error().message));
     await context.route(/^https?:/, async route => {
