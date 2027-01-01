@@ -1,5 +1,6 @@
 """Use the same catalog, practice questions and data-only packs as Community."""
 
+from itertools import zip_longest
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ from examples import check
 from .repository import _call
 
 FORMAT = "leporo-course/1"
-META = ("title", "stamp", "summary")
+META = ("title", "stamp", "summary", "experience", "languages")
 
 
 def local(path):
@@ -38,6 +39,16 @@ def validate(root, write=False):
 
 def pick(item, fields):
     return {k: item[k] for k in fields if k in item}
+
+
+def changed_fields(left, right):
+    # In Python 1 == True, but changing a test case's result type matters.
+    changed = left.keys() ^ right.keys()
+    for key in left.keys() & right.keys():
+        a, b = left[key], right[key]
+        if a != b or (key == "cases" and json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True)):
+            changed.add(key)
+    return sorted(changed)
 
 
 def pack(library, key):
@@ -102,7 +113,9 @@ def transfer(args, root):
 def edited_text(raw, slot, old, draft):
     # Find this one step with the JSON decoder to preserve the rest of the file byte for byte.
     source = check.parse(raw)
-    if "steps" not in source or source["steps"][slot] != old:
+    steps = source.get("steps") if isinstance(source, dict) else None
+    if (not isinstance(steps, list) or slot >= len(steps) or
+            not isinstance(steps[slot], dict) or changed_fields(steps[slot], old)):
         raise ValueError("Check the lesson file and retry with the current exercise.")
     decoder = json.JSONDecoder()
     cursor = 0
@@ -129,22 +142,29 @@ def edited_text(raw, slot, old, draft):
 
 
 def apply_exercise(args, root):
-    if args.source == Path("-"):
-        draft = check.parse(sys.stdin.buffer.read(2_000_001).decode("utf-8"))
-    else:
-        draft = check.read(local(args.source))
-    if not isinstance(draft, dict) or draft.get("type") != "question":
-        raise ValueError("Provide one Community question, including choices, answer and solution.")
     library = validate(root)
     lesson = library["lessons"].get(args.id)
     if lesson is None:
         raise ValueError("Unknown lesson ID.")
-    positions = [i for i, step in enumerate(lesson["steps"]) if step["type"] == "question"]
+    positions = [i for i, step in enumerate(lesson["steps"]) if step["type"] in check.EXERCISES]
+    if not 1 <= args.number <= len(positions):
+        raise ValueError(f"Choose a practice exercise from 1 to {len(positions)}.")
     slot = positions[args.number - 1]
     old = lesson["steps"][slot]
+    if args.source == Path("-"):
+        draft = check.parse(sys.stdin.buffer.read(2_000_001).decode("utf-8"))
+    else:
+        draft = check.read(local(args.source))
+    if not isinstance(draft, dict) or draft.get("type") != old["type"]:
+        raise ValueError(f"Provide one exercise of type {old['type']}.")
+    for field in ("experience", "id", "from"):
+        if field in old:
+            draft.setdefault(field, old[field])
+        if field in draft and (field not in old or draft[field] != old[field]):
+            raise ValueError(f"Edit the lesson to change the block's {field}.")
     lesson["steps"][slot] = draft
     check.validate_library(library)
-    fields = sorted(k for k in draft.keys() | old.keys() if old.get(k) != draft.get(k))
+    fields = changed_fields(old, draft)
     path = local(root / "examples" / f"{args.id}.json")
     raw = path.read_bytes().decode("utf-8")
     text = edited_text(raw, slot, old, draft)
@@ -198,15 +218,13 @@ def diff(args, root, after):
     for group in check.GROUPS:
         for key in sorted(before[group].keys() | after[group].keys()):
             old, new = before[group].get(key), after[group].get(key)
-            if old == new:
-                continue
             item = {"kind": group[:-1], "id": key}
             if not old or not new:
                 changes.append(dict(item, change="added" if new else "removed", title=(new or old)["title"]))
                 continue
 
             def compare(left, right, **location):
-                fields = sorted(k for k in left.keys() | right.keys() if left.get(k) != right.get(k))
+                fields = changed_fields(left, right)
                 if fields:
                     changes.append(dict(item, change="modified", fields=fields, before=pick(left, fields),
                                         after=pick(right, fields), **location))
@@ -216,19 +234,22 @@ def diff(args, root, after):
                 continue
             compare(pick(old, META), pick(new, META))
             practice = 0
-            for i, (a, b) in enumerate(zip(old["steps"], new["steps"]), 1):
-                if a["type"] == "question":
+            for i, (a, b) in enumerate(zip_longest(old["steps"], new["steps"], fillvalue={}), 1):
+                if (b or a)["type"] in check.EXERCISES:
                     practice += 1
                     compare(a, b, exercise=practice)
                 else:
                     compare(a, b, step=i)
             compare(old["held"], new["held"], independent=True)
+            reviews = zip_longest(old.get("reviews", []), new.get("reviews", []), fillvalue={})
+            for i, (a, b) in enumerate(reviews, 1):
+                compare(a, b, review=i)
     if args.json:
         return {"base": args.base, "changes": changes}
     lines = []
     for change in changes:
         label = f"{change['change']} {change['kind']} {change['id']}"
-        for part in ("exercise", "step"):
+        for part in ("exercise", "step", "review"):
             if part in change:
                 label += f" · {part} {change[part]}"
         if change.get("independent"):

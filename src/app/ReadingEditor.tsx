@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import { useState } from 'preact/hooks';
 import { parsePage, parseReading, type Concept, type Reading } from '../../extension/reading.js';
 import { changeReading, provenance, type Delivery, type Idea } from './readings';
@@ -93,7 +94,7 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
 
   return <form onSubmit={e => { e.preventDefault(); save(); }}>
     <h1>{editing ? 'Edit reading' : 'Review reading'}</h1>
-    <p class="intro">{provenance[via]} · <a href={url} target="_blank" rel="noopener noreferrer">{url} ↗</a></p>
+    <p class="intro">{provenance[via]} · <a href={url} target="_blank" rel="noopener noreferrer">{url} <Icon name="out" /></a></p>
     {!editing && existing && <div class="notice">
       {unchanged ? 'This reading is already in your graph.' : appended ? 'Your saved concepts are included below.' :
         'A reading from this address is already saved. Updating it replaces the saved version, including any edits.'}
@@ -152,7 +153,7 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
       edit({ concepts: [...concepts, { id: '', title: '', summary: '', requires: [] }] });
       setKeys([...keys, Math.max(...keys) + 1]);
       requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.reading-editor fieldset:last-of-type input')?.focus());
-    }}>+ Add concept</button>}
+    }}><Icon name="plus" /> Add concept</button>}
     {!expanded && <p class="hint">Saving a reading leaves lesson progress unchanged.</p>}
     {alert}
     <div class="button-row">

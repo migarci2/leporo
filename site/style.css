@@ -163,7 +163,7 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
 }
 @media (max-width: 440px) {
   #hare { width: 96px; height: 96px }
-  .cover h1 { width: 180px; margin-top: 1rem }
+  .cover h1 { margin-top: 1rem }
   .intro { font-size: 1rem }
   .actions { gap: .5rem }
   .cover .button { font-size: .9rem; gap: .42rem; padding-inline: .7rem .82rem }
@@ -172,7 +172,7 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
 }
 @media (max-width: 360px) {
   .cover .button { font-size: .84rem; padding-inline: .38rem .5rem; gap: .3rem }
-  .cover .button img, .cover .button svg { width: 16px }
+  .cover .button img { width: 16px }
   .cover a.button { flex-basis: 5.38rem }
 }
 @media (max-width: 19.5rem) {
@@ -199,3 +199,16 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
 @media (max-width: 359px) {
   #home .navigation, footer { flex-wrap: wrap; row-gap: 0 }
 }
+
+/* Accounts are hares, in Community and in the app. */
+.shapes { position: absolute }
+.hare { --halo: none; display: block; flex: none; shape-rendering: crispEdges; overflow: visible }
+.account { position: relative }
+.account summary { display: grid; place-items: center; width: 48px; height: 48px }
+.account div {
+  position: absolute; z-index: 5; right: 0; top: 100%; display: grid; min-width: 11rem; padding: .4rem;
+  background: var(--lp-paper); border: 1px solid var(--lp-line); border-radius: 8px;
+}
+.account div > * { display: flex; align-items: center; min-height: 42px; padding: 0 .75rem; border-radius: 5px; text-align: left; font-weight: var(--lp-weight-medium) }
+.account summary { list-style: none }
+.account div > :hover { background: var(--lp-wash) }

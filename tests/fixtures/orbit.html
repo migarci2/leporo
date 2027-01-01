@@ -1,0 +1,76 @@
+<style>
+  canvas { display: block; width: 100%; height: 340px; background: #171717; cursor: grab; touch-action: pan-y }
+  form { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; margin-top: 12px }
+  output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums }
+  button { grid-column: 1 / -1; justify-self: start; color: #fff; background: #171717; border-color: #171717 }
+</style>
+<canvas role="img" aria-label="A satellite around a planet"></canvas>
+<form>
+  <label for="speed">Speed</label>
+  <input id="speed" type="range" min="1" max="3.6" step="0.05">
+  <output for="speed"></output>
+  <button>Launch</button>
+</form>
+<script>
+leporo.start(({ data, draft }) => {
+  const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d');
+  const speed = document.querySelector('#speed'), shown = document.querySelector('output');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let turn = 0.5, tilt = 0.45, trail = [], ship;
+  const reset = () => { ship = { x: data.radius, y: 0, vx: 0, vy: Number(speed.value), angle: 0, low: data.radius, high: data.radius }; trail = [] };
+  const label = () => { shown.textContent = Number(speed.value).toFixed(2) };
+  speed.value = draft ?? 1.5;
+  label(); reset();
+
+  // The orbit is flat. The camera turns around it, which is all the 3D this needs.
+  function project([x, y, z]) {
+    const a = x * Math.cos(turn) - y * Math.sin(turn), b = x * Math.sin(turn) + y * Math.cos(turn);
+    const scale = Math.min(canvas.width / 2.8, canvas.height / 1.7) / data.radius, depth = b * Math.cos(tilt) - z * Math.sin(tilt);
+    return [canvas.width / 2 + a * scale, canvas.height / 2 - (b * Math.sin(tilt) + z * Math.cos(tilt)) * scale, depth, scale];
+  }
+  function line(points, color) {
+    pen.strokeStyle = color; pen.beginPath();
+    points.forEach((p, i) => { const [x, y] = project(p); i ? pen.lineTo(x, y) : pen.moveTo(x, y) });
+    pen.stroke();
+  }
+  const ring = Array.from({ length: 97 }, (_, i) => [Math.cos(i / 48 * Math.PI) * data.radius, Math.sin(i / 48 * Math.PI) * data.radius, 0]);
+  function draw() {
+    const dots = devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dots; canvas.height = canvas.clientHeight * dots;
+    pen.lineWidth = 2 * dots;
+    line(ring, '#555');
+    const [x, y, depth, scale] = project([ship.x, ship.y, 0]);
+    const dot = () => { pen.fillStyle = '#e9bb29'; pen.fillRect(x - 5 * dots, y - 5 * dots, 10 * dots, 10 * dots) };
+    if (depth > 0) dot();
+    for (let i = 0; i < 9; i++) {
+      pen.fillStyle = 'hsl(' + [217, 60 + i * 3, 22 + i * 5].map((n, k) => k ? n + '%' : n) + ')';
+      pen.beginPath(); pen.arc(canvas.width / 2 - i * scale * 0.045, canvas.height / 2 - i * scale * 0.05, scale * (0.8 - i * 0.075), 0, 7); pen.fill();
+    }
+    line(trail, '#e9bb29');
+    if (depth <= 0) dot();
+  }
+  function step(dt) {
+    const r = Math.hypot(ship.x, ship.y), pull = data.gm / r ** 3, before = Math.atan2(ship.y, ship.x);
+    ship.vx -= ship.x * pull * dt; ship.vy -= ship.y * pull * dt;
+    ship.x += ship.vx * dt; ship.y += ship.vy * dt;
+    ship.angle += (Math.atan2(ship.y, ship.x) - before + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    ship.low = Math.min(ship.low, r); ship.high = Math.max(ship.high, r);
+    return r < 0.8 || r > data.radius * 4 ? false : ship.angle > 2 * Math.PI ? ship.high - ship.low < data.radius * 0.08 : undefined;
+  }
+  let flight;
+  function fly() {
+    let result;
+    for (let i = 0; i < (calm ? 1e5 : 30) && result === undefined; i++) { result = step(0.001); if (i % 15 === 0) trail.push([ship.x, ship.y, 0]) }
+    draw();
+    if (result === undefined) flight = requestAnimationFrame(fly);
+    else leporo.finish(result, Number(speed.value));
+  }
+  document.querySelector('form').onsubmit = event => { event.preventDefault(); cancelAnimationFrame(flight); reset(); fly() };
+  speed.oninput = () => { label(); leporo.save(Number(speed.value)) };
+  canvas.onpointermove = event => {
+    if (!event.buttons) return;
+    turn += event.movementX / 120; tilt = Math.min(1.5, Math.max(0.1, tilt + event.movementY / 120)); draw();
+  };
+  new ResizeObserver(draw).observe(canvas);
+});
+</script>

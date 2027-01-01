@@ -21,6 +21,9 @@
     context.fillRect(round(x) - (size >> 1), round(y) - (size >> 1), size, size);
   }
 
+  // The lower scenes use the pixels of the cover on a wide screen.
+  const big = () => innerWidth < 700 ? 2 : 4;
+
   /* Trail: the hare runs as far as you have read. */
   (() => {
     const nav = $('.trail'), canvas = nav.querySelector('canvas'), context = canvas.getContext('2d');
@@ -199,7 +202,7 @@
       $('.route ol').append(stop);
     }
     live(canvas, (now, ms) => {
-      const [w, h] = fit(canvas, 2, 2);
+      const [w, h] = fit(canvas, big(), 2);
       const x = w / 2;
       context.clearRect(0, 0, w, h);
       line(context, w / 6, 40, x, 40, INK, 2);
@@ -220,7 +223,7 @@
     const hare = new Hare({ hops: 0 });
     let width, rest = 450;
     live(canvas, (now, ms) => {
-      const [w, h] = fit(canvas, 2, 2);
+      const [w, h] = fit(canvas, big(), 2);
       context.clearRect(0, 0, w, h);
       const half = round(w / 2), left = half + 17, right = w - 14, ground = h - 6, height = ground - 20;
       if (reduced.matches) {
@@ -249,7 +252,9 @@
       const x = 6 + (half - 23) * (hare.x - left) / (right - left);
       line(context, x, ground, x, hare.y, '#aaa', 1, 3);
       square(context, x, hare.y, 6);
-      for (const end of [left, right]) line(context, end - 9, ground, end + 8, ground, INK, 2);
+      context.fillStyle = INK;
+      context.fillRect(half + 9, ground, left - half, h);
+      context.fillRect(right - 9, ground, w, h);
       hare.draw(context);
     });
   })();
@@ -262,7 +267,7 @@
     const feedback = $('#review-feedback'), success = feedback.textContent;
     let width;
     const request = live(canvas, (now, ms) => {
-      const [w, h] = fit(canvas, 2, 2);
+      const [w, h] = fit(canvas, big(), 2);
       const x = i => w * (i + .5) / days.length, due = missed ? 2 : 3;
       if (width !== w || reduced.matches) { hare.x = x(due); hare.target = null; width = w; }
       context.clearRect(0, 0, w, h);

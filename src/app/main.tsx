@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { library, type Course } from './model';
@@ -10,10 +11,12 @@ import { WeekPlan } from './WeekPlan';
 import { ImportCourse } from './ImportCourse';
 import { Proposals } from './Proposals';
 import { Graph } from './Graph';
+import { connect, type Me } from '../community/api';
 
 const params = new URLSearchParams(location.search);
 const app = document.getElementById('app')!;
 let notice = '';
+let me: Me | null = null;
 
 function clone(id: string) {
   params.delete('clone');
@@ -76,7 +79,7 @@ function App() {
       title = 'Course unavailable';
       content = <><h1>{title}</h1>
         <p role="alert">{notice || 'Check the link or open a copy saved on this device.'}</p>
-        <a class="text-link" href="app.html?courses">← Courses</a></>;
+        <a class="text-link" href="app.html?courses"><Icon name="left" /> Courses</a></>;
     } else {
       title = selected.entry.title;
       content = local && params.has('edit') ? <CourseEditor data={selected.data} />
@@ -103,7 +106,7 @@ function App() {
   document.title = title + ' · Leporo';
   return <>
     <a class="skip" href="#work">Skip to study area</a>
-    <Header tab={tab} courses={active} selected={selected} due={due} />
+    <Header tab={tab} courses={active} selected={selected} due={due} me={me} />
     <div class="workspace band">
       <main id="work" tabindex={-1}>
         {warning && <p class="problem" role="status">{warning}</p>}
@@ -117,6 +120,7 @@ function App() {
 
 function show() { render(<App />, app); }
 show();
+connect().then(answer => { if (answer) { me = answer; show(); } });
 window.addEventListener('pageshow', event => { if (event.persisted) show(); });
 window.addEventListener('storage', event => { if (!event.key || event.key.startsWith('leporo.')) show(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });

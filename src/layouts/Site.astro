@@ -1,4 +1,5 @@
 ---
+import videoCss from '../experiences/video.css?raw';
 interface Props {
   title: string;
   description: string;
@@ -13,6 +14,8 @@ const { title, description, style, scripts, preview = 'share', previewAlt = 'Lep
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  {/* A shared experience must not be able to take its frame to another site. */}
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
@@ -26,9 +29,9 @@ const { title, description, style, scripts, preview = 'share', previewAlt = 'Lep
   <link rel="apple-touch-icon" href="brand/app-icon-192.png">
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
-  {[style].flat().map(name => <link rel="stylesheet" href={`site/${name}.css`} />)}
-  {scripts.map(name => import.meta.env.DEV && name === 'app'
-    ? <script is:inline type="module" src="/src/app/main.tsx"></script>
+  {[style].flat().map(name => <link rel="stylesheet" href={`site/${name}.css`} />)}{scripts.includes('courses') && <style is:inline set:html={videoCss} />}
+  {scripts.map(name => import.meta.env.DEV && ['app', 'community'].includes(name)
+    ? <script is:inline type="module" src={`/src/${name}/main.tsx`}></script>
     : <script is:inline defer src={`site/${name}.js`}></script>)}
 </head>
 <body id="top"><slot /></body>

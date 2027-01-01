@@ -16,7 +16,11 @@ const key = 'leporo.projection.preview.v1';
     async function open(width) {
       const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce', offline: root.startsWith('file:') });
       page.on('pageerror', err => errors.push(err.message));
-      page.on('requestfailed', req => errors.push(req.url()));
+      // Leaving a page cancels what it was still loading.
+      page.on('requestfailed', req => {
+        const reason = req.failure().errorText;
+        if (reason !== 'net::ERR_ABORTED') errors.push(req.url() + ' ' + reason);
+      });
       page.setDefaultTimeout(10000);
       return page;
     }
@@ -31,7 +35,7 @@ const key = 'leporo.projection.preview.v1';
     assert.equal(await page.locator('.task').count(), 2);
     await page.getByRole('navigation', { name: 'Study' }).getByText('Courses').click();
     await page.locator('.row').first().waitFor();
-    assert.equal(await page.locator('.row').count(), 4);
+    assert.equal(await page.locator('.row').count(), await page.evaluate(() => Object.keys(LEPORO_LIBRARY.courses).length));
     const original = await page.evaluate(id => LeporoCourses.pack(LEPORO_LIBRARY, id), course);
     const item = original.lessons.projection;
     await page.locator('.row').first().click();
@@ -87,14 +91,14 @@ const key = 'leporo.projection.preview.v1';
     await page.getByText('A copy is saved in this browser.').waitFor();
     assert.match(await page.locator('#start').innerText(), /Start lesson/);
     await page.getByText('Edit my copy', { exact: false }).click();
-    await page.click('#edit');
+    await page.getByRole('button', { name: 'Edit exercise' }).click();
     const changed = 'My question <em>as plain text</em>';
     await page.fill('#question', changed);
-    await page.click('#draft button');
-    await page.click('#save-copy');
-    await page.locator('#save-copy:disabled').waitFor();
-    await page.click('#close-editor');
-    await page.click('#read');
+    await page.getByRole('button', { name: 'Try it' }).click();
+    await page.getByRole('button', { name: 'Save to my copy' }).click();
+    await page.getByText('Saved to your copy.').waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Open lesson' }).click();
     await page.locator('#steps .action').waitFor();
     for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
     await page.getByText(changed, { exact: true }).waitFor();

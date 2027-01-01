@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 interface Props { step: string }
 ---
-<a class="next" href={'#' + Astro.props.step}><slot /> <span aria-hidden="true">↓</span></a>
+<a class="next" href={'#' + Astro.props.step}><slot /> <Icon name="down" /></a>

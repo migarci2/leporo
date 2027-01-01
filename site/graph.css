@@ -47,7 +47,7 @@
 #app .insight p, #app .clipper p { color: #414141; margin-top: .5rem; line-height: 1.6 }
 .insight small { display: block; margin-top: .6rem }
 .graph .source, .reading-node {
-  display: flex; align-items: center; min-height: 44px; width: fit-content; text-align: left;
+  display: flex; align-items: center; gap: .4rem; min-height: 44px; width: fit-content; text-align: left;
   font-size: .93rem; font-weight: var(--lp-weight-semibold); overflow-wrap: anywhere;
 }
 .graph summary, .reading-editor summary { font-weight: var(--lp-weight-semibold); padding: .8rem 0; font-size: .95rem }

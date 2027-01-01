@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
+import HareShapes from '../components/HareShapes.astro';
 ---
 <Site
   title="Today · Leporo"
@@ -7,6 +8,7 @@ import Site from '../layouts/Site.astro';
   style={['app', 'graph']}
   scripts={['library', 'courses', 'hare', 'app']}
 >
+  <HareShapes />
   <div id="app">
     <noscript>Enable JavaScript to open your library. You can also <a href="manifesto.html">read the manifesto</a>.</noscript>
   </div>

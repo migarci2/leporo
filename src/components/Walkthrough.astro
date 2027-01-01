@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import Term from './Term.astro';
 import Next from './Next.astro';
 ---
@@ -52,7 +53,7 @@ import Next from './Next.astro';
           <div>
             <Term id="graph-title" name="Knowledge graph" pronunciation="/ˈnɑː.lɪdʒ ɡræf/" />
             <p class="lede">The harness follows links from animation back to the geometry you know. Drag or pick a point to explore <strong>1,316 concepts across 18 subjects</strong>.</p>
-            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <span aria-hidden="true">↓</span></button>
+            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <Icon name="down" /></button>
           </div>
           <div id="concept" aria-live="polite">
             <h3 id="concept-title">Parabolas</h3>
@@ -100,7 +101,7 @@ import Next from './Next.astro';
       <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
     </div>
     <p id="review-feedback" class="note" role="status">Jump arcs can wait until Thursday. Wednesday’s ticket keeps five minutes for parabolas.</p>
-    <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
+    <a class="reprint" href="#harness">Print Wednesday’s plan <Icon name="up" /></a>
     <details class="evidence">
       <summary>Why this method?</summary>
       <p>In this example, the harness reserves time for reviews before fitting a new skill into your 20 minutes. On Friday, the animation exam asks you to make the hare clear a wider gap.</p>

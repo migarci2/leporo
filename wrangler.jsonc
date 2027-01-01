@@ -1,0 +1,16 @@
+{
+  "name": "leporo-cloud",
+  "main": "cloud/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "build": {
+    "command": "node cloud/validator.ts",
+    "watch_dir": ["site/courses.js"]
+  },
+  "alias": { "./validator.ts": "./cloud/dist/courses.js" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}

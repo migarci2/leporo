@@ -31,7 +31,9 @@ button.primary { min-height: 46px; color: var(--lp-paper); background: var(--lp-
 .download { display: block; margin-top: .35rem; font-weight: 400 }
 .settings { border-top: 1px solid var(--lp-line); padding-top: .35rem; font-size: .875rem }
 .settings summary { font-weight: 400 }
-summary { line-height: 1.55; padding: .71rem 0 }
+summary { line-height: 1.55; padding: .71rem 0; list-style: none }
+summary::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: .4rem; vertical-align: -4px; background: var(--lp-plus) }
+[open] > summary::before { background: var(--lp-minus) }
 form { padding-top: .55rem }
 label { display: block; margin-bottom: .85rem; font-size: .86rem; font-weight: var(--lp-weight-semibold) }
 .passage { margin-top: 1.3rem }

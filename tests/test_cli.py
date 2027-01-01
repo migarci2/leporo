@@ -169,6 +169,104 @@ class LeporoCLI(unittest.TestCase):
             self.invoke("course", "import", pack, "../out", "--json", error=True)
             self.assertFalse((self.work / "out").exists())
 
+    def test_code_round_trip_view_edits_and_diff(self):
+        image = {"type": "image", "src": "data:image/png;base64,QQ==", "alt": "A square."}
+        step = dict(type="code", title="A square", body=["Count the shapes."], media=[image],
+                    cases=[dict(input="square", expected=1)], solution=["Return the number."])
+        lesson = dict(experience="code", languages=["python"], title="Shapes", steps=[step] * 7,
+                      held=dict(step, body=["Try a different shape."]))
+        self.source.write_text(json.dumps(lesson))
+        self.commit_library()
+        self.add_readers()
+        self.invoke("check", "--write")
+        page = (self.root / "lesson.html").read_text()
+        value = page.split('<script type="application/json" id="content">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(value)["projection"], lesson)
+        view = self.invoke("lesson", "view", "projection")
+        for text in ("python", "Exercise 7", "A square.", '"square" → 1', "Independent check"):
+            self.assertIn(text, view)
+        self.assertNotIn("base64", view)
+        pack = self.work / "shapes.leporo.json"
+        self.invoke("course", "pack", "linear-regression", pack)
+        self.invoke("course", "import", pack, "../shapes")
+        self.assertEqual(check.read(self.work / "shapes/examples/projection.json"), lesson)
+        self.assertEqual(check.read(self.work / "shapes/examples/catalog.json")["lessons"]["projection"],
+                         check.read(self.examples / "catalog.json")["lessons"]["projection"])
+
+        draft = dict(step, cases=[dict(input="square", expected=True)])
+        command = ("exercise", "apply", "projection")
+        for n in ("0", "-1", "8"):
+            self.invoke(*command, n, "-", "--json", stdin=json.dumps(draft), error=True)
+        self.invoke(*command, "1", "-", "--json", stdin=json.dumps(self.draft), error=True)
+        self.assertEqual(check.read(self.source), lesson)
+        self.invoke(*command, "7", "-", "--json", stdin=json.dumps(draft))
+        self.assertIs(check.read(self.source)["steps"][6]["cases"][0]["expected"], True)
+        self.assertEqual(check.read(self.source)["held"], lesson["held"])
+        changes = self.invoke("diff", "--json")["changes"]
+        self.assertEqual([(c["exercise"], c["fields"]) for c in changes], [(7, ["cases"])])
+
+        for n in (6, 8):
+            lesson.update(languages=["javascript"], steps=[step] * n)
+            self.source.write_text(json.dumps(lesson))
+            changes = self.invoke("diff", "--json")["changes"]
+            self.assertEqual(changes[0]["fields"], ["languages"])
+            self.assertEqual(changes[1]["exercise"], max(n, 7))
+            self.assertEqual(changes[1]["before" if n == 6 else "after"], step)
+
+    def test_mixed_round_trip_edit_and_reviews(self):
+        clip = dict(type="video", src="https://example.org/launch.mp4", transcript="Two angles reach one target.")
+        video = dict(experience="video", type="video", title="Watch the flight", body=["Watch."], media=[clip])
+        code = dict(experience="code", type="code", id="angle", title="Match", body=["Find a second angle."],
+                    cases=[dict(input=60, expected=30)], solution=["Return 90 minus the input."])
+        flight = dict(experience="trajectory", type="trajectory", title="Launch", body=["Reach 35 m."],
+                      speed=20, angle=45, target=35, tolerance=1, solution=["Try 30°."])
+        linked = {**flight, "from": "angle", "id": "trial"}
+        note = {"experience": "standard", "type": "text", "from": "trial", "title": "Result", "body": ["Compare."]}
+        held = dict(self.lesson["held"], experience="standard")
+        review = dict(flight, body=["Reach 34 m."], target=34, solution=["Try 28°."])
+        lesson = dict(experience="mixed", languages=["python"], title="Angles", steps=[video, code, linked, note],
+                      held=held, reviews=[review])
+        self.source.write_text(json.dumps(lesson))
+        self.commit_library()
+        self.add_readers()
+        self.invoke("check", "--write")
+        pack = self.work / "angles.leporo.json"
+        self.invoke("course", "pack", "linear-regression", pack)
+        self.invoke("course", "import", pack, "../angles")
+        imported = self.work / "angles"
+        self.assertEqual(check.read(imported / "examples/projection.json"), lesson)
+        counts = self.invoke("check", "--json", cwd=imported)
+        self.assertEqual([counts[k] for k in ("steps", "exercises", "checks", "reviews")], [16, 8, 2, 1])
+        self.assertEqual(check.lesson_data(self.invoke("lesson", "view", "projection", "--json", cwd=imported)), lesson)
+        view = self.invoke("lesson", "view", "projection", cwd=imported)
+        for text in (clip["transcript"], "code · id angle", "Exercise 2", "trajectory · id trial · from angle",
+                     "20 m/s", "35 ± 1 m", "standard · from trial", "Independent check", "Review 1", "Reach 34 m."):
+            self.assertIn(text, view)
+        self.assertNotIn("Exercise 3", view)
+        cmd = ("exercise", "apply", "projection", "2", "-", "--json")
+        for invalid in (dict(linked, id="other"), dict(linked, experience="standard"),
+                        {**linked, "from": "trial"}, dict(linked, target=159), dict(linked, body=review["body"])):
+            self.invoke(*cmd, stdin=json.dumps(invalid), error=True)
+        self.invoke("exercise", "apply", "projection", "3", "-", stdin=json.dumps(held), error=True)
+        self.assertEqual(check.read(self.source), lesson)
+        draft = {**flight, "angle": 35}
+        del draft["experience"]
+        result = self.invoke(*cmd, stdin=json.dumps(draft))
+        self.assertEqual(result["fields"], ["angle"])
+        linked["angle"] = 35
+        self.assertEqual(check.read(self.source), lesson)
+        self.invoke("check")
+        lesson["reviews"][0]["body"] = ["Try 34 m again."]
+        lesson["reviews"].append(dict(held, body=["What changes?"]))
+        self.source.write_text(json.dumps(lesson))
+        changes = self.invoke("diff", "--json")["changes"]
+        self.assertEqual([(c.get("exercise"), c.get("review")) for c in changes], [(2, None), (None, 1), (None, 2)])
+        self.assertIn("review 2", self.invoke("diff"))
+        del lesson["reviews"]
+        self.source.write_text(json.dumps(lesson))
+        removed = self.invoke("diff", "--json")["changes"][-1]
+        self.assertEqual((removed["review"], removed["after"]), (1, {}))
+
     def test_repository_and_pr_preview_dispatch(self):
         self.commit_library()
         clone = self.work / "clone"

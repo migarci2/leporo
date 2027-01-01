@@ -8,7 +8,8 @@ await build({ logLevel: 'warn' });
 const python = (...args) => execFileSync('python3', args, { stdio: 'inherit' });
 python('-m', 'cli.server');
 // Classic scripts keep the app usable from an unzipped copy without a web server.
-for (const [source, outfile] of [['src/app/main.tsx', 'dist/site/app.js'], ['extension/panel.jsx', 'dist/chrome/panel.js']]) {
+for (const [source, outfile] of [['src/app/main.tsx', 'dist/site/app.js'],
+  ['src/community/main.tsx', 'dist/site/community.js'], ['extension/panel.jsx', 'dist/chrome/panel.js']]) {
   await bundle({
     entryPoints: [source], outfile, bundle: true, jsx: 'automatic', jsxImportSource: 'preact',
     format: 'iife', target: 'es2022', minify: true, legalComments: 'inline'
@@ -19,7 +20,7 @@ python('examples/check.py', '--write', '--output', 'dist');
 
 const pages = (await readdir('dist')).filter(name => name.endsWith('.html'));
 const check = process.argv.includes('--check');
-for (const name of [...pages, 'site/app.js', 'site/library.js', 'site/leporo-chrome.zip']) {
+for (const name of [...pages, 'site/app.js', 'site/community.js', 'site/courses.js', 'site/library.js', 'site/leporo-chrome.zip']) {
   const stat = await lstat(name).catch(error => { if (error.code !== 'ENOENT') throw error; });
   if (stat && !stat.isFile()) throw new Error('Expected a regular file at ' + name);
   const compiled = 'dist/' + name;

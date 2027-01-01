@@ -9,7 +9,7 @@
 }
 .method section { scroll-margin-top: calc(var(--trail) - 1px) }
 .method section:not(.scene), .join { width: min(100% - 2rem, 42rem); margin-inline: auto; padding-block: clamp(3.4rem, 7.5svh, 6rem) }
-.join { border-top: 1px solid var(--lp-line) }
+.join { padding-bottom: 0 }
 .method .journey ~ section { position: relative; padding-bottom: 2rem }
 .method .journey ~ section::before, .machine::after {
   content: "";
@@ -213,7 +213,7 @@
 
 /* Map */
 .scene { position: relative; height: 290svh; scroll-margin-top: 0 !important }
-.branches { position: absolute; z-index: 1; inset: 0 0 auto; margin: auto; height: var(--trail); width: 7rem }
+.branches { position: absolute; z-index: 1; inset: 0 0 auto; margin: auto; height: var(--trail); width: 104px }
 .scene::after {
   content: "";
   position: absolute;
@@ -290,6 +290,12 @@
 .options [aria-pressed=true] { background: var(--lp-ink); color: var(--lp-paper); border-color: var(--lp-ink) }
 .route, .timeline, .jump { width: min(100%, 30rem); margin: 1.4rem auto 0 }
 .route canvas, .timeline canvas, .jump canvas { width: 100%; height: 112px }
+@media (min-width: 700px) {
+  .route, .timeline, .jump { width: min(100vw - 4rem, 46rem); margin: 1rem 50% 0; translate: -50% }
+  .jump { width: min(100vw - 4rem, 62rem) }
+  .route canvas, .timeline canvas, .jump canvas { height: 224px }
+  .route ol, .timeline ol, .jump figcaption { margin-top: .8rem; font-size: 1.06rem }
+}
 .route ol, .timeline ol, .jump figcaption {
   display: grid;
   grid-auto-flow: column;
@@ -317,16 +323,16 @@
 .reprint { margin-top: .55rem; color: var(--lp-ink); text-decoration: underline }
 .evidence { margin: .65rem auto 0; max-width: 29rem }
 .evidence summary { list-style: none }
-.evidence summary::after { content: "+"; color: var(--lp-ink) }
-.evidence[open] summary::after { content: "−" }
+.evidence summary::after { content: ""; flex: none; width: 18px; height: 18px; color: var(--lp-ink); background: var(--lp-plus) }
+.evidence[open] summary::after { background: var(--lp-minus) }
 .evidence p { text-align: left; text-wrap: pretty; line-height: 1.6 }
 .evidence p a { text-decoration: underline; text-underline-offset: .18em }
 .status { max-width: 29rem; margin: .8rem auto 0; font-size: .9rem; color: var(--lp-muted); text-wrap: balance }
 
-.crowd { margin-bottom: 1.6rem }
-.crowd canvas { width: 100%; height: 150px; cursor: pointer }
-.join { padding-top: 3rem }
-.join a { width: fit-content; margin: 1.75rem auto 0; padding-inline: 1.25rem }
+.join .actions { margin-top: 1.75rem }
+.join .button { padding-inline: 1.25rem }
+.crowd { width: 100vw; margin: clamp(2rem, 7svh, 4.5rem) calc(50% - 50vw) 0; border-bottom: 4px solid var(--lp-ink) }
+.crowd canvas { display: block; width: 100%; height: 146px; cursor: pointer }
 
 @media (hover: hover) and (pointer: fine) {
   #print-plan:hover span { text-decoration: underline; text-underline-offset: .15em }
@@ -335,7 +341,7 @@
   .evidence summary:hover { color: var(--lp-ink); text-decoration: underline }
   .trail a:hover { color: var(--lp-ink) }
   .options button:hover { border-color: var(--lp-ink) }
-  .join a.button:hover { background: #333 }
+  .join .primary:hover { background: #333 }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.method) { scroll-behavior: smooth }

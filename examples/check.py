@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -9,6 +10,18 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = ("courses", "units", "lessons")
+LESSON_FIELDS = ("title", "experience", "languages", "steps", "held", "reviews")
+EXERCISES = ("question", "code", "trajectory", "activity")
+# A shared experience is named by its repository and pinned to a full commit ID.
+REPOSITORY = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}")
+REVISION = re.compile(r"[a-f0-9]{40}")
+# Read installed adapters from the trusted checkout, never the imported course directory.
+LANGUAGES = set(json.loads((ROOT / "src/experiences/languages.json").read_text(encoding="utf-8")))
+# Use the reader's String.trim whitespace for blank text and distinct choices.
+TRIM = ("\t\n\v\f\r \xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+        "\u2028\u2029\u202f\u205f\u3000\ufeff")
+LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+HTTPS = re.compile(rf"""https://{LABEL}(?:\.{LABEL})*(?:[/?#][^\s\\\x00-\x1f\x7f-\x9f\ufeff<>"']*)?""")
 
 
 def slug(value):
@@ -43,44 +56,189 @@ def read(path):
 
 def strings(items):
     return isinstance(items, list) and bool(items) and all(
-        isinstance(value, str) and value.strip() and "\0" not in value and not re.search(r"[\ud800-\udfff]", value)
+        isinstance(value, str) and value.strip(TRIM) and not re.search(r"[\0\ud800-\udfff]", value)
         for value in items
     )
+
+
+def _media(items):
+    assert isinstance(items, list) and 1 <= len(items) <= 8
+    for item in items:
+        assert isinstance(item, dict) and item["type"] in ("image", "video")
+        image = item["type"] == "image"
+        description = "alt" if image else "transcript"
+        assert not item.keys() - {"type", "src", description, "caption"}
+        src = item["src"]
+        assert strings([src, item[description]]) and ("caption" not in item or strings([item["caption"]]))
+        if not HTTPS.fullmatch(src):
+            formats = r"image/(png|jpeg|webp|gif)" if image else r"video/(mp4|webm)"
+            prefix, _, data = src.partition(",")
+            assert re.fullmatch(rf"data:{formats};base64", prefix), "Invalid media source"
+            assert len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", data), "Invalid base64"
+
+
+def _standard(step):
+    kind = step["type"]
+    assert kind in ("text", "example", "question")
+    allowed = {"type", "body", "method", "table", "media"}
+    if kind == "question":
+        allowed.update(("options", "answer"))
+        choices = step["options"]
+        assert strings(choices) and len(choices) == len({x.strip(TRIM) for x in choices}) == 4
+        assert type(step["answer"]) is int and 0 <= step["answer"] < 4
+    else:
+        allowed.add("title")
+        assert strings([step["title"]])
+    if kind != "text":
+        allowed.add("solution")
+        assert strings(step["solution"])
+    assert not step.keys() - allowed, "Unexpected step fields"
+    if "table" in step:
+        table = step["table"]
+        assert isinstance(table, list) and table and all(strings(row) and len(row) == len(table[0]) for row in table)
+    if "method" in step:
+        assert strings(step["method"])
+
+
+def _integer(value, low, high):
+    return type(value) in (int, float) and low <= value <= high and value == int(value)
+
+
+def _case_value(value):
+    def scalar(x):
+        if isinstance(x, str):
+            return len(x) <= 256 and not re.search(r"[\0\ud800-\udfff]", x)
+        return isinstance(x, bool) or _integer(x, -1_000_000, 1_000_000)
+
+    return len(value) <= 64 and all(map(scalar, value)) if isinstance(value, list) else scalar(value)
+
+
+def _code(step):
+    assert not step.keys() - {"type", "title", "body", "cases", "solution", "hint", "media"}, "Unexpected code fields"
+    assert step["type"] == "code" and strings([step["title"]])
+    assert strings(step["solution"]) and ("hint" not in step or strings([step["hint"]]))
+    assert isinstance(step["cases"], list) and 1 <= len(step["cases"]) <= 12
+    for case in step["cases"]:
+        assert isinstance(case, dict) and case.keys() == {"input", "expected"}
+        assert _case_value(case["input"]) and _case_value(case["expected"]), "Invalid test case"
+
+
+def _clean(value):
+    if isinstance(value, str):
+        return not re.search(r"[\0\ud800-\udfff]", value)
+    if isinstance(value, dict):
+        return all(_clean(key) and _clean(item) for key, item in value.items())
+    return not isinstance(value, list) or all(map(_clean, value))
+
+
+def _same(a, b):
+    """Equal as JSON, where 1 and true differ and the order of the keys says nothing."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[key], b[key]) for key in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_same, a, b))
+    return a == b
+
+
+def _activity(step):
+    assert not step.keys() - {"type", "title", "body", "data", "solution", "media"}, "Unexpected activity fields"
+    assert step["type"] == "activity" and strings([step["title"]]) and strings(step["solution"])
+    assert isinstance(step["data"], dict) and _clean(step["data"]), "Expected a data object"
+    data = json.dumps(step["data"], ensure_ascii=False, separators=(",", ":"))
+    assert len(data.encode("utf-16-le")) <= 2 * 16384, "Keep the data of an activity under 16 KB"
+
+
+def _trajectory(step):
+    limits = {"speed": (5, 40), "angle": (5, 85), "target": (1, 160), "tolerance": (1, 10)}
+    assert step.keys() <= {"type", "title", "body", "solution", "media", *limits}, "Unexpected trajectory fields"
+    assert step["type"] == "trajectory" and strings([step["title"]]) and strings(step["solution"])
+    for key, bounds in limits.items():
+        assert _integer(step[key], *bounds), f"Invalid {key}"
+    assert any(abs(step["speed"] ** 2 * math.sin(math.radians(2 * a)) / 9.81 - step["target"]) <= step["tolerance"]
+               for a in range(5, 86)), "Unreachable trajectory target"
+
+
+def _video(step):
+    assert step.keys() == {"type", "title", "body", "media"}
+    assert step["type"] == "video" and strings([step["title"]])
+    assert len(step["media"]) == 1 and step["media"][0]["type"] == "video", "Expected one video"
+
+
+EXPERIENCES = {"standard": _standard, "code": _code, "trajectory": _trajectory, "video": _video}
+
+
+def _links(step, sources):
+    if "from" in step:
+        name = step["from"]
+        assert slug(name) and name in sources, "Expected a result from an earlier block"
+        source = sources[name]
+        if step["experience"] == "trajectory" and source["experience"] == "code":
+            assert _integer(source["cases"][0]["expected"], 5, 85), "Expected an angle from 5 to 85"
+    if "id" in step:
+        name = step["id"]
+        assert step["experience"] in ("code", "trajectory") and slug(name) and name not in sources, "Invalid result ID"
+        sources[name] = step
 
 
 def validate(lesson):
     if not __debug__:
         raise ValueError("Run without -O so the content checks are enabled.")
+    mode = lesson.get("experience", "standard")
+    assert isinstance(mode, str), "Unknown lesson experience"
+    shared = REPOSITORY.fullmatch(mode)
+    assert shared or mode in ("standard", "code", "mixed"), "Unknown lesson experience"
     steps = lesson["steps"]
-    assert strings([lesson["title"]]) and strings(steps[0]["method"])
-    assert [s["type"] for s in steps] == ["text", "example", "question", "question"] * 3
-    assert lesson["held"]["type"] == "question"
-    questions = []
-    for step in [*steps, lesson["held"]]:
-        common = {"type", "body", "method", "table"}
-        if step["type"] == "question":
-            allowed = common | {"options", "answer", "solution"}
-        else:
-            allowed = common | {"title"} | ({"solution"} if step["type"] == "example" else set())
-        assert not step.keys() - allowed, "Unexpected step fields"
-        assert strings(step["body"])
-        if "table" in step:
-            table = step["table"]
-            assert isinstance(table, list) and table and all(strings(row) and len(row) == len(table[0]) for row in table)
-        if "method" in step:
-            assert strings(step["method"])
-        if step["type"] != "question":
-            assert strings([step["title"]])
-        if step["type"] != "text":
-            assert strings(step["solution"])
-        if step["type"] == "question":
-            choices = step["options"]
-            assert strings(choices) and len(choices) == len({x.strip() for x in choices}) == 4
-            assert type(step["answer"]) is int and 0 <= step["answer"] < 4
-            questions.append(step)
-    assert all(q["body"] != lesson["held"]["body"] or q.get("table") != lesson["held"].get("table")
-               for q in questions[:-1]), "The independent question must be new"
-    return questions
+    assert strings([lesson["title"]]) and isinstance(steps, list) and 1 <= len(steps) <= 24
+    if "reviews" in lesson:
+        assert mode == "mixed" and isinstance(lesson["reviews"], list) and 1 <= len(lesson["reviews"]) <= 8
+    checks = [lesson["held"], *lesson.get("reviews", [])]
+    plugins, sources = set(), {}
+    for i, step in enumerate([*steps, *checks]):
+        assert isinstance(step, dict) and strings(step["body"])
+        if "media" in step:
+            _media(step["media"])
+        plugin = mode
+        if mode == "mixed":
+            plugin = step["experience"]
+            if i < len(steps):
+                _links(step, sources)
+            else:
+                assert "from" not in step and "id" not in step, "Checks cannot depend on practice results"
+            step = {k: v for k, v in step.items() if k not in ("experience", "id", "from")}
+        assert isinstance(plugin, str), "Unknown block experience"
+        rules = EXPERIENCES.get(plugin) or (REPOSITORY.fullmatch(plugin) and _activity)
+        assert rules, "Unknown block experience"
+        rules(step)
+        plugins.add(plugin)
+
+    if "code" in plugins:
+        languages = lesson["languages"]
+        assert strings(languages) and set(languages) <= LANGUAGES, "Choose supported languages"
+        assert len(languages) == len(set(languages)), "Duplicate language"
+    else:
+        assert "languages" not in lesson
+
+    practice = [step for step in steps if step["type"] in EXERCISES]
+    assert practice and all(step["type"] in EXERCISES for step in checks), "Expected graded practice and checks"
+    if mode == "standard":
+        assert [s["type"] for s in steps] == ["text", "example", "question", "question"] * 3
+        assert strings(steps[0]["method"])
+        held = lesson["held"]
+        assert all(q["body"] != held["body"] or q.get("table") != held.get("table")
+                   for q in practice), "The check must be new"
+    elif shared:
+        held = lesson["held"]
+        assert not any(step["body"] == held["body"] and _same(step["data"], held["data"]) for step in steps), "The check must be new"
+    else:
+        assert mode != "mixed" or len(plugins) >= 2, "A mixed lesson needs two different plugins"
+        seen = {tuple(step["body"]) for step in steps}
+        for step in checks:
+            body = tuple(step["body"])
+            assert body not in seen, "Checks and reviews need fresh prompts"
+            seen.add(body)
+    return [*practice, *checks]
 
 
 def validate_library(library):
@@ -90,7 +248,7 @@ def validate_library(library):
         isinstance(library[k], dict) and library[k] for k in GROUPS
     ):
         raise ValueError("Expected courses, units and lessons in the catalog.")
-    fields = {"courses": {"units"}, "units": {"lessons"}, "lessons": {"steps", "held"}}
+    fields = {"courses": {"units", "dependencies"}, "units": {"lessons"}, "lessons": set(LESSON_FIELDS)}
     for group in GROUPS:
         for name, entry in library[group].items():
             if not slug(name) or not isinstance(entry, dict):
@@ -114,7 +272,15 @@ def validate_library(library):
         try:
             validate(lesson)
         except (KeyError, TypeError, IndexError, ValueError, AssertionError) as error:
-            raise ValueError(f"Check {name}.json: {error or 'invalid lesson structure'}") from error
+            raise ValueError(f"Check {name}.json: {str(error) or 'invalid lesson structure'}") from error
+    for name, course in library["courses"].items():
+        lessons = [library["lessons"][key] for unit in course["units"] for key in library["units"][unit]["lessons"]]
+        blocks = [item for lesson in lessons for item in (lesson, *lesson["steps"], lesson["held"], *lesson.get("reviews", []))]
+        used = {repo for repo in (item.get("experience", "") for item in blocks) if "/" in repo}
+        pins = course.get("dependencies", {})
+        if (not isinstance(pins, dict) or pins.keys() != used or ("dependencies" in course and not pins)
+                or not all(isinstance(sha, str) and REVISION.fullmatch(sha) for sha in pins.values())):
+            raise ValueError(f"Pin exactly the shared experiences that {name} uses, each to a full commit ID.")
     return library
 
 
@@ -129,14 +295,14 @@ def load(root=ROOT):
         if not slug(name) or name == "catalog" or not isinstance(info, dict) or info.keys() - {"stamp", "summary"}:
             raise ValueError("Invalid lesson entry in catalog.json")
         lesson = read(folder / f"{name}.json")
-        if not isinstance(lesson, dict) or lesson.keys() != {"title", "steps", "held"}:
+        if not isinstance(lesson, dict) or lesson.keys() - LESSON_FIELDS:
             raise ValueError(f"Unexpected or duplicate fields in {name}.json")
         info.update(lesson)
     return validate_library(catalog)
 
 
 def lesson_data(item):
-    return {key: item[key] for key in ("title", "steps", "held")}
+    return {key: item[key] for key in LESSON_FIELDS if key in item}
 
 
 def encode(data):
@@ -165,6 +331,11 @@ def sync(library, output=ROOT, write=False):
     before, payload = page.split(start)
     _, after = payload.split("</script>", 1)
     lessons = {name: lesson_data(item) for name, item in library["lessons"].items()}
+    pins = {name: course["dependencies"] for name, course in library["courses"].items() if "dependencies" in course}
+    slot = re.compile(r'(<script type="application/json" id="pins">).*?(</script>)')
+    if len(slot.findall(before + after)) != 1:
+        raise ValueError("Check the pins slot in lesson.html.")
+    before, after = (slot.sub(lambda m: m[1] + encode(pins) + m[2], part) for part in (before, after))
     targets = {
         reader: before + start + encode(lessons) + "</script>" + after,
         output / "site" / "library.js": "const LEPORO_LIBRARY = " + encode(library) + ";\n",
@@ -176,6 +347,22 @@ def sync(library, output=ROOT, write=False):
             replace(path, content)
 
 
+def counts(library):
+    lessons = library["lessons"].values()
+    return {
+        **{group: len(library[group]) for group in GROUPS},
+        "steps": sum(len(lesson["steps"]) for lesson in lessons),
+        "exercises": sum(step["type"] in EXERCISES for lesson in lessons for step in lesson["steps"]),
+        "checks": len(lessons),
+        "reviews": sum(len(lesson.get("reviews", [])) for lesson in lessons),
+    }
+
+
+def summary(totals, readers):
+    numbers = ", ".join(f"{n} {name if n != 1 else name[:-1]}" for name, n in totals.items())
+    return "Verified " + numbers + (" and both offline readers." if readers else ".")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh lesson.html and site/library.js")
@@ -183,8 +370,7 @@ def main():
     args = parser.parse_args()
     library = load()
     sync(library, args.output, args.write)
-    count = len(library["lessons"])
-    print(f"Verified {count} lessons, {count * 7} questions, 24 stamps and both offline readers.")
+    print(summary(counts(library), True))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,85 @@
+{
+  "title": "Selecting a batch of jobs",
+  "experience": "code",
+  "languages": ["python", "javascript"],
+  "steps": [
+    {
+      "type": "code",
+      "title": "Fill the first tray",
+      "body": [
+        "A printer takes up to three jobs at a time. The list `value` holds the ticket numbers in queue order. Change `solve` to return the first three tickets, or all the tickets if fewer than three are waiting.",
+        "For a tray of two, you would write `return value[:2]` in Python or `return value.slice(0, 2)` in JavaScript. Both start at index 0 and stop just before index 2.",
+        "Which stop will let the third ticket through?"
+      ],
+      "cases": [
+        {"input": [42, 17, 83, 26, 51], "expected": [42, 17, 83]},
+        {"input": [9, 2, 8], "expected": [9, 2, 8]},
+        {"input": [51, 14], "expected": [51, 14]},
+        {"input": [], "expected": []}
+      ],
+      "hint": "The third ticket sits at index 2. Put the stop one place beyond it.",
+      "solution": [
+        "The first three tickets have indices 0, 1 and 2. Stop at 3 with `return value[:3]` in Python or `return value.slice(0, 3)` in JavaScript.",
+        "If the list ends before index 3, the slice ends there too. An empty queue gives `[]`."
+      ]
+    },
+    {
+      "type": "code",
+      "title": "Fill the second tray",
+      "body": [
+        "The first tray already holds the first three jobs. The printer still sends the full queue to `solve`. Return only the next three tickets in order.",
+        "For `[42, 17, 83, 26, 51]`, the second tray gets `[26, 51]`. Leave it empty if the first tray took every job."
+      ],
+      "cases": [
+        {"input": [42, 17, 83, 26, 51], "expected": [26, 51]},
+        {"input": [6, 3, 5, 8, 2, 1, 7], "expected": [8, 2, 1]},
+        {"input": [4, 9, 3, 6], "expected": [6]},
+        {"input": [5, 8, 7], "expected": []},
+        {"input": [], "expected": []}
+      ],
+      "hint": "Start where the first tray stopped. Add the capacity of one tray to that index to find the new stop.",
+      "solution": [
+        "Skip three jobs, then take up to three more. The start is 3 and the stop is 3 + 3 = 6. Write `return value[3:6]` in Python or `return value.slice(3, 6)` in JavaScript.",
+        "A slice starting at 3 with no stop would also take the seventh job. That one belongs in the next tray."
+      ]
+    },
+    {
+      "type": "code",
+      "title": "Show the latest arrivals",
+      "body": [
+        "New jobs join the end of the queue. Return the three most recent tickets in their original order. If the queue is shorter, return all of it.",
+        "A negative index counts from the end. Index `-1` is the last ticket and `-2` is the one before it. Omit the stop to keep going to the end."
+      ],
+      "cases": [
+        {"input": [42, 17, 83, 26, 51], "expected": [83, 26, 51]},
+        {"input": [1, 8, 3, 9, 6, 4, 7], "expected": [6, 4, 7]},
+        {"input": [33, 12], "expected": [33, 12]},
+        {"input": [], "expected": []}
+      ],
+      "hint": "Count back three positions to find the start. Read forward from there. In JavaScript, slice takes just one argument when you omit the stop.",
+      "solution": [
+        "Start at `-3` with `return value[-3:]` in Python or `return value.slice(-3)` in JavaScript. A start before the first ticket moves to the beginning of the queue.",
+        "A stop of `-1` would leave out the newest ticket. Omitting the stop includes it."
+      ]
+    }
+  ],
+  "held": {
+    "type": "code",
+    "title": "Report confirmed readings",
+    "body": [
+      "A weather station sends temperatures in time order, oldest first. Its last reading is still provisional. All earlier readings are confirmed.",
+      "Return the three most recent confirmed readings in time order. Keep any repeated temperatures. If fewer than three readings are confirmed, return all the confirmed ones."
+    ],
+    "cases": [
+      {"input": [16, 11, 9, 12, 9, 19], "expected": [9, 12, 9]},
+      {"input": [-4, 0, 1, 7], "expected": [-4, 0, 1]},
+      {"input": [8, 6, 4], "expected": [8, 6]},
+      {"input": [15], "expected": []},
+      {"input": [], "expected": []}
+    ],
+    "solution": [
+      "The provisional reading is at index `-1`. Use that as the stop so the slice ends just before it. The three readings we want start three places earlier, at `-4`.",
+      "Write `return value[-4:-1]` in Python or `return value.slice(-4, -1)` in JavaScript. A start of `-3` would leave room for only two confirmed readings."
+    ]
+  }
+}

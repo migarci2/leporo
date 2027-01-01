@@ -1,5 +1,6 @@
+import { Icon } from '../Icon';
 import { useEffect, useState } from 'preact/hooks';
-import { lessonIds, type Copy } from './model';
+import { lessonFormat, lessonIds, type Copy } from './model';
 import { openRepo } from './github';
 
 const explain = (error: unknown) => error instanceof Error && error.constructor === Error
@@ -45,7 +46,7 @@ export function ImportCourse({ params }: { params: URLSearchParams }) {
   }
 
   return <>
-    <a class="back" href="app.html?courses">← Courses</a>
+    <a class="back" href="app.html?courses"><Icon name="left" /> Courses</a>
     <h1>{repo ? 'Open from GitHub' : 'Import a course'}</h1>
     {!repo && <div class="import-form">
       <form method="get" action="app.html">
@@ -60,18 +61,22 @@ export function ImportCourse({ params }: { params: URLSearchParams }) {
       <input id="upload" type="file" accept=".json,application/json" onChange={event => read(event.currentTarget.files?.[0])} />
       <p>Choose a .leporo.json file up to 2 MB. It stays in your browser.</p>
     </div>}
-    {source && <p class="revision"><a href={'https://github.com/' + source.repo + '/tree/' + source.sha}>{source.repo} · {source.sha.slice(0, 7)} ↗</a></p>}
+    {source && <p class="revision"><a href={'https://github.com/' + source.repo + '/tree/' + source.sha}>{source.repo} · {source.sha.slice(0, 7)} <Icon name="out" /></a></p>}
     {loading && <p role="status">Reading course files…</p>}
     {error && <p class="problem" role="alert">{error}</p>}
     {!loading && !course && source && source.courses.map(({id, title}) =>
-      <a class="row remote" key={id} href={'app.html?' + new URLSearchParams({repo: source.repo, course: id, ref: source.sha})}><strong>{title}</strong><span aria-hidden="true">→</span></a>)}
+      <a class="row remote" key={id} href={'app.html?' + new URLSearchParams({repo: source.repo, course: id, ref: source.sha})}><strong>{title}</strong><Icon name="right" /></a>)}
     {course && <section class="confirm" aria-live="polite">
       <h2>{course.courses[course.course].title}</h2>
       <p>{course.courses[course.course].summary}</p>
-      <ol>{lessonIds(course).map(id => <li key={id}>{course.lessons[id].title}</li>)}</ol>
+      <ol>{lessonIds(course).map(id => {
+        const lesson = course.lessons[id];
+        const format = lessonFormat(lesson);
+        return <li key={id}>{lesson.title}{format && ' · ' + format}</li>;
+      })}</ol>
       <button class="button primary" onClick={save}>Save to my library</button>
-      {source && <a class="text-link" href={'app.html?changes=' + source.repo + '&course=' + course.course}>Pull requests →</a>}
+      {source && <a class="text-link" href={'app.html?changes=' + source.repo + '&course=' + course.course}>Pull requests <Icon name="right" /></a>}
     </section>}
-    <a class="text-link" href="community.html">Browse Community →</a>
+    <a class="text-link" href="community.html">Browse Community <Icon name="right" /></a>
   </>;
 }
