@@ -1,5 +1,15 @@
 {
   "courses": {
+    "linear-regression": {
+      "title": "Linear regression",
+      "stamp": "mathematics",
+      "units": ["vector-projection", "linear-models"]
+    },
+    "dimensionality-reduction": {
+      "title": "Dimensionality reduction",
+      "stamp": "mathematics",
+      "units": ["vector-projection", "principal-components"]
+    },
     "kitchen-spanish": {
       "title": "Cooking in Spanish",
       "stamp": "languages",
@@ -12,6 +22,21 @@
     }
   },
   "units": {
+    "vector-projection": {
+      "title": "Projection and residuals",
+      "stamp": "mathematics",
+      "lessons": ["projection"]
+    },
+    "linear-models": {
+      "title": "Fitting a linear model",
+      "stamp": "mathematics",
+      "lessons": ["least-squares"]
+    },
+    "principal-components": {
+      "title": "Variance and reconstruction",
+      "stamp": "mathematics",
+      "lessons": ["pca"]
+    },
     "equal-parts": {
       "title": "Equal parts of a whole",
       "stamp": "mathematics",
@@ -29,6 +54,9 @@
     }
   },
   "lessons": {
+    "projection": {"stamp": "mathematics"},
+    "least-squares": {"stamp": "mathematics"},
+    "pca": {"stamp": "mathematics"},
     "fractions": {"stamp": "mathematics"},
     "spanish-portions": {"stamp": "languages"},
     "scaling-recipes": {"stamp": "mathematics"},

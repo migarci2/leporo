@@ -13,24 +13,27 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="brand/app-icon-192.png">
-  <link id="frames" rel="preload" href="brand/art/run.svg" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
   <link rel="stylesheet" href="site/method.css">
-  <script defer src="site/method.js"></script>
   <script defer src="site/setup.js"></script>
   <script defer src="site/hare.js"></script>
+  <script defer src="site/knowledge.js"></script>
+  <script defer src="site/atlas.js"></script>
+  <script defer src="site/burrow.js"></script>
+  <script defer src="site/method.js"></script>
 </head>
 <body>
   <header id="home" class="intro-screen">
     <nav class="navigation" aria-label="Main">
       <a href="#method">How it works</a>
       <a href="community.html">Community</a>
-      <a href="lesson.html">Try a lesson <span aria-hidden="true">→</span></a>
+      <a href="lesson.html?lesson=projection&amp;from=home">Try a lesson <span aria-hidden="true">→</span></a>
     </nav>
     <div class="cover">
       <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
-        <img src="brand/hare.svg" width="130" height="130" alt="">
+        <img src="brand/hare.svg" width="128" height="128" alt="">
+        <canvas aria-hidden="true"></canvas>
       </button>
       <h1><img src="brand/wordmark.svg" width="216" height="60" alt="Leporo"></h1>
       <p class="intro">A local, open-source app for learning anything.</p>
@@ -57,100 +60,140 @@
       </div>
       <p id="feedback" role="status"></p>
     </div>
+    <div class="ground" aria-hidden="true"><canvas></canvas></div>
+    <a class="enter" href="#graph">Look inside <span aria-hidden="true">↓</span></a>
   </header>
   <main>
     <div id="method" class="method">
-      <section aria-labelledby="example-title">
-        <h2 id="example-title">Start with one example.</h2>
-        <p class="lede">Each lesson pairs a worked example with a problem you solve on your own. Pick a fraction to see how many of the 24 stamps you need.</p>
-        <div class="sheet" aria-hidden="true">
-          <svg viewBox="0 0 180 144" shape-rendering="crispEdges">
-          <defs><g id="post"><path stroke="var(--lp-ink)" d="M.5 .5h2v2h2v-2h2h2v2h2v-2h2h2v2h2v-2h2h2v2h2v-2h2h1v2h-2v2h2v2v2h-2v2h2v2v2h-2v2h2v2v2h-2v2h2v2v2h-2v2h2v2v1h-2v-2h-2v2h-2h-2v-2h-2v2h-2h-2v-2h-2v2h-2h-2v-2h-2v2h-2h-1v-2h2v-2h-2v-2v-2h2v-2h-2v-2v-2h2v-2h-2v-2v-2h2v-2h-2v-2v-2h2v-2h-2v-2Z"/>
-<g transform="translate(5 5)" class="stamp-hare"><path fill="currentColor" d="M3 0h2v1H3ZM4 1h2v1H4ZM8 1h2v1H8ZM4 2h3v1H4ZM8 2h2v1H8ZM5 3h2v1H5ZM8 3h3v1H8ZM6 4h5v1H6ZM6 5h6v1H6ZM5 6h4v1H5ZM10 6h3v1H10ZM5 7h8v1H5ZM6 8h5v1H6ZM4 9h7v1H4ZM2 10h9v1H2ZM1 11h4v1H1ZM8 11h3v1H8ZM1 12h3v1H1ZM5 12h2v1H5ZM8 12h2v1H8ZM0 13h7v1H0ZM8 13h2v1H8ZM0 14h7v1H0ZM8 14h2v1H8ZM2 15h5v1H2ZM8 15h3v1H8Z"/></g>
-<path fill="currentColor" d="M6 24h14v1H6Z"/></g></defs>
-          <g class="stamp-row" transform="translate(0 2)"><g><use href="#post" x="2"/><use href="#post" x="32"/><use href="#post" x="62"/><use href="#post" x="92"/><use href="#post" x="122"/><use href="#post" x="152"/></g></g>
-          <g class="stamp-row" transform="translate(0 40)"><g><use href="#post" x="2"/><use href="#post" x="32"/><use href="#post" x="62"/><use href="#post" x="92"/><use href="#post" x="122"/><use href="#post" x="152"/></g></g>
-          <g class="stamp-row" transform="translate(0 78)"><g><use href="#post" x="2"/><use href="#post" x="32"/><use href="#post" x="62"/><use href="#post" x="92"/><use href="#post" x="122"/><use href="#post" x="152"/></g></g>
-          <g class="stamp-row blank" transform="translate(0 116)"><g><use href="#post" x="2"/><use href="#post" x="32"/><use href="#post" x="62"/><use href="#post" x="92"/><use href="#post" x="122"/><use href="#post" x="152"/></g></g>
-          </svg>
-        </div>
-        <div class="quarters" role="group" aria-label="Choose a fraction of the sheet">
-          <button type="button" aria-label="One quarter" aria-pressed="false">¼</button>
-          <button type="button" aria-label="One half" aria-pressed="false">½</button>
-          <button type="button" aria-label="Three quarters" aria-pressed="true">¾</button>
-        </div>
-        <p class="caption" id="stamp-count" role="status">3 rows × 6 stamps = 18 stamps</p>
-        <div class="example-actions">
-          <button type="button" class="learn-link" id="demonstrate">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 0h2v1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3v1H1Z"/></svg>
-            See the steps
-          </button>
-          <a class="learn-link" href="lesson.html?lesson=fractions">Full lesson <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
+      <nav class="trail" aria-label="How it works">
+        <canvas aria-hidden="true"></canvas>
+        <a href="#graph">Graph</a>
+        <a href="#harness">Harness</a>
+        <a href="#focus">Focus</a>
+        <a href="#reuse">Reuse</a>
+        <a href="#review">Review</a>
+      </nav>
 
-      <section aria-labelledby="connect-title">
-        <h2 id="connect-title">Use it somewhere else.</h2>
-        <p class="lede">A recipe and a Python list can use the same fraction. Both courses share one lesson, so the work you’ve done counts in both.</p>
-        <div class="branches" data-selected="0">
-          <div class="root-fraction" aria-hidden="true">¾</div>
-          <svg class="paths" viewBox="0 0 360 56" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-            <path d="M180 0V22H60V56M180 22V56M180 22H300V56" stroke="var(--lp-line)" stroke-width="2" fill="none"/>
-            <g stroke="currentColor" stroke-width="2" fill="none">
-              <path d="M180 0V22H60V56"/><path d="M180 0V56"/><path d="M180 0V22H300V56"/>
-            </g>
-            <rect id="signal" x="-4" y="-4" width="8" height="8" fill="currentColor" opacity="0"/>
-          </svg>
-          <div class="subjects" role="group" aria-label="Explore the same fraction in a different subject">
-            <button type="button" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3H7zm2 3h2v3H9zm5-5h2v3h-2zm2 3h2v3h-2zM1 10h22v3h-2v3h-2v2h-3v2H8v-2H5v-2H3v-3H1zM7 21h10v2H7z"/></svg>
-              Recipes
-            </button>
-            <button type="button" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 2h18v2h2v12h-2v2H11v2H9v2H5v-4H3v-2H1V4h2zM5 9v2h3V9zm6 0v2h2V9zm5 0v2h3V9z"/></svg>
-              Spanish
-            </button>
-            <button type="button" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v3H5v2H3v4h2v2h3v3H5v-2H3v-2H0V9h3V7h2zm14 0h-3v3h3v2h2v4h-2v2h-3v3h3v-2h2v-2h3V9h-3V7h-2zm-6-3h3v5h-2v5h-1v5h-2v5H8v-5h2v-5h1V7h2z"/></svg>
-              Python
-            </button>
+      <section id="graph" class="scene" aria-labelledby="graph-title">
+        <div class="stage">
+          <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, and Escape to return."></canvas>
+          <div class="names" aria-hidden="true"></div>
+          <div class="captions">
+            <div>
+              <h2 id="graph-title">Everything connects.</h2>
+              <p class="lede">An illustrative map of 1,309 concepts in 18 subjects. Scroll to go in, drag to turn it, or pick any point.</p>
+            </div>
+            <div id="concept" aria-live="polite">
+              <h3>Two goals, one prerequisite.</h3>
+              <p class="lede">Least squares and PCA both depend on orthogonal projection. Learn it once and both paths get shorter.</p>
+            </div>
           </div>
-        </div>
-        <div class="example" aria-live="polite">
-          <p class="caption" id="application">A full batch takes 24 g. For ¾ of a batch, use 18 g.</p>
-          <a class="learn-link" id="related" href="lesson.html?lesson=scaling-recipes">Scaling a recipe <span aria-hidden="true">→</span></a>
+          <div class="lens" role="group" aria-label="Connected concepts"></div>
+          <form class="find">
+            <label for="find">Find a concept</label>
+            <input id="find" list="concepts" placeholder="Find a concept" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <datalist id="concepts"></datalist>
+          </form>
+          <canvas class="burrow" aria-hidden="true"></canvas>
         </div>
       </section>
 
-      <section aria-labelledby="recall-title">
-        <h2 id="recall-title">What sticks a week later?</h2>
-        <p class="lede">Recalling a method after a gap helps you remember it. Jump between days in this sample schedule and try a fresh question without hints.</p>
+      <section id="harness" aria-labelledby="harness-title">
+        <h2 id="harness-title">Skip what you already know.</h2>
+        <p class="lede">Choose a goal. Before teaching it, the harness checks the skill it depends on. Your answer sets the route.</p>
+        <div class="options goals" role="group" aria-label="Choose a goal">
+          <button type="button" data-goal="least-squares" aria-pressed="true">Least squares</button>
+          <button type="button" data-goal="pca" aria-pressed="false">PCA</button>
+        </div>
+        <p class="caption" id="probe">Let p = bx be the orthogonal projection of y onto a nonzero vector x, with r = y − p. What must be true?</p>
+        <div class="options check" role="group" aria-labelledby="probe">
+          <button type="button" aria-pressed="false">xᵀr = 0</button>
+          <button type="button" aria-pressed="false">yᵀr = 0</button>
+          <button type="button" aria-pressed="false">r = 0</button>
+          <button type="button" aria-pressed="false">Not sure</button>
+        </div>
+        <div class="route">
+          <canvas aria-hidden="true"></canvas>
+          <ol>
+            <li>Check</li>
+            <li>Projection</li>
+            <li id="goal">Least squares</li>
+          </ol>
+        </div>
+        <p id="route-feedback" class="note" role="status">Answer to see where the route goes.</p>
+        <a class="learn-link" id="next-step" href="#focus">Work through projection <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section id="focus" aria-labelledby="focus-title">
+        <h2 id="focus-title">Change one thing at a time.</h2>
+        <p class="lede">Keep x = (2, 1) and y = (3, 4) fixed. Slide the hare along the line to find the point p = bx closest to y.</p>
+        <div class="plane"><canvas id="projection" aria-hidden="true"></canvas></div>
+        <label class="slider"><span>b</span><input type="range" id="coefficient" min="0" max="3" step="0.1" value="0.6" aria-label="Coefficient b"></label>
+        <dl class="readout" id="projection-values">
+          <div><dt>p = bx</dt><dd></dd></div>
+          <div><dt>‖y − p‖²</dt><dd></dd></div>
+          <div><dt>xᵀr</dt><dd></dd></div>
+        </dl>
+        <ol class="working" aria-live="polite">
+          <li hidden><b>b = xᵀy / xᵀx = 10 / 5 = 2</b> Divide the dot product by the squared length of x.</li>
+          <li hidden><b>p = 2x = (4, 2)</b> Take two steps along x.</li>
+          <li hidden><b>r = y − p = (−1, 2), so xᵀr = −2 + 2 = 0</b> What’s left is perpendicular to the line, so every other point on it is farther from y.</li>
+        </ol>
+        <div class="example-actions">
+          <button type="button" class="learn-link" id="demonstrate">Show the first step</button>
+          <a class="learn-link" href="lesson.html?lesson=projection&amp;from=focus">Full lesson <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section id="reuse" aria-labelledby="reuse-title">
+        <h2 id="reuse-title">Same projection, new unknown.</h2>
+        <p class="lede">Least squares and PCA both drop perpendiculars onto a line. What changes is the quantity you solve for.</p>
+        <div class="options applications" role="group" aria-label="Choose an application">
+          <button type="button" aria-pressed="true">Least squares</button>
+          <button type="button" aria-pressed="false">PCA</button>
+        </div>
+        <div class="plane"><canvas id="application-plot" aria-hidden="true"></canvas></div>
+        <label class="slider"><span id="unknown">b</span><input type="range" id="parameter" min="0" max="3" step="0.1" value="1" aria-label="Coefficient b"></label>
+        <dl class="readout" id="application-values">
+          <div><dt></dt><dd></dd></div>
+          <div><dt></dt><dd></dd></div>
+          <div><dt></dt><dd></dd></div>
+        </dl>
+        <p class="note" id="application" aria-live="polite"></p>
+        <a class="learn-link" id="related" href="lesson.html?lesson=least-squares&amp;from=reuse">Least squares lesson <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section id="review" aria-labelledby="review-title">
+        <h2 id="review-title">Answer again after a gap.</h2>
+        <p class="lede">Recalling a method after some forgetting helps you keep it. In this sample schedule, a correct answer earns a longer gap.</p>
         <div class="timeline">
-          <div class="traveler" aria-hidden="true"><span><img src="brand/art/run.svg" alt="" width="1456" height="64"></span></div>
-          <div class="days" role="group" aria-label="Example review schedule">
+          <canvas aria-hidden="true"></canvas>
+          <div class="days" role="group" aria-label="Sample review schedule">
             <button type="button" aria-pressed="true">Today</button>
             <button type="button" aria-pressed="false">Day 3</button>
             <button type="button" aria-pressed="false">Day 8</button>
           </div>
         </div>
         <div class="recall">
-          <p id="review-question" class="caption" aria-live="polite">How many stamps are ¾ of a sheet of 16?</p>
-          <div class="choices" role="group" aria-labelledby="review-question">
-            <button type="button">4</button><button type="button">8</button><button type="button">12</button>
+          <p id="review-question" class="caption" aria-live="polite">Project y = (4, 3) onto the line through x = (1, 2). What is b?</p>
+          <div class="options choices" role="group" aria-labelledby="review-question">
+            <button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">5</button><button type="button" aria-pressed="false">10</button>
           </div>
-          <p id="review-feedback" role="status"></p>
+          <p id="review-feedback" class="note" role="status"></p>
         </div>
         <details class="evidence">
           <summary>Why this method?</summary>
+          <p>To reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a>, each step stays in view. You can check whether r is perpendicular to x without having to remember the coordinates of p.</p>
           <p><a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/1/Published">Worked examples</a> let you see each decision. Alternating them with problems gives you a chance to make those decisions yourself.</p>
           <p><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Retrieval practice</a> asks you to bring the idea back from memory. Trying it in a different setting can help you <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">apply it to new problems</a>.</p>
-          <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember. The dates above are examples. Leporo doesn’t schedule reviews automatically yet.</p>
+          <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember.</p>
         </details>
+        <p class="status">The map, route and dates on this page are illustrations. Leporo doesn’t choose lessons or schedule reviews automatically yet.</p>
       </section>
     </div>
 
     <section class="join" aria-labelledby="share-title">
-      <img src="brand/art/hares.svg" width="868" height="91" alt="">
+      <div class="crowd"><canvas aria-hidden="true"></canvas></div>
       <h2 id="share-title">Teach the next person.</h2>
       <p class="lede">Improve one explanation, share a lesson or build a course together. Your answers stay on your device.</p>
       <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>

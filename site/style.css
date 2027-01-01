@@ -24,7 +24,7 @@ a { color: inherit; text-decoration: none }
 img { display: block; max-width: 100%; height: auto }
 img, svg, .links > span { pointer-events: none; user-select: none }
 :focus-visible { outline: 2px solid var(--lp-ink); outline-offset: 4px }
-#hare { display: block; margin: auto; position: relative; width: 130px; height: 130px }
+#hare { display: block; margin: auto; position: relative; width: 128px; height: 128px }
 #hare img { width: 100%; image-rendering: pixelated }
 /* Reveal the static mark if the script or the frames never arrive. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -152,7 +152,7 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
   :is(button:enabled, a, .links summary):active { transform: scale(.96) }
 }
 @media (max-width: 440px) {
-  #hare { width: 104px; height: 104px }
+  #hare { width: 96px; height: 96px }
   .cover h1 { width: 180px; margin-top: 1rem }
   .intro { font-size: 1rem }
   .actions { gap: .5rem }
@@ -169,15 +169,15 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
   .actions { flex-direction: column }
   #setup, .cover a.button { flex-basis: auto; width: min(100%, 14.55rem) }
 }
-#hare.running img { visibility: hidden }
-#hare.running::before {
-  content: "";
+/* The canvas spans the page so that the hare can run in and out. */
+#hare canvas {
   position: absolute;
   pointer-events: none;
-  inset: auto auto 0 -50%;
-  width: 200%;
-  height: calc(100% * 32 / 26);
-  background: url("../brand/art/run.svg") var(--frame) 0 / 1400% 100% no-repeat;
-  transform: translateX(var(--x));
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: 200%;
+  transform: translateX(-50%);
   image-rendering: pixelated;
 }
+#hare:is(.running, .alive) img { visibility: hidden }

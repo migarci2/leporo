@@ -31,6 +31,7 @@ async function copySetup(event) {
     await navigator.clipboard.writeText(promptField.value);
     setup.classList.add('copied');
     label.textContent = 'Prompt copied';
+    document.dispatchEvent(new Event('leporo:copied'));
     feedback.textContent = 'Paste it into ' + (name || 'your coding agent') + '.';
     reset = setTimeout(clearFeedback, 5000);
   } catch {

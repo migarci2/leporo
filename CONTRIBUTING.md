@@ -15,7 +15,7 @@ A useful change can be one explanation that helps someone see where they went wr
 
 - **Lesson.** Follow [the standard lesson](IDENTITY.md#the-standard-lesson) and the shape of [list-slices.json](examples/list-slices.json). Each of the three sections has a short explanation, a worked example and two questions. Each question needs four distinct options, an `answer` index from 0 to 3 and a worked solution. Write a fresh question for `held`.
 - **Unit.** Add a title and an ordered array of lesson IDs to `units` in [catalog.json](examples/catalog.json).
-- **Course.** Add a title and an ordered array of unit IDs to `courses`. Both example courses reuse `equal-parts`.
+- **Course.** Add a title and an ordered array of unit IDs to `courses`. For example, linear regression and dimensionality reduction both reuse `vector-projection`.
 
 Register each lesson in `lessons`, for example `"counting-beats": {}`. Use lowercase letters, numbers and hyphens for IDs. A lesson ID must match its JSON filename without the extension. Reuse IDs for the same material across courses. Changing an ID separates the lesson from saved progress.
 

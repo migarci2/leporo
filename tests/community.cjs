@@ -24,24 +24,32 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     };
     await page.goto(root + 'community.html');
     assert.equal(await page.locator('#crowd use').count(), 25);
-    assert(await rows.count() >= 2);
-    await rows.first().locator('summary').click();
-    await rows.first().locator('.read').first().click();
-    await page.keyboard.press('Enter');
-    await goBack();
-    assert.equal(await rows.first().getAttribute('open'), '');
-    await rows.nth(1).locator('summary').click();
-    await rows.nth(1).locator('.read').first().click();
-    assert.equal(await page.locator('#steps section').count(), 2, 'shared progress');
-    await goBack();
+    for (const [slug, first, second] of [
+      ['projection', 'linear-regression', 'dimensionality-reduction'],
+      ['fractions', 'kitchen-spanish', 'python-lists']
+    ]) {
+      for (const course of [first, second]) {
+        const read = page.locator('a[href="lesson.html?lesson=' + slug + '&from=courses/' + course + '"]');
+        const row = rows.filter({ has: read });
+        await row.locator('summary').click();
+        await read.click();
+        await page.locator('#steps .action').waitFor();
+        assert.equal(await page.locator('#steps figure[role="img"]').count(), 1, slug);
+        assert.equal(await page.locator('#steps section').count(), course === first ? 1 : 2, slug);
+        if (course === first) await page.keyboard.press('Enter');
+        await goBack();
+        assert.equal(await row.getAttribute('open'), '');
+      }
+    }
     await selectShelf('units');
     await page.locator('.shelves [aria-current=true][href="#units"]').waitFor();
-    assert(await rows.count() >= 3);
+    assert(await rows.count() >= 6);
     await selectShelf('lessons');
     await page.locator('.shelves [aria-current=true][href="#lessons"]').waitFor();
-    assert(await rows.count() >= 5);
-    await rows.nth(1).locator('summary').click();
-    await rows.nth(1).locator('.read').click();
+    assert(await rows.count() >= 8);
+    const spanish = rows.filter({ hasText: 'Reading fractions in Spanish' });
+    await spanish.locator('summary').click();
+    await spanish.locator('.read').click();
     assert.equal(await page.locator('#steps section').count(), 1, 'separate lesson');
     await goBack();
 
@@ -65,7 +73,7 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     await page.getByText('Copied. Paste it into your coding agent.', { exact: true }).waitFor();
     const prompt = await clipboard();
     assert(prompt.includes('examples/spanish-portions.json') && prompt.includes(draft));
-    assert(!prompt.includes('leporo.fractions.preview'));
+    assert(!prompt.includes('leporo.fractions.preview') && !prompt.includes('leporo.projection.preview'));
     const downloaded = page.waitForEvent('download');
     await page.click('#download');
     const json = require('node:fs').readFileSync(await (await downloaded).path(), 'utf8');
@@ -89,6 +97,13 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
     await page.click('#copy-brief');
     assert(await page.locator('#agent-start textarea').isVisible());
+    for (const from of ['home', 'focus', 'reuse', 'untrusted']) {
+      await page.goto(root + 'lesson.html?lesson=projection&from=' + from);
+      assert.equal(await page.locator('#steps section').count(), 2);
+      const back = await page.locator('#pause a').getAttribute('href');
+      assert.equal(back, from === 'untrusted' ? 'community.html#lessons/projection' :
+        'index.html' + (from === 'home' ? '' : '#' + from));
+    }
     await page.goto(root + 'lesson.html?lesson=__proto__');
     assert.equal(await page.locator('#paused-title').innerText(), 'Lesson unavailable');
     assert(await page.locator('#reader').isHidden());

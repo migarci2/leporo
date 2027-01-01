@@ -1,0 +1,210 @@
+{
+  "title": "Least squares through the origin",
+  "steps": [
+    {
+      "type": "text",
+      "title": "Fitting a single gain",
+      "body": [
+        "A sensor must read zero at zero load. For loads x = (2, 1) kg, its noisy readings are y = (3, 4) mV. Which gain b, in millivolts per kilogram, best fits both measurements?",
+        "With the intercept fixed at zero, the predicted readings form the vector bx. As b varies, this vector moves along the line spanned by x in the space of readings.",
+        "The **residual** is r = y − bx. Least squares chooses b to minimize the **residual sum of squares**, S(b) = ‖r‖². Geometrically, that means finding the point on the line closest to y.",
+        "At the projection, xᵀr = 0. Substitute r = y − bx to get the **normal equation** b(xᵀx) = xᵀy. Since x ≠ 0, the factor xᵀx is positive and the slope is unique.",
+        "Here xᵀy = 2 · 3 + 1 · 4 = 10 and xᵀx = 5. The gain is 10 ÷ 5 = 2. The predictions are (4, 2), so r = (−1, 2) and S(2) = 1 + 4 = 5."
+      ],
+      "method": [
+        "Compute xᵀy by pairing each input with its reading.",
+        "Divide by xᵀx, the sum of squared inputs, to get the slope.",
+        "Check that xᵀr = 0, then square and sum the residuals to measure the error."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Estimating a gain",
+      "body": [
+        "In a second test, x = (1, 3) and y = (6, 8). Which slope minimizes S(b) for a line through the origin?"
+      ],
+      "solution": [
+        "The paired products sum to 1 · 6 + 3 · 8 = 30. The squared inputs sum to 1 + 9 = 10. The normal equation gives b = 30 ÷ 10 = 3.",
+        "The fitted readings are (3, 9), so r = (3, −1). The dot product 1 · 3 + 3 · (−1) is zero, as required."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "For x = (1, 2) and y = (6, 7), what is the least squares slope through the origin?"
+      ],
+      "options": [
+        "1",
+        "4",
+        "4.75",
+        "20"
+      ],
+      "answer": 1,
+      "solution": [
+        "The normal equation gives 5b = 6 + 14 = 20, so b = 4.",
+        "A slope of 1 would connect the two observations exactly, but that line has an intercept of 5. The fitted line must pass through the origin."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A sensor measures displacement in either direction. For x = (−2, 1, 2) and y = (3, −1, −1), which gain minimizes S(b)?"
+      ],
+      "options": [
+        "−9",
+        "1",
+        "−3",
+        "−1"
+      ],
+      "answer": 3,
+      "solution": [
+        "Keep the signs in the paired products. Their sum is −6 − 1 − 2 = −9. Squaring the inputs gives 4 + 1 + 4 = 9.",
+        "The gain is −9 ÷ 9 = −1. A negative gain means the fitted reading falls as the input rises."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Checking a proposed slope",
+      "body": [
+        "Suppose someone gives you a fitted slope. You can test it directly using the residuals. The inputs weight each residual in xᵀr. With a fixed zero intercept, the residuals themselves can have a nonzero sum.",
+        "The same test tells you how to improve a poor fit. Expanding the squared distance gives S(b) = yᵀy − 2b(xᵀy) + b²(xᵀx). Differentiating gives S′(b) = −2xᵀr.",
+        "If xᵀr is positive, a small increase in b lowers the error. If it is negative, a small decrease helps. When xᵀr = 0, the slope minimizes S because S″(b) = 2xᵀx is positive."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Nonzero average residual",
+      "body": [
+        "An engineer proposes b = 2 for the observations below. The residuals sum to 1. Can this still be the best fit through the origin?"
+      ],
+      "table": [
+        ["Input", "Reading"],
+        ["1", "4"],
+        ["2", "3"],
+        ["2", "4"]
+      ],
+      "solution": [
+        "The predictions are (2, 4, 4), giving residuals (2, −1, 0). Their sum is indeed 1.",
+        "Weight each residual by its input. The dot product is 1 · 2 + 2 · (−1) + 2 · 0 = 0. The proposed slope minimizes S, even though the average residual is positive."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "At b = 2, which pair gives xᵀr and S(b), in that order?"
+      ],
+      "table": [
+        ["Input", "Reading"],
+        ["1", "5"],
+        ["2", "4"],
+        ["3", "5"]
+      ],
+      "options": [
+        "(0, 10)",
+        "(2, 10)",
+        "(0, 4)",
+        "(2, 2)"
+      ],
+      "answer": 0,
+      "solution": [
+        "Subtract (2, 4, 6) from the readings to get r = (3, 0, −1). The weighted sum is 3 + 0 − 3 = 0.",
+        "Square each residual before adding. S(2) = 9 + 0 + 1 = 10. The zero dot product certifies optimality even though the fit has some error."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "For the readings below, what is the derivative S′(2)?"
+      ],
+      "table": [
+        ["Input", "Reading"],
+        ["1", "3"],
+        ["2", "4"],
+        ["3", "5"]
+      ],
+      "options": [
+        "−4",
+        "0",
+        "4",
+        "−2"
+      ],
+      "answer": 2,
+      "solution": [
+        "The residuals at b = 2 are (1, 0, −1). They sum to zero, but xᵀr = 1 + 0 − 3 = −2.",
+        "Multiply by −2 to get S′(2) = 4. Since the derivative is positive, decreasing the slope slightly will reduce the error."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "The cost of rounding",
+      "body": [
+        "A device may store a rounded gain. How much error does rounding add? Let a be the optimal slope and let h be the change from a to the stored gain.",
+        "The new residual is (y − ax) − hx. Its two terms are perpendicular because the optimal residual is orthogonal to x. The Pythagorean theorem gives S(a + h) = S(a) + h²(xᵀx).",
+        "The first term is the error at the best fit. The second is the **extra error** caused by changing the gain. Doubling the size of the change quadruples that extra error."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Rounding a fitted gain",
+      "body": [
+        "The best gain is 1.5, the minimum residual sum of squares is 3 and xᵀx = 20. What is the total squared error if the device stores 2?"
+      ],
+      "solution": [
+        "The change is h = 2 − 1.5 = 0.5. The extra error is 0.5² · 20 = 5.",
+        "The fit already had an error of 3. Adding the rounding cost gives S(2) = 3 + 5 = 8."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "For x = (2, 2, 4), the optimal gain is 1.5 and the minimum squared error is 8. What is S(2)?"
+      ],
+      "options": [
+        "6",
+        "8",
+        "14",
+        "20"
+      ],
+      "answer": 2,
+      "solution": [
+        "The squared inputs sum to 4 + 4 + 16 = 24. The slope changes by 0.5, so the extra error is 0.5² · 24 = 6.",
+        "Add this cost to the minimum to get S(2) = 8 + 6 = 14."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A fit has xᵀx = 16 and minimum squared error 4. If the total error must stay at or below 8, what is the largest allowed absolute change in slope?"
+      ],
+      "options": [
+        "0.25",
+        "0.5",
+        "2",
+        "4"
+      ],
+      "answer": 1,
+      "solution": [
+        "The extra error can be at most 8 − 4 = 4. Therefore 16h² ≤ 4, so h² ≤ 0.25.",
+        "Take the square root to get |h| ≤ 0.5. Either sign of the change gives the same cost."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "A device uses a fixed gain of 2. New data give x = (2, 3, 1) and y = (7, 8, 4). By how much will the residual sum of squares fall if you refit the gain through the origin?"
+    ],
+    "options": [
+      "17",
+      "1",
+      "3",
+      "14"
+    ],
+    "answer": 3,
+    "solution": [
+      "The paired products sum to 14 + 24 + 4 = 42. The squared inputs sum to 4 + 9 + 1 = 14. The best gain is 42 ÷ 14 = 3.",
+      "The old gain was one unit away from the optimum, so the reduction is 1² · 14 = 14.",
+      "You can check directly. The old residuals (3, 2, 1) gave an error of 17. The new residuals (1, −1, 1) give 3. The difference is 14."
+    ]
+  }
+}

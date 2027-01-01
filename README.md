@@ -12,11 +12,11 @@ Open lessons for any subject, on your own computer.</p>
 
 ## What works today
 
-Start with [a sheet of 24 stamps](https://migarci2.github.io/leporo/lesson.html). Work through three examples at your own pace, try six practice questions and finish with a separate check. Explanations stay beside your answers.
+Start with [orthogonal projection](https://migarci2.github.io/leporo/lesson.html?lesson=projection&from=home). Find the closest point on a line, then use the same calculation to [fit a sensor calibration](https://migarci2.github.io/leporo/lesson.html?lesson=least-squares) or [compress pairs of readings](https://migarci2.github.io/leporo/lesson.html?lesson=pca). Each lesson has three worked examples, six practice questions and a separate check. Explanations stay beside your answers.
 
-In [Community](https://migarci2.github.io/leporo/community.html), **Cooking in Spanish** and **Working with lists in Python** share the same first unit. Start fractions in one course and pick up where you left off in the other. Share a course, a unit or a lesson by link. You can also edit an exercise and try it before proposing a change on GitHub.
+In Community, [Linear regression](https://migarci2.github.io/leporo/community.html#courses/linear-regression) and [Dimensionality reduction](https://migarci2.github.io/leporo/community.html#courses/dimensionality-reduction) share a unit on projection. Start it in one course and pick up where you left off in the other. The same works for fractions in the Spanish and Python courses. Share a course, a unit or a lesson by link, or edit an exercise and try it before proposing a change on GitHub.
 
-The [interactive walkthrough](https://migarci2.github.io/leporo/#method) shows how the same idea can come back in a different context after a few days. The dates are illustrative. Automatic scheduling, prerequisites, lesson plugins and Gemini integration are future work. This preview makes no model calls.
+The [interactive walkthrough](https://migarci2.github.io/leporo/#method) uses a sample graph and review schedule to show how Leporo could choose what to study next. Automatic scheduling, prerequisite assessment, lesson plugins and Gemini integration are future work. This preview makes no model calls.
 
 ## Run locally
 
@@ -47,4 +47,4 @@ With Playwright available to Node and Google Chrome installed, run `node tests/s
 
 ## Licences
 
-Code is [MIT](LICENSE). Lesson content is [CC BY 4.0](examples/LICENSE.md). The Leporo name and visual identity are reserved. See [credits and third-party notices](NOTICE.md) and the [identity guide](IDENTITY.md).
+Code is [MIT](LICENSE). Lesson content is [CC BY 4.0](examples/LICENSE.md). The Leporo name and visual identity are reserved. The Bunny artwork has its own licence. See [credits and third-party notices](NOTICE.md) and the [identity guide](IDENTITY.md).

@@ -1,0 +1,209 @@
+{
+  "title": "Principal component analysis",
+  "steps": [
+    {
+      "type": "text",
+      "title": "One number per reading",
+      "body": [
+        "Two sensors produce a pair of readings every second. You can store the mean and a line once, then just one number per pair. Which line gives the smallest average squared distance from the readings to their reconstructions?",
+        "Start by subtracting the mean vector m from each reading. Call the resulting **centered** vector y. The line now passes through the origin.",
+        "For a unit direction u, store the **score** t = uᵀy. This signed distance along the line is a single number. The projected point p = tu has two coordinates. Add m to p to reconstruct the reading on its original scale.",
+        "You already know how to project onto a given line. Principal component analysis (PCA) uses the whole dataset to choose that line."
+      ],
+      "method": [
+        "Center the observations and compute their covariance matrix.",
+        "Take a unit eigenvector for the largest eigenvalue as the first principal direction.",
+        "Project onto this direction and measure how much variance remains in the residuals."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Encoding and reconstructing a point",
+      "body": [
+        "Try the line through (2, 1). What score represents the centered reading y = (3, 4), and how much squared error does the reconstruction introduce?"
+      ],
+      "solution": [
+        "The direction vector has length √5. Divide by that length to get u = (2, 1) / √5.",
+        "The score is t = (2 · 3 + 1 · 4) / √5 = 2√5. Multiplying by u gives p = (4, 2).",
+        "The residual y − p is (−1, 2). Its squared length is 1 + 4 = 5. This measures the error for one reading."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A reading is (7, 11) and the mean is (3, 4). What score do you store along the unit direction u = (3, 4) / 5?"
+      ],
+      "options": [
+        "13",
+        "40",
+        "8",
+        "64"
+      ],
+      "answer": 2,
+      "solution": [
+        "Center the reading first. Subtracting (3, 4) gives y = (4, 7). The score is (3 · 4 + 4 · 7) ÷ 5 = 8.",
+        "A score of 13 comes from taking the dot product before subtracting the mean."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A different sensor pair has mean (9, 8). You stored a score of −5 along u = (3, 4) / 5. Which reading do you reconstruct on the original scale?"
+      ],
+      "options": [
+        "(6, 4)",
+        "(−3, −4)",
+        "(12, 12)",
+        "(4, 3)"
+      ],
+      "answer": 0,
+      "solution": [
+        "Multiply u by the signed score. The result (−3, −4) is the displacement from the mean.",
+        "Add that displacement to (9, 8) to recover (6, 4). Using the magnitude of the score would put the point on the opposite side of the mean."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Choosing the direction",
+      "body": [
+        "For n centered column vectors yᵢ, use the covariance matrix S = (1/n) Σ yᵢyᵢᵀ. Each point (a, b) contributes a² and b² on the diagonal and ab in both off-diagonal entries. We divide by n throughout this lesson.",
+        "The scores have mean zero. Their variance is the average of (uᵀyᵢ)², which equals uᵀSu. We want the unit direction that makes this quantity largest.",
+        "S is symmetric, so it has perpendicular unit eigenvectors. Write u in that basis with coordinates c and d. Then uᵀSu is the sum of the two eigenvalues weighted by c² and d². Those weights add to one.",
+        "This weighted average reaches its maximum along an eigenvector for the **largest eigenvalue**. Reversing the direction flips the scores and preserves the reconstructed points."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Testing two candidate lines",
+      "body": [
+        "Here are four centered readings. Which line retains more variance, the one through (2, 1) or the one through (−1, 2)?"
+      ],
+      "table": [
+        ["Sensor A", "Sensor B"],
+        ["3", "4"],
+        ["−3", "−4"],
+        ["5", "0"],
+        ["−5", "0"]
+      ],
+      "solution": [
+        "The mean squares are (9 + 9 + 25 + 25) ÷ 4 = 17 and (16 + 16) ÷ 4 = 8. The mean product is (12 + 12) ÷ 4 = 6. This gives S = [[17, 6], [6, 8]].",
+        "S maps (2, 1) to (40, 20), scaling the vector by 20. It maps (−1, 2) to (−5, 10), scaling that vector by 5.",
+        "These two perpendicular directions account for both eigenvalues. The larger one is 20, so the first principal direction can be written as (2, 1) / √5."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The readings are already centered. Using the divisor n, what is the off-diagonal entry of S?"
+      ],
+      "table": [
+        ["Sensor A", "Sensor B"],
+        ["−2", "1"],
+        ["2", "−1"],
+        ["1", "−4"],
+        ["−1", "4"]
+      ],
+      "options": [
+        "−4",
+        "−12",
+        "3",
+        "−3"
+      ],
+      "answer": 3,
+      "solution": [
+        "Multiply the two entries in each row. The products are −2, −2, −4 and −4. Their sum is −12.",
+        "Divide by the four readings to obtain −3. The value −4 would use the sample covariance divisor n − 1."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "The covariance matrix is S = [[6, −2], [−2, 6]]. Which vector spans the line that retains the most variance?"
+      ],
+      "options": [
+        "(1, 1)",
+        "(1, −1)",
+        "(1, 0)",
+        "(0, 1)"
+      ],
+      "answer": 1,
+      "solution": [
+        "Multiplying (1, −1) by S gives (8, −8), so its eigenvalue is 8. The perpendicular vector (1, 1) has eigenvalue 4.",
+        "The larger eigenvalue picks the line through (1, −1). Each sensor alone would retain variance 6."
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Accounting for the lost variance",
+      "body": [
+        "The projection p is perpendicular to the residual y − p. By Pythagoras, the squared length of y equals the squared score plus the squared length of the residual.",
+        "Average across all readings. The total variance is the sum of the diagonal entries of S, also called its **trace**. It equals the sum of the two eigenvalues.",
+        "Any variance captured by the scores comes directly out of the mean squared reconstruction error. That is why maximizing score variance also minimizes this error.",
+        "With one component in two dimensions, divide the larger eigenvalue by the total to get the **explained variance ratio**. The smaller eigenvalue gives the mean squared distance per reading."
+      ]
+    },
+    {
+      "type": "example",
+      "title": "Measuring the compression",
+      "body": [
+        "The four readings gave eigenvalues 20 and 5. How much of their variance does one principal component preserve? What is the average squared distance to the chosen line?"
+      ],
+      "solution": [
+        "The total variance is 20 + 5 = 25. The first component preserves 20/25 = 80% of it.",
+        "The remaining variance is 25 − 20 = 5. This is the mean squared distance per reading. Across all four readings, the squared distances sum to 20."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "A centered two-dimensional dataset has covariance eigenvalues 9 and 21. What percentage of its variance does the first principal component explain?"
+      ],
+      "options": [
+        "30%",
+        "70%",
+        "40%",
+        "91%"
+      ],
+      "answer": 1,
+      "solution": [
+        "Choose the larger eigenvalue, 21, even though it appears second. The total is 9 + 21 = 30.",
+        "The retained share is 21/30 = 70%. The remaining 30% lies along the discarded direction."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "For 12 centered readings, the covariance matrix computed with divisor 12 has eigenvalues 14 and 6. After retaining the first component, what is the sum of squared distances to the fitted line?"
+      ],
+      "options": [
+        "6",
+        "20",
+        "168",
+        "72"
+      ],
+      "answer": 3,
+      "solution": [
+        "The discarded direction has variance 6. That gives the mean squared distance per reading.",
+        "Multiply by the number of readings to recover the sum, 12 · 6 = 72. The value 168 measures the squared scores along the retained direction."
+      ]
+    }
+  ],
+  "held": {
+    "type": "question",
+    "body": [
+      "A centered dataset has covariance S = [[7, 4], [4, 13]] with divisor n. An engineer proposes keeping only the line through (1, 2). What fraction of the total variance does this line retain, and what is the mean squared distance to it?"
+    ],
+    "options": [
+      "75% and 5",
+      "25% and 15",
+      "65% and 7",
+      "75% and 15"
+    ],
+    "answer": 0,
+    "solution": [
+      "S maps (1, 2) to (15, 30). The proposed direction therefore has eigenvalue 15.",
+      "The trace is 7 + 13 = 20. The line retains 15/20 = 75% of the variance, leaving a mean squared distance of 20 − 15 = 5.",
+      "The remaining eigenvalue is smaller, so the proposed line is also the first principal component axis."
+    ]
+  }
+}

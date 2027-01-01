@@ -8,16 +8,16 @@ Open the [identity sheet](identity.html) or the [standard lesson](lesson.html) o
 
 ## Visual identity
 
-Use one ink on white. Keep the hare, lettering and actions on a single centre line. The hare runs in once, slows down and settles into the mark. Allow a deliberate replay. When reduced motion is requested, start with the seated hare.
+Keep the hare, lettering and actions on a single centre line. Use dark ink on white for text and controls. Use a flat ink silhouette with a coral inner ear (`#EC6352`). The same coral travels from tail to nose. The [Bunny artwork](NOTICE.md) has its own licence. With reduced motion, show the seated hare in a fixed colour and let the reader choose whether to replay the run.
 
 | Asset | Use |
 | --- | --- |
-| [Hare](brand/hare.svg) | Use the 26 × 26 original above the lettering. The [16 × 16 version](brand/hare-16.svg) is drawn separately for browser tabs and small stamps. |
+| [Hare](brand/hare.svg) | Place the seated hare above the lettering. Scale the 16 × 16 grid by whole numbers. [Small stamps](brand/hare-16.svg) use the same silhouette. |
 | [Wordmark](brand/wordmark.svg) | Hand-drawn 72 × 20 lettering. On the cover, place it below the hare. |
-| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the complete lockup where space is limited. |
+| [Horizontal logo](brand/leporo.svg) · [White](brand/leporo-white.svg) | Use the 101 × 28 logo where space is limited. |
 | [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
 | [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
-| [Running hare](brand/art/run.svg) | Fourteen 52 × 32 frames. Ten form one bound. Four take the hare back to the mark. |
+| [Animated hare](site/hare.js) | Reuse the same poses for running, jumping, resting and looking up at the map. |
 | [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. |
 | [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. |
 | [Identity sheet](brand/identity.png) · [Link preview](brand/share.png) | Static exports for reference and sharing. |
@@ -26,7 +26,7 @@ The [design tokens](brand/tokens.css) define Ink `#171717` and Paper `#FFFFFF`. 
 
 ## The standard lesson
 
-The reading flow takes inspiration from Learn. Leporo's sample uses original text, artwork and code.
+The reading flow takes inspiration from Learn. The lesson text, mathematical illustrations and reader code are original to Leporo. The hare follows the [Bunny licence](NOTICE.md).
 
 1. Teach one observable skill. Begin with a concrete case, a figure and a short method.
 2. Keep the reading column at most 844 px wide, including side padding. Leave an exit control and a small progress strip.
