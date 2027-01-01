@@ -86,6 +86,8 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
     assert.equal(await page.locator('.also').innerText(), 'After Orthogonal projection onto a line');
     assert.equal(await page.locator('.also a').getAttribute('href'), '#courses/linear-regression/projection');
     await page.locator('.reading .trail a').first().click();
+    // Both lessons have a line here, so wait for the one of the new page.
+    await page.locator('.also', { hasText: 'Also in' }).waitFor();
     assert.equal(await page.locator('.also a').getAttribute('href'), '#courses/dimensionality-reduction/projection');
     await page.locator('.example summary').first().click();
     assert((await page.locator('.example .exercise').last().innerText()).length > 10);

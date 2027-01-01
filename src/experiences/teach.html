@@ -1,0 +1,97 @@
+<style>
+  .hare { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 16px }
+  .hare svg { flex: none; width: 48px; height: 48px }
+  .hare p { margin: 0; padding: 10px 14px; border: 1px solid #171717; text-wrap: pretty }
+  textarea { display: block; width: 100%; min-height: 7.5em; padding: 10px 12px; border: 1px solid #767676; resize: vertical; background: #fff }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px }
+  .send { color: #fff; background: #171717; border-color: #171717; font-weight: 600 }
+  button, .hare p, textarea, input, li { border-radius: 0 }
+  button:disabled { color: #6b6b6b; background: #e9e9e9; border-color: #e9e9e9; cursor: default }
+  .marks { display: flex; gap: 4px; margin-left: auto }
+  .marks i { width: 14px; height: 14px; border: 2px solid #171717 }
+  .marks i.met { background: #171717 }
+  .problem { margin: 12px 0 0; color: #a3262b }
+  fieldset { margin: 16px 0 0; padding: 0; border: 0 }
+  legend { padding: 0; font-weight: 600 }
+  label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0 }
+  label input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: #171717 }
+  [hidden] { display: none !important }
+</style>
+<div class="hare">
+  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#171717" d="M9 0h1v1H9ZM8 1h1v1H8ZM10 1h1v1H10ZM8 2h1v1H8ZM10 2h1v1H10ZM8 3h1v1H8ZM11 3h2v1H11ZM9 4h5v1H9ZM9 5h3v1H9ZM13 5h2v1H13ZM8 6h7v1H8ZM5 7h9v1H5ZM3 8h10v1H3ZM2 9h11v1H2ZM1 10h12v1H1ZM1 11h12v1H1ZM1 12h11v1H1ZM1 13h11v1H1ZM2 14h6v1H2ZM10 14h2v1H10ZM3 15h10v1H3Z"/><path fill="#ec6352" d="M9 1h1v1H9ZM9 2h1v1H9ZM9 3h2v1H9Z"/></svg>
+  <p id="says" role="status">Explain it to me.</p>
+</div>
+<textarea id="answer" aria-label="Your explanation" maxlength="4000"></textarea>
+<div class="row">
+  <button id="send" class="send">Explain</button>
+  <button id="voice" hidden>Speak</button>
+  <button id="own" hidden>Check it myself</button>
+  <span class="marks" id="marks" role="img" hidden></span>
+</div>
+<p class="problem" id="problem" role="alert" hidden></p>
+<fieldset id="self" hidden><legend>What did you say?</legend><div></div><button class="send">Done</button></fieldset>
+<script>
+leporo.start(async ({ data, check, draft }) => {
+  const at = id => document.getElementById(id), { points } = data;
+  const answer = at('answer'), send = at('send'), voice = at('voice'), own = at('own'), problem = at('problem'), self = at('self');
+  answer.value = draft ?? '';
+  answer.oninput = () => leporo.save(answer.value);
+
+  async function run(work) {
+    problem.hidden = true;
+    const controls = [send, voice, own, answer];
+    controls.forEach(control => { control.disabled = true; });
+    try { await work(); }
+    catch (error) { problem.textContent = error.message; problem.hidden = false; }
+    controls.forEach(control => { control.disabled = false; });
+  }
+
+  // Without Gemini, learners compare their explanation with the points themselves.
+  function compare() {
+    if (!answer.value.trim()) return answer.focus();
+    problem.hidden = true;
+    send.parentElement.hidden = true;
+    answer.readOnly = true;
+    self.hidden = false;
+    self.querySelector('div').replaceChildren(...points.map(point => {
+      const label = document.createElement('label'), box = document.createElement('input');
+      box.type = 'checkbox';
+      label.append(box, point);
+      return label;
+    }));
+    self.querySelector('button').onclick = () => {
+      const passed = [...self.querySelectorAll('input')].every(box => box.checked);
+      leporo.finish(passed, answer.value);
+      if (!passed && !check) { send.parentElement.hidden = false; answer.readOnly = false; self.hidden = true; answer.focus(); }
+    };
+  }
+
+  const [judge, listen, speak] = await Promise.all(['judge', 'listen', 'speak'].map(leporo.can));
+  voice.hidden = !listen;
+  voice.onclick = () => run(async () => {
+    const text = await leporo.listen();
+    answer.value = (answer.value.trim() + ' ' + text).trim().slice(0, 4000);
+    leporo.save(answer.value);
+  });
+  own.onclick = compare;
+  send.onclick = () => {
+    if (!answer.value.trim()) return answer.focus();
+    if (!judge) return compare();
+    run(async () => {
+      const { points: found, question } = await leporo.judge(points, answer.value)
+        .catch(error => { own.hidden = false; throw error; });
+      own.hidden = true;
+      const met = found.filter(point => point.met).length, marks = at('marks');
+      marks.replaceChildren(...found.map(point => Object.assign(document.createElement('i'), { className: point.met ? 'met' : '' })));
+      marks.setAttribute('aria-label', met + ' of ' + found.length + ' points');
+      marks.hidden = false;
+      const passed = met === found.length;
+      const says = passed ? 'Now I get it!' : check ? 'Something is still missing.' : question || 'Can you say a bit more?';
+      at('says').textContent = says;
+      // The result goes first. The hare’s voice is extra, and a browser may refuse to play it.
+      leporo.finish(passed, answer.value);
+      if (!passed && !check && speak) leporo.speak(says, data.lang).catch(() => {});
+    });
+  };
+});
+</script>

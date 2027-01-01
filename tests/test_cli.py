@@ -153,7 +153,7 @@ class LeporoCLI(unittest.TestCase):
         self.assertEqual(data["format"], "leporo-course/1")
         self.assertEqual(data["course"], course)
         self.assertNotIn("private", pack.read_text())
-        self.assertEqual(list(data["lessons"]), ["projection", "least-squares"])
+        self.assertEqual(list(data["lessons"]), ["projection", "least-squares", "explain-fit"])
         self.invoke("course", "pack", course, pack, error=True)
         self.invoke("course", "export", course, "../exported")
         self.invoke("course", "import", pack.name, "imported", cwd=self.work)
@@ -161,7 +161,7 @@ class LeporoCLI(unittest.TestCase):
             folder = self.work / name
             self.assertEqual(check.load(folder), {key: data[key] for key in check.GROUPS})
             self.assertEqual({p.name for p in (folder / "examples").iterdir()},
-                             {"catalog.json", "LICENSE.md", "projection.json", "least-squares.json"})
+                             {"catalog.json", "LICENSE.md", "projection.json", "least-squares.json", "explain-fit.json"})
             self.assertFalse(self.invoke("check", "--json", cwd=folder)["readers"])
             self.invoke("course", "import", pack, folder, error=True)
             self.invoke("course", "export", course, folder, error=True)
@@ -249,7 +249,7 @@ class LeporoCLI(unittest.TestCase):
         imported = self.work / "angles"
         self.assertEqual(check.read(imported / "examples/projection.json"), lesson)
         counts = self.invoke("check", "--json", cwd=imported)
-        self.assertEqual([counts[k] for k in ("steps", "exercises", "checks", "reviews")], [16, 8, 2, 3])
+        self.assertEqual([counts[k] for k in ("steps", "exercises", "checks", "reviews")], [19, 11, 3, 4])
         self.assertEqual(check.lesson_data(self.invoke("lesson", "view", "projection", "--json", cwd=imported)), lesson)
         view = self.invoke("lesson", "view", "projection", cwd=imported)
         for text in (clip["transcript"], "code · id angle", "Exercise 2", "trajectory · id trial · from angle",

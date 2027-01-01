@@ -37,6 +37,7 @@ const root = process.argv[2] || pathToFileURL(resolve(__dirname, '..') + '/').hr
 
     await open();
     assert(await fits());
+    assert.equal(await page.getByRole('button', { name: 'Read with Gemini' }).count(), 0, 'only a server with a key offers it');
     await load({ ...reading, url: 'file:/local' });
     await page.getByRole('alert').waitFor();
     assert.deepEqual(await storage(), []);

@@ -2,7 +2,10 @@
    A course names it in `dependencies` with the exact commit, so its code cannot change under a learner. */
 import { fields, list, record, text } from './schema.js';
 import { play, small } from './frame.js';
-export { play };
+import { pages } from './pages.js';
+import { keep, kept } from './store.js';
+import tutor from './tutor.json' with { type: 'json' };
+export { keep, kept, pages, play };
 
 export const repository = /^[a-z\d][a-z\d-]{0,38}\/[a-z\d_-][a-z\d_.-]{0,99}$/i;
 export const revision = /^[a-f\d]{40}$/;
@@ -24,24 +27,6 @@ export function manifest(item) {
 }
 
 const source = (repo, sha) => 'https://raw.githubusercontent.com/' + repo + '/' + sha + '/experience.html';
-async function pages(mode, run) {
-  const db = await new Promise((done, fail) => {
-    const open = indexedDB.open('leporo', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('experiences');
-    open.onsuccess = () => done(open.result);
-    open.onerror = () => fail(open.error);
-  });
-  try {
-    return await new Promise((done, fail) => {
-      const request = run(db.transaction('experiences', mode).objectStore('experiences'));
-      request.onsuccess = () => done(request.result);
-      request.onerror = () => fail(request.error);
-    });
-  } finally { db.close(); }
-}
-/** Keeps a page on this device, so the lesson also works offline. */
-export const keep = (repo, sha, html) => pages('readwrite', store => store.put(html, repo + '@' + sha)).catch(() => { /* It loads again next time. */ });
-export const kept = (repo, sha) => pages('readonly', store => store.get(repo + '@' + sha)).catch(() => undefined);
 
 export async function download(repo, sha) {
   if (!repository.test(repo) || !revision.test(sha)) throw new Error('This course doesn’t say which version to use.');
@@ -59,14 +44,12 @@ export async function download(repo, sha) {
 // The order of the keys doesn’t make a problem new.
 const prompt = ({ body, data }) => JSON.stringify([body, data], (_, value) => value && typeof value === 'object' && !Array.isArray(value)
   ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1)) : value);
-const validate = ({ steps, held, reviews = [] }) => steps.length <= 24 && [...steps, held, ...reviews].every(validStep);
-
-export const external = id => ({
+const activity = (id, name = id, valid = () => true) => ({
   id,
-  name: id,
+  name,
   fields: [],
-  validStep,
-  validate,
+  validStep: step => validStep(step) && valid(step.data),
+  validate: ({ steps, held, reviews = [] }) => steps.length <= 24 && [...steps, held, ...reviews].every(step => validStep(step) && valid(step.data)),
   prompt,
   graded: () => true,
   canOpen: () => true,
@@ -77,6 +60,15 @@ export const external = id => ({
   heading: step => step.title,
   render
 });
+export const external = id => activity(id);
+
+const { limits } = tutor;
+const language = value => typeof value === 'string' && /^[a-z]{2,3}(-[a-zA-Z\d]{2,8})*$/.test(value);
+export const teach = activity('teach', 'Teach the hare', data => fields(data, ['points', 'lang'])
+  && list(data.points, point => text(point) && point.length <= limits.point) && data.points.length <= limits.points
+  && (data.lang === undefined || language(data.lang)));
+export const dictation = activity('dictation', 'Dictation', data => fields(data, ['text', 'lang'])
+  && text(data.text) && data.text.length <= limits.speak && !/\p{Cc}/u.test(data.text) && /[\p{L}\p{N}]/u.test(data.text) && language(data.lang));
 
 function render({ card, step, lesson, pin, active, open, answer, draft, check, choose, submit, advance, ui }) {
   const { make, command, paragraphs, showReasoning } = ui;
@@ -89,6 +81,7 @@ function render({ card, step, lesson, pin, active, open, answer, draft, check, c
   let run, page, last = draft?.value, done = false;
   function settle(passed) {
     done = true;
+    run?.leave();
     actions.remove();
     feedback.replaceChildren(make('p', 'verdict ' + (passed ? 'right' : 'wrong'), passed ? 'Correct.' : 'Unsolved'));
     solution.hidden = false;
@@ -105,7 +98,7 @@ function render({ card, step, lesson, pin, active, open, answer, draft, check, c
   function start(html) {
     page = html;
     run = play(html, {
-      title: step.title, data: step.data, check, draft: last,
+      title: step.title, task: [step.title, ...step.body].join('\n'), data: step.data, check, draft: last,
       onsave(value) { if (!done && value !== undefined) choose({ value: last = value }); },
       onerror: () => problem('This activity ran into a problem. You can still read the solution.'),
       onfinish(result) {
@@ -116,7 +109,8 @@ function render({ card, step, lesson, pin, active, open, answer, draft, check, c
     });
     stage.replaceChildren(run.element);
   }
-  kept(repo, pin).then(html => {
+  if (pages[repo]) start(pages[repo]);
+  else kept(repo, pin).then(html => {
     if (!card.isConnected || done) return;
     if (html) return start(html);
     // Opening a course never runs or fetches anything from a stranger. The learner decides.

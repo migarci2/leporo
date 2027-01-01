@@ -1,0 +1,96 @@
+{
+  "title": "Explain a fitted line",
+  "requires": [
+    "least-squares"
+  ],
+  "experience": "teach",
+  "steps": [
+    {
+      "type": "activity",
+      "title": "What a residual is",
+      "body": [
+        "The hare has a line fitted to some sensor readings, but it doesn’t know what a residual is. Explain it. Say what a residual of zero tells you."
+      ],
+      "data": {
+        "points": [
+          "A residual is the difference between an observed value and the value that the line predicts.",
+          "A residual of zero means that the line passes exactly through that reading."
+        ]
+      },
+      "solution": [
+        "A residual is what the line leaves unexplained. Take the observed value and subtract the value that the line predicts.",
+        "When it is zero, the prediction equals the observation, so the line goes through that reading."
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "Why squares",
+      "body": [
+        "To compare two lines, you add up the squares of their residuals. The hare would just add the residuals. Explain what goes wrong and what the squares change."
+      ],
+      "data": {
+        "points": [
+          "Without squares, positive and negative residuals cancel each other out.",
+          "Squares are never negative, so every error adds to the total."
+        ]
+      },
+      "solution": [
+        "A line that misses by 5 above and 5 below has residuals that add up to zero, as if it were perfect.",
+        "A square is never negative. Each miss adds to the total, whichever side it is on."
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "The closest point",
+      "body": [
+        "You project y onto the line through x and get p. The hare asks how you can be sure that no other point of the line is closer. Explain it."
+      ],
+      "data": {
+        "points": [
+          "The leftover y − p is perpendicular to the line.",
+          "Moving from p to any other point of the line makes the distance to y longer."
+        ]
+      },
+      "solution": [
+        "The residual y − p makes a right angle with the line.",
+        "Go to another point q on the line. By Pythagoras, the new squared distance is the old one plus the squared length of the move, so it is longer."
+      ]
+    }
+  ],
+  "held": {
+    "type": "activity",
+    "title": "One strange reading",
+    "body": [
+      "Ten readings lie close to a line. One more lies far above it. Explain to the hare what that reading does to the least squares line, and why it has so much influence."
+    ],
+    "data": {
+      "points": [
+        "It pulls the line toward itself.",
+        "Its error is squared, so one large error counts much more than several small ones."
+      ]
+    },
+    "solution": [
+      "The line tilts toward the strange reading, even if that makes the other ten a little worse.",
+      "Squaring turns an error of 10 into 100, while ten errors of 1 add up to only 10. The line gives up a little everywhere to shrink the big one."
+    ]
+  },
+  "reviews": [
+    {
+      "type": "activity",
+      "title": "Any point will do",
+      "body": [
+        "The hare picks a point on the line and calls it the projection of y. Explain how it can check whether that is true."
+      ],
+      "data": {
+        "points": [
+          "Subtract the point from y to get the residual.",
+          "The residual has to be perpendicular to the line, so its dot product with the direction of the line is zero."
+        ]
+      },
+      "solution": [
+        "Find the residual by subtracting the point from y.",
+        "Multiply matching coordinates of the residual and the direction, and add the products. The point is the projection only if the result is zero."
+      ]
+    }
+  ]
+}

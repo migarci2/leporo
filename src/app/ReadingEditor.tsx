@@ -1,6 +1,6 @@
 import { Icon } from '../Icon';
 import { useState } from 'preact/hooks';
-import { parsePage, parseReading, type Concept, type Reading } from '../../extension/reading.js';
+import { parseReading, type Concept, type Reading } from '../../extension/reading.js';
 import { changeReading, provenance, type Delivery, type Idea } from './readings';
 
 interface Props {
@@ -22,8 +22,6 @@ function appendPassage(saved: Reading, passage: Reading) {
 
 export function ReadingEditor({ item, existing, ideas, finish }: Props) {
   const [draft, setDraft] = useState(item.reading);
-  const [excerpt, setExcerpt] = useState(item.excerpt);
-  const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState('');
   const unchanged = JSON.stringify(existing) === JSON.stringify(draft);
   const editing = existing === item.reading;
@@ -54,43 +52,6 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
       setError(e instanceof DOMException ? 'Could not save this reading. Check your browser storage.' : (e as Error).message);
     }
   }
-  async function extract() {
-    setWaiting(true);
-    setError('');
-    try {
-      const response = await fetch('/api/extract', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        credentials: 'omit', redirect: 'error',
-        body: JSON.stringify({ title, text: excerpt }), signal: AbortSignal.timeout(45000)
-      });
-      if (response.status === 404) throw new Error('Start the local app with leporo serve --gemini and a server-side GEMINI_API_KEY.');
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Could not extract this passage.');
-      const proposed = parsePage(result);
-      setDraft({ ...proposed, url, via: 'agent' });
-      setKeys(proposed.concepts.map((_, i) => i));
-      setExcerpt(undefined);
-    } catch (e) {
-      setError(e instanceof Error && e.constructor === Error ? e.message :
-        'Could not reach the local extractor. Check that Leporo is running with --gemini.');
-    } finally { setWaiting(false); }
-  }
-  const alert = error && <p class="problem" role="alert">{error}</p>;
-  const cancel = <button type="button" class="subtle" onClick={() => finish()}>Cancel</button>;
-  if (excerpt !== undefined) return <>
-    <h1>Review passage</h1>
-    <p class="intro">Your local server will send this title and passage to Gemini. API charges may apply.</p>
-    <label>Article title<input value={title} required maxLength={200} disabled={waiting}
-      onInput={e => setDraft({ ...draft, title: e.currentTarget.value })} /></label>
-    <label>Passage<textarea rows={10} value={excerpt} maxLength={12000} disabled={waiting}
-      onInput={e => setExcerpt(e.currentTarget.value)} /></label>
-    {alert}
-    <div class="button-row">
-      <button class="button primary" disabled={waiting || !title.trim() || !excerpt.trim()} onClick={extract}>
-        {waiting ? 'Extracting…' : 'Send to Gemini'}</button>
-      {cancel}
-    </div>
-  </>;
 
   return <form onSubmit={e => { e.preventDefault(); save(); }}>
     <h1>{editing ? 'Edit reading' : 'Review reading'}</h1>
@@ -154,14 +115,14 @@ export function ReadingEditor({ item, existing, ideas, finish }: Props) {
       setKeys([...keys, Math.max(...keys) + 1]);
       requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.reading-editor fieldset:last-of-type input')?.focus());
     }}><Icon name="plus" /> Add concept</button>}
-    {alert}
+    {error && <p class="problem" role="alert">{error}</p>}
     <div class="button-row">
       <button class="button primary" type="submit">{unchanged ? 'View in graph' : existing ? 'Update reading' : 'Save to graph'}</button>
       {!expanded && <button class="subtle" type="button" onClick={() => {
         setExpanded(true);
         requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.reading-editor input')?.focus());
       }}>Edit draft</button>}
-      {cancel}
+      <button type="button" class="subtle" onClick={() => finish()}>Cancel</button>
     </div>
   </form>;
 }

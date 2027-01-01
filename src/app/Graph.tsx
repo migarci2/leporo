@@ -4,6 +4,7 @@ import { parseReading, type Reading } from '../../extension/reading.js';
 import { changeReading, connections, provenance, readings, receive, type Delivery, type Idea } from './readings';
 import type { Course } from './model';
 import { ReadingEditor } from './ReadingEditor';
+import { Passage } from './Passage';
 
 function Neighborhood({ current, ideas, focus }: { current: Idea; ideas: Map<string, Idea>; focus: (id: string) => void }) {
   function neighbors(links: Map<string, string>, side: string) {
@@ -36,6 +37,8 @@ function Clipper({ open }: { open: boolean }) {
   </details>;
 }
 
+const blank: Reading = { format: 'leporo-page/1', title: '', url: '', via: 'outline', concepts: [] };
+
 export function Graph({ courses, initial }: { courses: Course[]; initial: string | null }) {
   const { sources, warning } = readings();
   const ideas = connections(courses, sources);
@@ -46,7 +49,9 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState<Reading>();
   const [loading, setLoading] = useState(location.hash.startsWith('#leporo='));
+  const [helper, setHelper] = useState<Awaited<ReturnType<typeof LeporoCourses.abilities>>>();
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { LeporoCourses.abilities().then(setHelper); }, []);
 
   function top() {
     requestAnimationFrame(() => {
@@ -94,13 +99,15 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
   }
   if (loading) return <p role="status">Opening your draft…</p>;
   if (editor) return <section class="reading-editor">
+    {editor.item.excerpt !== undefined ? <Passage item={editor.item} source={helper?.source ?? null} done={reading => review({ reading })}
+      cancel={() => { setEditor(undefined); top(); }} /> :
     <ReadingEditor {...editor} ideas={ideas} finish={id => {
       setEditor(undefined);
       if (id) {
         focus(id);
         setMessage('Saved to graph.');
       } else top();
-    }} />
+    }} />}
   </section>;
 
   const lesson = current?.lessons[0]?.lessons.find(l => l.id === current.id);
@@ -111,7 +118,10 @@ export function Graph({ courses, initial }: { courses: Course[]; initial: string
         load(event.currentTarget.files?.[0]);
         event.currentTarget.value = '';
       }} />
-      <button class="button" onClick={() => input.current?.click()}>Import reading</button>
+      <div class="button-row">
+        {helper?.can.includes('extract') && <button class="button primary" onClick={() => review({ reading: blank, excerpt: '' })}>Read with Gemini</button>}
+        <button class="button" onClick={() => input.current?.click()}>Import reading</button>
+      </div>
     </div>
     {warning && <p class="problem" role="status">{warning}</p>}
     {error && <p class="problem" role="alert">{error}</p>}

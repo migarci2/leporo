@@ -160,12 +160,12 @@ function Media({ items }: { items: NonNullable<Step['media']> }) {
 function Stage({ html, step, check, done, failed }: {
   html: string; step: Step; check?: boolean; done: (passed: boolean) => void; failed: (message: string) => void;
 }) {
-  const stage = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null), task = [step.title, ...step.body].join('\n');
   useEffect(() => {
-    const run = LeporoCourses.play(html, { title: step.title!, data: step.data, check, onfinish: result => done(result.passed), onerror: failed });
+    const run = LeporoCourses.play(html, { title: step.title!, task, data: step.data, check, onfinish: result => done(result.passed), onerror: failed });
     stage.current!.replaceChildren(run.element);
     return run.stop;
-  }, [html, step.title, JSON.stringify(step.data), check]);
+  }, [html, task, JSON.stringify(step.data), check]);
   return <div class="stage" ref={stage} />;
 }
 

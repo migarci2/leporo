@@ -39,6 +39,35 @@ Give the lesson a `title`, a list of practice `steps` and an independent `held` 
 - The independent check starts with fresh code in the last language used. Its first completed run counts. Syntax errors, exceptions, stopping and timeouts allow a retry. **I don’t know** records a miss. Solutions and answer keys are available in the offline file, so use this for self-assessment.
 - **Continue** records one activity step. Drafts, submitted code, video positions, activity and results stay out of course exports.
 
+## Explain and listen
+
+Two experiences use [Gemini](#ask-gemini) when the server has it. Both are written with the same public functions as a [shared experience](#share-an-experience), so their pages, [teach.html](../src/experiences/teach.html) and [dictation.html](../src/experiences/dictation.html), are also examples to copy. Each works for a whole lesson of `activity` steps or as a block of a [mixed lesson](#combine-experiences).
+
+**Teach the hare** uses `"experience": "teach"`. The learner explains an idea, in writing or aloud. Gemini compares the explanation with your points and the hare asks about what is missing. Try [Explain a fitted line](../lesson.html?lesson=explain-fit&from=app/linear-regression).
+
+```json
+{
+  "type": "activity",
+  "title": "What a residual is",
+  "body": ["Explain to the hare what a residual is. Say what a residual of zero tells you."],
+  "data": {"points": ["The observed value minus the predicted value.", "Zero means that the line passes through the reading."]},
+  "solution": ["Subtract the prediction from the observation. At zero, both are the same."]
+}
+```
+
+- Write 1–6 points of up to 300 characters, one idea in each. The instructions should ask for all of them. An optional `lang`, such as `es-ES`, chooses the device's voice when Gemini has none.
+- A point counts only with words quoted from the explanation. Leporo looks for the quote in the text and drops the point if it isn't there. Gemini can still misjudge a correct quote, so treat the result as practice.
+- Without Gemini, or when it fails or the learner prefers not to send the answer, they see the points and mark the ones they covered.
+
+**Dictation** uses `"experience": "dictation"`. The learner listens to a sentence and writes it down. Try [Dictation in the kitchen](../lesson.html?lesson=kitchen-dictation&from=app/kitchen-spanish).
+
+```json
+{"type": "activity", "title": "First ingredient", "body": ["Listen and write the sentence in Spanish."], "data": {"text": "Pon media taza de leche en la batidora.", "lang": "es-ES"}, "solution": ["Put half a cup of milk in the blender."]}
+```
+
+- `text` is one line of up to 400 characters and `lang` is its language. Capitals and punctuation don't count. Accents do. Write numbers as words, because `3` and `three` are different answers.
+- Leporo compares the words on the device. Gemini lends only the voice, and the recording stays on the device for the next time. Without Gemini, the device reads the sentence if it has a voice for that language.
+
 ## Prerequisites and reviews
 
 For any lesson type, add an optional `requires` array of distinct lesson IDs, as in `"requires": ["fractions", "list-slices"]`. Include each prerequisite in every course containing the lesson. Omit the field for a starting skill. The validators reject missing links and cycles. Use the prerequisite in the new problems, as [Splitting lists](../examples/splitting-lists.json) does with fractions and slice boundaries.
@@ -57,6 +86,7 @@ Set `"experience": "mixed"` on the lesson. Give each entry in `steps`, `held` an
 | `video` | `video` | Ungraded. Supply a title, body and exactly one video in `media` |
 | `code` | `code` | A completed run against the cases |
 | `trajectory` | `trajectory` | A launch within the target tolerance scores a hit |
+| [`teach`, `dictation`](#explain-and-listen) | `activity` | All the points covered, or every word in its place |
 | [`owner/repo`](#share-an-experience) | `activity` | The result that the shared page sends. It can’t share it with a later block |
 
 Use the [complete lesson](../examples/paired-angles.json) as a template. These two practice steps illustrate the link between plugins.
@@ -149,7 +179,7 @@ leporo.start(({ data, check, draft }) => {
 ```
 
 - `data` is any JSON object of up to 16 KB. `check` is true in the independent check, where the first result counts. Do not show hints there.
-- `leporo.save(value)` keeps a draft and `leporo.finish(passed, value)` sends the result. A value is JSON of up to 4 KB. In practice a learner can try again after a miss.
+- `leporo.save(value)` keeps a draft and `leporo.finish(passed, value)` sends the result. A value is JSON of up to 8 KB. In practice a learner can try again after a miss.
 - Write 1–24 practice `steps` and a different exercise for `held`. Steps accept [images and videos](#add-an-image-or-video).
 - Keep the page in one file of up to 1 MB. Put styles, scripts, WebAssembly and images inside it.
 
@@ -167,9 +197,27 @@ Name the repository in the lesson and pin it in the course. Each course lists ex
 
 In Community, open an experience and choose **Use in a course** to write both for you.
 
+### Ask Gemini
+
+An activity can ask Leporo for four things. Leporo does them outside the frame, so a page never gets a key, the microphone or the network.
+
+| Call | Answer |
+| --- | --- |
+| `await leporo.can('judge')` | Whether `judge`, `listen` or `speak` works here. Check it first and offer something else when it doesn't |
+| `await leporo.speak(text, lang)` | Reads up to 400 characters aloud and ends with the voice. Falls back to a voice of the device |
+| `await leporo.listen()` | Records up to a minute and returns it in writing |
+| `await leporo.judge(points, answer)` | `{ points: [{ met, quote }], question }` for 1–6 points and an answer of up to 4,000 characters |
+
+- Before anything goes to Gemini, Leporo asks the learner below the frame. In a shared experience it also asks before each recording. A refusal arrives as an error whose `message` you can show.
+- Gemini gets the step's title and instructions with the points and the answer. It gets a recording or a sentence by itself.
+- One request runs at a time, with at most 40 for each exercise. A new one cuts a voice short. They end when the learner leaves or the exercise is over.
+- Send the result with `leporo.finish` before you ask for a voice, because a browser may refuse to play it.
+
+The server decides [what each person can use in a day](cloud.md#gemini). Offline files and static sites only have the voices of the device.
+
 ### What the frame allows
 
-The page runs in a sandboxed frame with an opaque origin. It cannot load or send anything by request, read storage or cookies, open windows or reach Leporo, your account or other lessons. It receives the exercise and the learner’s draft for it. A learner chooses **Load** the first time, and the page is then kept on the device. Courses still carry data only.
+The page runs in a sandboxed frame with an opaque origin. It cannot load or send anything by request, read storage or cookies, open windows or reach Leporo, your account or other lessons. It receives the exercise, the learner’s draft for it and the answers to [what it asks](#ask-gemini). A learner chooses **Load** the first time, and the page is then kept on the device. Courses still carry data only.
 
 Browsers have no policy for two features. Leporo removes WebRTC from the frame, which stops ordinary code but not a determined attacker. A `<link rel="preconnect">` can open a connection, and a host name can carry data. Through either one, a hostile page could learn the learner’s IP address and what they do in that exercise. A page can also keep the processor busy until the learner leaves. Remove links to font services from your page, and pin a commit that you have read.
 

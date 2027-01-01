@@ -18,11 +18,25 @@ Use the same executable from other folders by putting a symlink to it on your PA
 
 Outside a course checkout, `leporo serve`, `leporo course list` and the three `view` commands open the installed library. Commands that write files use the selected working directory.
 
-## Extract concepts from articles
+## Use Gemini on your computer
 
-The [Chrome extension](web.md) works with the regular local reader on port 4317. For optional Gemini API extraction, set `GEMINI_API_KEY` in the server environment and start `./leporo serve --gemini`. Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Keep the key out of the extension, the page and the repository.
+The [Chrome extension](web.md) works with the regular local reader on port 4317. Add a source of intelligence to extract concepts from articles and to use [activities that listen, speak and read explanations](experiences.md#explain-and-listen).
 
-**Send to Gemini** submits the reviewed title and passage to the local reader. It calls the [Gemini API with structured output](https://aistudio.google.com/docs/structured-output) and returns proposed concepts for review. Usage may incur charges. The endpoint only accepts same-origin requests to the loopback server and stays disabled without the flag. Static exports have no extraction endpoint.
+| Start | Articles and explanations | Voice and recordings |
+| --- | --- | --- |
+| `./leporo serve --gemini` | Gemini API | Gemini API |
+| `./leporo serve --antigravity` | Antigravity | The voices of the device. Answer in writing |
+| `./leporo serve --antigravity --gemini` | Antigravity | Gemini API |
+
+**Gemini API.** Set `GEMINI_API_KEY` in the server environment. Usage may incur charges. Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite` and `GEMINI_TTS_MODEL` to override `gemini-3.8-flash-lite-tts`. Keep the key out of the extension, the page and the repository.
+
+**Antigravity.** Leporo runs the [Antigravity CLI](https://antigravity.google) that you have installed and signed in to, so it needs no key and uses the limits of your own plan. Set `ANTIGRAVITY_MODEL` to override the default `gemini-helium-low`. `agy models` lists the others.
+
+- Each request runs by itself in an empty folder. The agent can only return an answer. Leporo stops it if it tries any other tool.
+- Leporo deletes the conversation from your computer when it ends. Google may use what you send to improve its products, depending on the settings of your account.
+- It is for you, on your computer. Google's terms don't allow sharing one account with the visitors of a server, so [Leporo Cloud](cloud.md#gemini) only uses the API.
+
+**Send to Gemini** submits the reviewed title and passage to the local reader and returns proposed concepts for review. The server only accepts same-origin requests to the loopback address and has nothing to call without these flags. Static exports have no server.
 
 ## Clone the history
 

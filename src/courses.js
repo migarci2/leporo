@@ -4,12 +4,13 @@ import { standard } from './experiences/standard.js';
 import { code } from './experiences/code.js';
 import { trajectory } from './experiences/trajectory.js';
 import { video } from './experiences/video.js';
-import { external, manifest, needs, repository, revision } from './experiences/external.js';
-export { download, keep, kept, maxPage, needs, play, repository } from './experiences/external.js';
+import { dictation, external, manifest, needs, repository, revision, teach } from './experiences/external.js';
+export { download, keep, kept, maxPage, needs, pages, play, repository } from './experiences/external.js';
+export { abilities, ask } from './experiences/tutor.js';
 export { videoPlayer } from './experiences/video.js';
 export { languages } from './experiences/code.js';
 
-const builtin = new Map([standard, code, trajectory, video].map(plugin => [plugin.id, plugin]));
+const builtin = new Map([standard, code, trajectory, video, teach, dictation].map(plugin => [plugin.id, plugin]));
 const mixed = {id: 'mixed', name: 'Mixed lesson'};
 const find = id => builtin.get(id) ?? (typeof id === 'string' && repository.test(id) ? external(id) : undefined);
 export function experience({experience: id = 'standard'}, step) {

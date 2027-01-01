@@ -35,7 +35,7 @@ const pr = {
           return route.fulfill({ json: { merge_base_commit: { sha: base } } });
         }
         const file = url.pathname.split('/').pop();
-        assert(['catalog.json', 'projection.json', 'least-squares.json', 'fractions.json', 'list-slices.json',
+        assert(['catalog.json', 'projection.json', 'least-squares.json', 'explain-fit.json', 'fractions.json', 'list-slices.json',
           'splitting-lists.json', 'slice-lab.json', 'paired-angles.json'].includes(file));
         assert(url.pathname.startsWith('/contributor/fork/' + head + '/') ||
           url.pathname.startsWith('/migarci2/leporo/' + base + '/'));

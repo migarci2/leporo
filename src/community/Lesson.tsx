@@ -8,7 +8,7 @@ import { Exercise } from './ui';
 /** Where the code of a step comes from, when somebody shared its experience. */
 export function sourceOf(course: Copy, lesson: string, step: Step) {
   const repo = step.experience || course.lessons[lesson]?.experience || '', sha = course.courses[course.course].dependencies?.[repo];
-  return sha ? () => page(repo, sha) : undefined;
+  return LeporoCourses.pages[repo] ?? (sha ? () => page(repo, sha) : undefined);
 }
 
 /* One lesson as the learner meets it: the explanation and the practice, where GitHub would show the file. */

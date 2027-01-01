@@ -6,7 +6,7 @@ import { sourceOf } from './Lesson';
 import { courseLink, read } from './route';
 import { Act, Conversation, Empty, Exercise, Name, State, Sure, useLoad, useText, Waiting } from './ui';
 
-type Source = () => Promise<string>;
+type Source = string | (() => Promise<string>);
 interface Change { lesson: string; title: string; name: string; before?: Step; after?: Step; lessons: (Lesson | undefined)[]; sources: (Source | undefined)[] }
 
 function compare(before: Copy | undefined, after: Copy | undefined) {

@@ -159,7 +159,7 @@ const key = 'leporo.projection.preview.v1';
       assert(!req.headers().authorization && !req.headers().cookie);
       if (url.hostname === 'api.github.com') return route.fulfill({ json: [{ sha }] });
       const file = url.pathname.split('/').pop();
-      assert(['catalog.json', 'projection.json', 'least-squares.json'].includes(file));
+      assert(['catalog.json', 'projection.json', 'least-squares.json', 'explain-fit.json'].includes(file));
       await route.fulfill({ path: resolve(__dirname, '../examples', file), contentType: 'application/json' });
     });
     await remote.goto(root + 'app.html?repo=bad%2F..%2Frepo');
@@ -172,7 +172,7 @@ const key = 'leporo.projection.preview.v1';
     await remote.locator('form button').click();
     await remote.locator('.row.remote').getByText('Linear regression', { exact: true }).click();
     await remote.locator('.confirm').waitFor();
-    assert.deepEqual(paths, ['/repos/org/course/commits', ...['catalog','catalog','projection','least-squares'].map(name =>
+    assert.deepEqual(paths, ['/repos/org/course/commits', ...['catalog','catalog','projection','least-squares','explain-fit'].map(name =>
       '/org/course/' + sha + '/examples/' + name + '.json')]);
     assert.equal(await remote.evaluate(() => localStorage.length), 0);
     await remote.getByText('Save to my library').click();

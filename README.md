@@ -18,6 +18,8 @@ In [Working with lists in Python](app.html?course=python-lists), [watch how a sl
 
 Try several [learning experiences](docs/experiences.md) in one lesson with [Two angles, one target](lesson.html?lesson=paired-angles&from=app/projectile-motion). Watch a short video, aim a ball at a flag, answer a question and write a function. The next launch uses the angle your code returned. A separate check and two scheduled review problems test the same idea in different ways.
 
+With Gemini, [explain an idea to the hare](lesson.html?lesson=explain-fit&from=app/linear-regression), in writing or aloud, and it asks about what you left out. Or [listen to a recipe and write it down](lesson.html?lesson=kitchen-dictation&from=app/kitchen-spanish). Without Gemini, you compare your own explanation and your device reads the recipe. On your computer, Leporo can use [your own Antigravity](docs/cli.md#use-gemini-on-your-computer) instead of a key.
+
 ## Your study week
 
 - [Today](https://migarci2.github.io/leporo/app.html) schedules reviews, checks, corrections and lessons together. A day can be all reviews. Expand **Upcoming** for future dates. Uncheck a course to skip it for the day.

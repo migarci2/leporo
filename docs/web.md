@@ -60,7 +60,8 @@ Select a passage and click the toolbar icon, or click it without a selection to 
 
 - **Use your own agent** copies instructions and your edited text. Paste into an agent you trust with its tools off. Paste its JSON reply back into the panel and choose **Preview concepts**. Leporo validates IDs, links and field lengths before you can review the draft.
 - **Use Gemini in Chrome** appears if the [on-device Prompt API](https://developer.chrome.com/docs/ai/prompt-api) reports a ready model. The extension does not request a model download.
-- **Use the Gemini API** opens an editable passage on your [local server](cli.md#extract-concepts-from-articles). Only **Send to Gemini** sends the title and passage to Google. Check the text for private information first.
+- **Use the Gemini API** opens an editable passage on your [local server](cli.md#use-gemini-on-your-computer), which can also use Antigravity. Only **Send to Gemini** sends the title and passage to Google. Check the text for private information first.
+- On a [Leporo Cloud server](cloud.md#gemini) with a key, you can do the same without the extension. Choose **Graph → Read with Gemini** and paste the passage and its address.
 - **Keep a passage** makes a single editable concept from up to 700 characters. If this address is already in your graph, compare the saved version first. With space for another distinct passage, **Keep both passages** adds it to the saved concepts.
 
 ## What stays on your device

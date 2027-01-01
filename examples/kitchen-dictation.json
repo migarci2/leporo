@@ -1,0 +1,101 @@
+{
+  "title": "Dictation in the kitchen",
+  "requires": [
+    "spanish-portions"
+  ],
+  "experience": "dictation",
+  "steps": [
+    {
+      "type": "activity",
+      "title": "First ingredient",
+      "body": [
+        "Listen and write the sentence in Spanish. Accents count."
+      ],
+      "data": {
+        "text": "Pon media taza de leche en la batidora.",
+        "lang": "es-ES"
+      },
+      "solution": [
+        "“Pon media taza de leche en la batidora.”",
+        "Put half a cup of milk in the blender."
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "Something sweet",
+      "body": [
+        "Listen and write the sentence in Spanish. Accents count."
+      ],
+      "data": {
+        "text": "Añade un tercio de taza de azúcar.",
+        "lang": "es-ES"
+      },
+      "solution": [
+        "“Añade un tercio de taza de azúcar.”",
+        "Add a third of a cup of sugar."
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "With the knife",
+      "body": [
+        "Listen and write the sentence in Spanish. Accents count."
+      ],
+      "data": {
+        "text": "Corta la cebolla en cuatro partes iguales.",
+        "lang": "es-ES"
+      },
+      "solution": [
+        "“Corta la cebolla en cuatro partes iguales.”",
+        "Cut the onion into four equal parts."
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "Two ingredients",
+      "body": [
+        "Listen and write the sentence in Spanish. Accents count."
+      ],
+      "data": {
+        "text": "Mezcla tres cuartos de taza de harina con dos huevos.",
+        "lang": "es-ES"
+      },
+      "solution": [
+        "“Mezcla tres cuartos de taza de harina con dos huevos.”",
+        "Mix three quarters of a cup of flour with two eggs."
+      ]
+    }
+  ],
+  "held": {
+    "type": "activity",
+    "title": "For the pot",
+    "body": [
+      "Listen and write the sentence in Spanish. Accents count."
+    ],
+    "data": {
+      "text": "Echa dos tercios de taza de arroz en la olla.",
+      "lang": "es-ES"
+    },
+    "solution": [
+      "“Echa dos tercios de taza de arroz en la olla.”",
+      "Put two thirds of a cup of rice in the pot."
+    ]
+  },
+  "reviews": [
+    {
+      "type": "activity",
+      "title": "The last step",
+      "body": [
+        "Listen and write the sentence in Spanish. Accents count."
+      ],
+      "data": {
+        "text": "Guarda un cuarto de taza de queso para el final.",
+        "lang": "es-ES"
+      },
+      "solution": [
+        "“Guarda un cuarto de taza de queso para el final.”",
+        "Save a quarter of a cup of cheese for the end."
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ const inspect = () => {
 };
 
 try {
-  for (const width of [1280, 390]) await Promise.all([0, 1, 2].map(async turn => {
+  for (const width of [1280, 390, 320]) await Promise.all([0, 1, 2].map(async turn => {
     const page = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: 'reduce' });
     for (const path of pages.filter((_, i) => i % 3 === turn)) {
       await page.goto(server.url + '/' + path);

@@ -8,6 +8,7 @@ import { ReadableStream as WebStream } from 'node:stream/web';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { handle, headers, type Env } from './api.ts';
+import { take, type Use } from './gemini.ts';
 import { messages } from './github.ts';
 
 const types: Record<string, string> = {
@@ -35,6 +36,14 @@ export async function startServer({
     if (!token) throw new Error('Sign in with gh before using --gh.');
     env = { ...env, LEPORO_GITHUB_TOKEN: token };
   }
+  // ponytail: one process counts in memory, so a restart starts the day again. Keep it on disk if that matters.
+  let use: Use | undefined;
+  const meter = async (who: string, cost: number, total: number) => {
+    const next = take(use, who, cost, total);
+    use = next ?? use;
+    return !!next;
+  };
+  env = { meter, ...env };
 
   const localHosts = ['localhost', host === '::1' ? '[::1]' : '127.0.0.1'];
   const server = createServer(async (req, res) => {
@@ -101,8 +110,10 @@ export async function startServer({
 if (import.meta.main) {
   const { values } = parseArgs({ options: { port: { type: 'string' }, gh: { type: 'boolean' } } });
   const { HOST, PORT, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY, GITHUB_API,
-    GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN } = process.env;
-  const env = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY, GITHUB_API, GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN };
+    GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN, GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL,
+    GEMINI_TTS_MODEL, GEMINI_DAILY } = process.env;
+  const env = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY, GITHUB_API, GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN,
+    GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TTS_MODEL, GEMINI_DAILY };
   const server = await startServer({ host: HOST, port: Number(values.port ?? PORT ?? 4400), gh: values.gh, env });
   console.log('Open ' + server.url);
 }

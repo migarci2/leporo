@@ -301,6 +301,9 @@ label.subject { cursor: pointer; touch-action: manipulation }
   .course-name { margin-top: .45rem }
 }
 @media (max-width: 32rem) {
+  /* An account needs the room, so only the hare stays, as in Community. */
+  .app-head:has(.app-end > :nth-child(2)) .brand { width: 28px; overflow: hidden }
+  .app-head .brand img { flex: none; max-width: none }
   .switcher summary::before { margin-right: .1rem }
   .meadow { width: 152px }
   .community-link :is(span, .i-out) { display: none }

@@ -5,12 +5,13 @@ import css from '../reader/lesson.css?raw';
 import codeCss from '../experiences/code.css?raw';
 import trajectoryCss from '../experiences/trajectory.css?raw';
 import videoCss from '../experiences/video.css?raw';
+import tutorCss from '../experiences/tutor.css?raw';
 import logo from '../../brand/leporo.svg?raw';
 import { courses, runners } from '../reader/bundles';
 import reader from '../reader/reader.js?raw';
 import LessonFigures from '../components/LessonFigures.astro';
 ---
-<Standalone title="Finding a fraction of a quantity · Leporo" css={[css, codeCss, trajectoryCss, videoCss].join('\n')} lesson>
+<Standalone title="Finding a fraction of a quantity · Leporo" css={[css, codeCss, trajectoryCss, videoCss, tutorCss].join('\n')} lesson>
 <main>
 <div id="pause" hidden>
 <Fragment set:html={logo.trim()} />
