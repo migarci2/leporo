@@ -1,0 +1,10 @@
+#!/usr/bin/env -S python3 -I -S -B
+"""Use the installed CLI even when the working directory is someone else's course."""
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cli.main import main
+
+raise SystemExit(main())

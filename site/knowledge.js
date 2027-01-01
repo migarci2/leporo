@@ -28,17 +28,17 @@ Music cognition: Auditory perception, Working memory, Beat perception, Musical e
 Audio engineering: Signal processing, Sampling theory, Digital filters, Frequency response, Dynamic range, Microphone placement, Reverberation, Spatial audio, Noise reduction, Mixing, Audio compression
 Performance practice: Phrasing, Ornamentation, Musical articulation, Improvisation, Tuning systems, Equal temperament, Just intonation, Sight-reading, Ensemble coordination, Breath control, Performance traditions
 # Physics
-Classical mechanics: Kinematics, Newton’s laws, Conservation of energy, Linear momentum, Angular momentum, Torque, Static equilibrium, Friction, Harmonic motion, Orbital mechanics, Calculus of variations
+Classical mechanics: Kinematics, Newton’s laws, Conservation of energy, Linear momentum, Angular momentum, Torque, Static equilibrium, Friction, Harmonic motion, Orbital mechanics, Calculus of variations, Gravity, Free fall, Jump arcs
 Fluid mechanics: Pressure, Buoyancy, Viscosity, Shear stress, Mass conservation, Bernoulli’s principle, Laminar flow, Turbulence, Boundary layers, Surface tension, Convection, Climate modeling
 Thermodynamics: Temperature, Pressure, Internal energy, Heat transfer, Conservation of energy, Thermodynamic entropy, Heat capacity, Phase transitions, Thermal equilibrium, Heat engines, Free energy
 Acoustics: Sound waves, Vibrations, Standing waves, Resonance, Harmonics, Pitch, Timbre, Beats, Reverberation, Sound absorption, Doppler effect, Fourier analysis
-Optics: Reflection, Refraction, Geometric optics, Lenses, Focal length, Diffraction, Interference, Polarization, Dispersion of light, Color perception, Spectroscopy, Interferometry
+Optics: Reflection, Refraction, Geometric optics, Lenses, Focal length, Diffraction, Interference, Polarization, Dispersion of light, Color perception, Spectroscopy, Interferometry, Parabolas
 Electromagnetism: Electric charge, Electric fields, Electric potential, Capacitance, Electric current, Magnetic fields, Electromagnetic induction, Maxwell’s equations, Electromagnetic waves, Polarization, Radiation pressure
 Quantum mechanics: Wave functions, Superposition, Probability, Inner products, Eigenvalues, Energy levels, Angular momentum, Spin, Uncertainty principle, Atomic spectra, Symmetry
 Statistical mechanics: Microstates, Statistical ensembles, Boltzmann distribution, Partition functions, Thermodynamic entropy, Free energy, Phase transitions, Diffusion, Brownian motion, Thermal fluctuations, Monte Carlo methods
 # Mathematics
 Linear algebra: Vector spaces, Basis vectors, Linear independence, Matrix multiplication, Inner products, Orthogonal projection, Least squares, Eigenvalues, Eigenvectors, Singular value decomposition, Change of basis, Matrix rank
-Geometry: Congruence, Similar triangles, Symmetry, Rigid motions, Perspective geometry, Vanishing points, Orthogonal projection, Curvature, Geodesics, Map projections, Tessellations
+Geometry: Congruence, Similar triangles, Symmetry, Rigid motions, Perspective geometry, Vanishing points, Orthogonal projection, Curvature, Geodesics, Map projections, Tessellations, Parabolas
 Probability: Random variables, Conditional probability, Independence of events, Bayes’ theorem, Expected value, Variance, Covariance, Normal distribution, Markov chains, Law of large numbers, Central limit theorem
 Statistics: Sampling, Experimental design, Confidence intervals, Hypothesis testing, Regression, Least squares, Bayesian inference, Time series, Covariance, Principal component analysis, Causal inference, Measurement error
 Graph theory: Vertices and edges, Paths and cycles, Connected components, Planar graphs, Graph coloring, Bipartite graphs, Spanning trees, Shortest paths, Network flows, Adjacency matrices, Network analysis
@@ -50,7 +50,7 @@ Algorithms: Time complexity, Space complexity, Sorting, Binary search, Recursion
 Machine learning: Linear algebra, Probability, Regression, Classification, Gradient descent, Principal component analysis, Clustering, Neural networks, Cross-validation, Overfitting, Regularization, Decision trees
 Human–computer interaction: Human factors, Working memory, Attention, Cognitive load, Color perception, Typography, Accessibility, Interaction design, Prototyping, Usability testing, Eye tracking
 Computer vision: Image processing, Perspective geometry, Camera calibration, Edge detection, Feature matching, Image segmentation, Object recognition, Optical flow, Depth estimation, Stereo vision, Remote sensing
-Computer graphics: Coordinate systems, Linear algebra, Orthogonal projection, Linear perspective, Polygon meshes, Bézier curves, Ray tracing, Light and shadow, Color theory, Texture mapping, Keyframe animation
+Computer graphics: Coordinate systems, Linear algebra, Orthogonal projection, Linear perspective, Polygon meshes, Bézier curves, Ray tracing, Light and shadow, Color theory, Texture mapping, Keyframe animation, Animation, Jump arcs, Keyframes, Frame timing
 Natural language processing: Morphology, Syntax, Semantics, Tokenization, Parsing, Word embeddings, Language models, Machine translation, Speech recognition, Corpus linguistics, Information retrieval
 Information theory: Probability, Shannon entropy, Conditional entropy, Mutual information, Channel capacity, Data compression, Source coding, Error correction, Redundancy, Information gain, Signal processing
 Distributed systems: Computer networks, Message passing, Logical clocks, Concurrency, Distributed consensus, Replication, Consistency models, Fault tolerance, Load balancing, Graph theory, Queueing theory
@@ -136,7 +136,7 @@ Economic history: Industrialization, Economic growth, Labor mobility, Price hist
 Environmental history: Climate change, Historical ecology, Land use, Forest history, Agricultural change, Water scarcity, Energy transitions, Urbanization, Landscape evolution, Climate proxies, Environmental movements
 Public history: Oral history, Cultural heritage, Museum collections, Exhibition design, Historical preservation, Community archives, Digital archives, Collective memory, Historical monuments, Accessibility, Ethics
 # Art
-Drawing: Perspective geometry, Linear perspective, Vanishing points, Foreshortening, Contour drawing, Gesture drawing, Anatomical proportion, Negative space, Light and shadow, Cross-hatching, Spatial composition
+Drawing: Perspective geometry, Linear perspective, Vanishing points, Foreshortening, Contour drawing, Gesture drawing, Anatomical proportion, Negative space, Light and shadow, Cross-hatching, Spatial composition, Animation
 Painting: Color theory, Color vision, Pigments, Color mixing, Simultaneous contrast, Glazing in oils, Underpainting, Tonal values, Atmospheric perspective, Fresco, Ink wash painting
 Sculpture: Relief carving, Modeling in clay, Lost-wax casting, Armatures, Surface texture, Patination, Negative space, Symmetry, Stone carving, Public art, Installation art
 Photography: Optics, Focal length, Depth of field, Exposure, Shutter speed, Dynamic range, Color temperature, Image processing, Photographic composition, Documentary photography, Visual perception
@@ -163,3 +163,6 @@ Tailoring: Body measurements, Pattern drafting, Seam allowance, Fabric grain, Bi
 Instrument making: Acoustics, Resonance, Wood grain, Soundboards, String tension, Bridge placement, Fret spacing, Tuning systems, Reed design, Air columns, Timbre
 Boatbuilding: Buoyancy, Hydrostatics, Hull geometry, Keel design, Planking, Caulking, Rigging, Sailmaking, Wood movement, Corrosion, Maritime heritage
 `;
+
+// The same path through the graph supplies the sample tickets and the prerequisite diagram.
+const JUMP_PATH = ['Parabolas', 'Free fall', 'Jump arcs', 'Keyframes', 'Frame timing', 'Animation'];

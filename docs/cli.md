@@ -1,0 +1,81 @@
+# Work with a course
+
+Run `./leporo` from a trusted checkout. It uses Python 3 and the standard library. Git handles repository operations, and GitHub CLI handles [pull requests](pull-requests.md). You can inspect, edit and export a local course offline.
+
+## Read a course
+
+```sh
+./leporo course list
+./leporo course view linear-regression
+./leporo unit view vector-projection
+./leporo lesson view projection
+./leporo serve --course linear-regression --open
+```
+
+Use the same executable from other folders by putting a symlink to it on your PATH. Run `leporo -C ~/courses/algebra check` to choose the working directory. Relative input and output paths start there. When working with a contribution, run your trusted copy of Leporo and treat downloaded files as data.
+
+Outside a course checkout, `leporo serve`, `leporo course list` and the three `view` commands open the installed library. Commands that write files use the selected working directory.
+
+## Clone the history
+
+```sh
+./leporo clone linear-regression ../algebra
+./leporo -C ../algebra course view linear-regression
+```
+
+This clones the full repository from `git@github.com:migarci2/leporo.git` using your usual SSH configuration. Add `--https` for HTTPS. To use a fork, pass `--source OWNER/REPO`, a GitHub SSH or HTTPS URL, or an absolute path to a local repository. The destination must be new.
+
+If you only know the repository, use `./leporo clone OWNER/REPO ../algebra`. A single course is selected automatically. In a repository with several courses, use `git config --local leporo.course linear-regression` to choose which one to open and link to. Other courses remain available, including ones that share a lesson with yours.
+
+## Edit one exercise
+
+Choose **Edit exercise** in [Community](../community.html), try your change and download the question JSON. Save it beside the checkout. Work on a Git branch if you intend to contribute.
+
+```sh
+git switch -c improve/projection
+./leporo exercise apply projection 2 ../projection-exercise-2.json --dry-run
+./leporo exercise apply projection 2 ../projection-exercise-2.json
+./leporo check
+./leporo diff
+```
+
+The number selects one of the six practice questions, starting at 1. The separate assessment stays intact. The file contains a single question with four choices, a zero-based `answer` and a worked solution. Use `-` as the file to read JSON from standard input.
+
+The edit validates the library and refreshes the offline readers when present. If you edit source JSON by hand, run `./leporo check --write` to regenerate the readers and `./leporo check` to verify them. In a folder containing only course data, both commands validate the source. Test the answers and explanation yourself before sharing.
+
+`./leporo diff` compares the current course data with `HEAD`. Use `./leporo diff --base origin/main` to compare against your local copy of the main branch. The report groups changes by course, unit, lesson, practice question or independent check. Use `git status` and `git diff` to inspect other files.
+
+## Share a copy
+
+```sh
+./leporo course pack linear-regression ../algebra.leporo.json
+./leporo course import ../algebra.leporo.json ../imported
+./leporo course export linear-regression ../editable
+./leporo -C ../editable check
+```
+
+**Pack** saves a single `leporo-course/1` file for the app, up to 2 MB. **Import** unpacks that file into a fresh directory. **Export** creates the same directory directly. Only the selected course, its units and the lessons they reference travel together. Repeated lessons keep their original IDs. Both directory commands include the [lesson licence](../examples/LICENSE.md). Keep attribution and indicate adaptations when sharing.
+
+Every destination must be new. These copies contain course data only. Keep recordings, credentials and personal study history outside course data and Git commits.
+
+## Publish a branch
+
+Review and commit only the intended changes with Git. Check the destination before sending anything.
+
+```sh
+./leporo publish --dry-run
+./leporo publish --confirm
+```
+
+The preview stays local. Confirmation pushes the current commit to the same branch on `origin` and requires a clean working tree. Git rejects non-fast-forward updates. For a public GitHub repository with a selected course, the reader link points to the exact commit. A preview link works once that commit is publicly accessible. Follow [Propose a course change](pull-requests.md) to open and review a PR.
+
+## Use an agent
+
+Add `--json` anywhere in a command. Successful commands print structured results. Errors exit with a nonzero status and print an `error` field. In a publish or PR preview, inspect `blockers` even when the command succeeds. Keep `--confirm` out of unattended workflows.
+
+```sh
+./leporo --json course list
+./leporo lesson view projection --json
+./leporo exercise apply projection 2 - --dry-run --json < ../projection-exercise-2.json
+./leporo diff --json
+```

@@ -4,10 +4,10 @@ A useful change can be one explanation that helps someone see where they went wr
 
 ## Improve one exercise
 
-1. In [Community](https://migarci2.github.io/leporo/community.html#lessons), expand a lesson and choose **Edit exercise**. Pick a practice question, edit the four choices and mark the correct one.
+1. In [Community](https://migarci2.github.io/leporo/community.html#lessons), open a lesson and choose **Edit exercise**. Pick a practice question, edit the four choices and mark the correct one.
 2. Choose **Try your edit**. Try both a right and a wrong answer. Check that the explanation helps in both cases.
-3. Use **Copy for agent** to prepare a local change with your coding agent, or **Download JSON** to make it yourself. Save a copy before leaving the page. Drafts live only in the open page.
-4. For a manual change, fork the repository and work on a branch. For example, `spanish-portions-exercise-2.json` replaces the second object of type `question` in the `steps` array of [spanish-portions.json](examples/spanish-portions.json). The download contains just that question. Keep `held` for the independent check.
+3. Use **Copy for agent** to prepare a local change with your coding agent, or **Download JSON** to make it yourself. Save a copy before leaving the page. Drafts live only in the open page until saved. On a cloned course, **Save to my copy** keeps your changes in this browser.
+4. For a manual change, fork the repository and work on a branch. Follow the [CLI workflow](docs/cli.md#edit-one-exercise) to apply the downloaded question. For example, `spanish-portions-exercise-2.json` replaces the second object of type `question` in the `steps` array of [spanish-portions.json](examples/spanish-portions.json). The download contains just that question. Keep `held` for the independent check.
 
 ## Share a lesson, unit or course
 
@@ -19,15 +19,16 @@ A useful change can be one explanation that helps someone see where they went wr
 
 Register each lesson in `lessons`, for example `"counting-beats": {}`. Use lowercase letters, numbers and hyphens for IDs. A lesson ID must match its JSON filename without the extension. Reuse IDs for the same material across courses. Changing an ID separates the lesson from saved progress.
 
-Any subject is welcome. Entries use the Leporo hare by default. To use a subject icon, set the optional `stamp` to an SVG filename in `brand/art` without its extension.
+Any subject is welcome. Entries use the Leporo hare by default. For an existing subject icon, use `mathematics`, `languages` or `code` as the optional `stamp`. A short `summary` can explain what the course teaches.
 
 ## Check and submit
 
-If you change the numbers in a fractions question, update its arithmetic check in [check.py](examples/check.py). From the repository root, refresh both offline pages and verify the result.
+If you change the numbers in the original fractions lesson, update [its arithmetic test](tests/test_library.py). From the repository root, refresh the data in both offline readers and verify the result.
 
 ```sh
-python3 examples/check.py --write
-python3 examples/check.py
+./leporo check --write
+./leporo check
+./leporo diff
 ```
 
-Open [Community](community.html) locally and try the changed material. Verify the solution independently, including any code or translations. Check the [reader](lesson.html) on a narrow screen. Review the diff, including the generated changes to both HTML files. Open a pull request describing what the learner should be able to do and how you checked it. The editor never pushes changes or opens a pull request.
+Open [Community](community.html) locally and try the changed material. Verify the solution independently, including any code or translations. Check the [reader](lesson.html) on a narrow screen. Review the diff, including the generated changes to [lesson.html](lesson.html) and [site/library.js](site/library.js). Follow the [pull request guide](docs/pull-requests.md) to open a proposal describing what the learner should be able to do and how you checked it. The editor never pushes changes or opens a pull request.

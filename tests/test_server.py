@@ -1,0 +1,106 @@
+"""Exercise the installed reader from a separate, data-only course checkout."""
+
+from contextlib import closing
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+import select
+import signal
+import subprocess
+import tempfile
+import unittest
+from urllib.parse import urlsplit
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "leporo"
+COURSE = "linear-regression"
+
+
+class ReaderCLI(unittest.TestCase):
+    def setUp(self):
+        area = tempfile.TemporaryDirectory()
+        self.addCleanup(area.cleanup)
+        self.course = Path(area.name) / "course"
+        self.output = Path(area.name) / "static site"
+        subprocess.run([CLI, "course", "export", COURSE, self.course], cwd=ROOT,
+                       check=True, stdout=subprocess.PIPE, timeout=10)
+        # A checkout can contain both private files and its own copy of the app.
+        for name in (".git/config", "notes.txt", "examples/other.json", "examples/check.py",
+                     "app.html", "lesson.html", "site/app.js", "site/library.js", "site/extra.js"):
+            path = self.course / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("course-local file")
+
+    def test_build_uses_installed_app_and_only_course_data(self):
+        source = self.course / "examples/projection.json"
+        edited = json.loads(source.read_text())
+        edited["title"] = "Projection in my course"
+        source.write_text(json.dumps(edited))
+        subprocess.run([CLI, "build", self.output], cwd=self.course,
+                       check=True, stdout=subprocess.PIPE, timeout=10)
+        for name in ("app.html", "manifesto.html", "site/app.js",
+                     "site/courses.js", "site/style.css", "site/app.css", "brand/tokens.css",
+                     "brand/fonts/dm-sans.woff2", "brand/fonts/jersey-10.woff2", "brand/favicon.svg",
+                     "brand/art/mathematics.svg"):
+            self.assertEqual((self.output / name).read_bytes(), (ROOT / name).read_bytes(), name)
+        self.assertIn('data-portable', (self.output / "community.html").read_text())
+        self.assertNotIn('?lesson=projection', (self.output / "index.html").read_text())
+        for name in (".git", "notes.txt", "examples/other.json", "examples/check.py", "site/extra.js"):
+            self.assertFalse((self.output / name).exists(), name)
+
+        script = (self.output / "site/library.js").read_text()
+        library = json.loads(script.removeprefix("const LEPORO_LIBRARY = ").rstrip(";\n"))
+        self.assertEqual(set(library["courses"]), {COURSE})
+        self.assertEqual(set(library["lessons"]), {"projection", "least-squares"})
+        self.assertEqual(library["lessons"]["projection"]["title"], edited["title"])
+        page = (self.output / "lesson.html").read_text()
+        data = page.split('<script type="application/json" id="content">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(data), {
+            key: json.loads((self.course / "examples" / f"{key}.json").read_text())
+            for key in library["lessons"]
+        })
+
+    def test_build_preserves_existing_directory(self):
+        self.output.mkdir()
+        original = self.output / "app.html"
+        original.write_text("keep this")
+        result = subprocess.run([CLI, "build", self.output], cwd=self.course, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(list(self.output.iterdir()), [original])
+        self.assertEqual(original.read_text(), "keep this")
+
+    def test_serve_course_on_loopback(self):
+        command = [CLI, "serve", "--port", "0", "--course", COURSE, "--json"]
+        with subprocess.Popen(command, cwd=self.course, stdout=subprocess.PIPE, text=True) as server:
+            try:
+                self.assertTrue(select.select([server.stdout], [], [], 10)[0], "Reader did not start")
+                url = urlsplit(json.loads(server.stdout.readline())["url"])
+                self.assertEqual(url.hostname, "127.0.0.1")
+                self.assertGreater(url.port, 0)
+
+                def get(path, status, **headers):
+                    with closing(HTTPConnection("127.0.0.1", url.port, timeout=3)) as client:
+                        client.request("GET", path, headers=headers)
+                        response = client.getresponse()
+                        self.assertEqual(response.status, status, path)
+                        return response.headers, response.read()
+
+                headers, _ = get("/", 302)
+                self.assertEqual(headers["Location"], "/app.html?course=" + COURSE)
+                headers, page = get(headers["Location"], 200)
+                self.assertEqual(headers["Cache-Control"], "no-store")
+                self.assertEqual(page, (ROOT / "app.html").read_bytes())
+                for path in ("/cli/server.py", "/examples/check.py", "/examples/catalog.json", "/.git/config",
+                             "/notes.txt", "/site/extra.js", "/site/", "/examples/", "/brand/"):
+                    get(path, 404)
+                get("/app.html", 403, Host="other.invalid")
+            finally:
+                server.send_signal(signal.SIGINT)
+                try:
+                    server.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait()
+                    raise
+        self.assertEqual(server.returncode, 0)

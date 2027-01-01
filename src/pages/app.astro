@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import Navigation from '../components/Navigation.astro';
+---
+<Site
+  title="My library · Leporo"
+  description="Choose a course, pick up a lesson or review what you learned. Your answers stay in this browser."
+  style="app"
+  scripts={['library', 'courses', 'app']}
+>
+  <Navigation page="app" />
+  <main id="app">
+    <noscript>Enable JavaScript to open your library. You can also <a href="manifesto.html">read the manifesto</a>.</noscript>
+  </main>
+</Site>

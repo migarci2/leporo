@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  style: string;
+  scripts: string[];
+  preview?: string;
+  previewAlt?: string;
+}
+const { title, description, style, scripts, preview = 'share', previewAlt = 'Leporo’s pixel hare sits above the word leporo.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:type" content="website">
+  <meta property="og:image" content={`https://migarci2.github.io/leporo/brand/${preview}.png`}>
+  <meta property="og:image:alt" content={previewAlt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="brand/app-icon-192.png">
+  <link rel="stylesheet" href="brand/tokens.css">
+  <link rel="stylesheet" href="site/style.css">
+  <link rel="stylesheet" href={`site/${style}.css`}>
+  {scripts.map(name => import.meta.env.DEV && name === 'app'
+    ? <script is:inline type="module" src="/src/app/main.tsx"></script>
+    : <script is:inline defer src={`site/${name}.js`}></script>)}
+</head>
+<body id="top"><slot /></body>
+</html>

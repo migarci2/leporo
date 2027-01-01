@@ -2,21 +2,25 @@
   "courses": {
     "linear-regression": {
       "title": "Linear regression",
+      "summary": "Fit a line through the origin and measure the error in a sensor’s readings.",
       "stamp": "mathematics",
       "units": ["vector-projection", "linear-models"]
     },
     "dimensionality-reduction": {
       "title": "Dimensionality reduction",
+      "summary": "Compress a pair of readings into one number and reconstruct the original point.",
       "stamp": "mathematics",
       "units": ["vector-projection", "principal-components"]
     },
     "kitchen-spanish": {
       "title": "Cooking in Spanish",
+      "summary": "Read quantities in Spanish and scale a recipe for a different number of guests.",
       "stamp": "languages",
       "units": ["equal-parts", "recipes"]
     },
     "python-lists": {
       "title": "Working with lists in Python",
+      "summary": "Read a slice of a Python list and split a queue of jobs into equal parts.",
       "stamp": "code",
       "units": ["equal-parts", "slicing"]
     }

@@ -1,0 +1,113 @@
+---
+import Term from './Term.astro';
+import Next from './Next.astro';
+---
+<div id="method" class="method">
+  <nav class="trail" aria-label="How it works">
+    <canvas aria-hidden="true"></canvas>
+    <a href="#harness">Harness</a>
+    <a href="#graph">Graph</a>
+    <a href="#focus">Focus</a>
+    <a href="#reuse">Reuse</a>
+    <a href="#review">Review</a>
+  </nav>
+
+  <div class="journey">
+    <section id="harness" aria-labelledby="harness-title">
+      <div class="explanation">
+        <Term id="harness-title" name="Learning harness" pronunciation="/ˈlɝː.nɪŋ ˈhɑːr.nəs/" />
+        <p class="lede">The harness uses your <strong>knowledge graph</strong> and past answers to plan what to learn, review and test. This week’s goal is to <strong>animate the hare’s jump</strong>.</p>
+      </div>
+      <div class="machine">
+        <button type="button" id="print-plan" aria-controls="ticket" disabled>
+          <canvas width="100" height="23" aria-hidden="true"></canvas>
+          <img src="site/printer.svg" width="400" height="116" alt="">
+          <span>Print Tuesday</span>
+        </button>
+        <div class="paper">
+          <div id="ticket" role="status" aria-atomic="true">
+            <div class="heading"><b>Monday</b><span>20 min</span></div>
+            <dl>
+              <div><dt>Learn</dt><dd>Free fall</dd><dd>15 min</dd></div>
+              <div><dt>Review</dt><dd>Parabolas</dd><dd>5 min</dd></div>
+              <div><dt>Exam</dt><dd>Animation</dd><dd>Fri 10:00</dd></div>
+            </dl>
+            <p>You can plot a parabola. Next, see how gravity shapes a jump.</p>
+          </div>
+        </div>
+        <p class="status">Sample week · <Next step="graph">Why this plan?</Next></p>
+      </div>
+      <canvas class="burrow" aria-hidden="true"></canvas>
+    </section>
+
+    <section id="graph" class="scene" aria-labelledby="graph-title">
+      <svg class="branches" aria-hidden="true" viewBox="0 0 104 76" shape-rendering="crispEdges">
+        <path d="M52 3V70M14 54L52 28L90 49" stroke="#bdbdbd" stroke-width="2" fill="none"/>
+        <path d="M49 0h6v6h-6zM48 24h8v8h-8zM11 51h6v6h-6zM87 46h6v6h-6zM49 67h6v6h-6z" fill="currentColor"/>
+      </svg>
+      <div class="stage">
+        <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open parabolas and their connections, and Escape to return."></canvas>
+        <div class="names" aria-hidden="true"></div>
+        <div class="captions">
+          <div>
+            <Term id="graph-title" name="Knowledge graph" pronunciation="/ˈnɑː.lɪdʒ ɡræf/" />
+            <p class="lede">The harness follows links from animation back to the geometry you know. Drag or pick a point to explore <strong>1,316 concepts across 18 subjects</strong>.</p>
+            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <span aria-hidden="true">↓</span></button>
+          </div>
+          <div id="concept" aria-live="polite">
+            <h3 id="concept-title">Parabolas</h3>
+            <div class="pronunciation" lang="en-US"><span>/pəˈræb.əl.əz/</span></div>
+            <p class="lede">The curve you plotted in geometry is the path the hare takes through the air. Free fall explains why.</p>
+            <Next step="focus">What comes first?</Next>
+          </div>
+        </div>
+        <div class="lens" role="group" aria-label="Connected concepts"></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="focus" aria-labelledby="focus-title">
+    <Term id="focus-title" name="Cognitive load" pronunciation="/ˈkɑːɡ.nə.t̬ɪv loʊd/" />
+    <p class="lede">For this jump, the harness picks a short path through the graph. Learning <strong>one new skill at a time</strong> limits how much you have to hold in mind at once.</p>
+    <div class="route">
+      <canvas aria-hidden="true"></canvas>
+      <ol></ol>
+    </div>
+    <p class="note">Monday’s ticket isolates gravity. First, let the hare fall straight down. On Tuesday, launch it up and forward.</p>
+    <Next step="reuse">See the jump</Next>
+  </section>
+
+  <section id="reuse" aria-labelledby="reuse-title">
+    <Term id="reuse-title" name="Transfer" pronunciation="/ˈtræns.fɝː/" />
+    <p class="lede">On Tuesday, you use Monday’s physics to animate the hare. Applying a skill in a different subject is called <strong>transfer</strong>.</p>
+    <figure class="jump">
+      <canvas aria-hidden="true"></canvas>
+      <figcaption><span>Geometry</span><span>Animation</span></figcaption>
+    </figure>
+    <p class="note">Each point on the parabola gives the hare’s height in one frame. It slows on the way up and speeds up as it falls.</p>
+    <Next step="review">When should you try again?</Next>
+  </section>
+
+  <section id="review" aria-labelledby="review-title">
+    <Term id="review-title" name="Spaced repetition" pronunciation="/speɪst ˌrep.əˈtɪʃ.ən/" />
+    <p class="lede">The harness spaces out reviews based on what you remember. On Tuesday, could you <strong>recreate the jump arc</strong> from memory?</p>
+    <div class="options" role="group" aria-label="Tuesday’s result on jump arcs">
+      <button type="button" aria-pressed="true">Recalled it</button>
+      <button type="button" aria-pressed="false">Missed it</button>
+    </div>
+    <div class="timeline">
+      <canvas aria-hidden="true"></canvas>
+      <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
+    </div>
+    <p id="review-feedback" class="note" role="status">Jump arcs can wait until Thursday. Wednesday’s ticket keeps five minutes for parabolas.</p>
+    <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
+    <details class="evidence">
+      <summary>Why this method?</summary>
+      <p>In this example, the harness reserves time for reviews before fitting a new skill into your 20 minutes. On Friday, the animation exam asks you to make the hare clear a wider gap.</p>
+      <p>Breaking a complex task into smaller steps can reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a> while you build up the skills it requires.</p>
+      <p><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Retrieval practice</a> asks you to bring the idea back from memory. Trying it in a different setting can help you <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">apply it to new problems</a>.</p>
+      <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember.</p>
+    </details>
+    <p class="status">This is an interactive example. The machine uses a sample week and graph. It doesn’t read your progress or schedule real exams.</p>
+  </section>
+</div>

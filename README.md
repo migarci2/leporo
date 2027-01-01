@@ -6,46 +6,74 @@
 </p>
 
 <p align="center"><b>Keep what you learn.</b><br>
-Open lessons for any subject, on your own computer.</p>
+A local, open-source app for learning anything.</p>
 
-<p align="center"><a href="https://migarci2.github.io/leporo/">Set up with your agent</a> · <a href="https://migarci2.github.io/leporo/#method">How it works</a> · <a href="https://migarci2.github.io/leporo/community.html">Community</a></p>
+<p align="center"><a href="https://migarci2.github.io/leporo/">Set up with your agent</a> · <a href="https://migarci2.github.io/leporo/app.html">Open app</a> · <a href="https://migarci2.github.io/leporo/community.html">Community</a> · <a href="https://migarci2.github.io/leporo/manifesto.html">Manifesto</a></p>
 
-## What works today
+## Try it
 
-Start with [orthogonal projection](https://migarci2.github.io/leporo/lesson.html?lesson=projection&from=home). Find the closest point on a line, then use the same calculation to [fit a sensor calibration](https://migarci2.github.io/leporo/lesson.html?lesson=least-squares) or [compress pairs of readings](https://migarci2.github.io/leporo/lesson.html?lesson=pca). Each lesson has three worked examples, six practice questions and a separate check. Explanations stay beside your answers.
+Open [Linear regression](https://migarci2.github.io/leporo/app.html?course=linear-regression). Find the closest point on a line and use it to fit a sensor calibration. Switch to [Dimensionality reduction](https://migarci2.github.io/leporo/app.html?course=dimensionality-reduction) and the projection lesson remembers your place. The same works for fractions in the Spanish and Python courses.
 
-In Community, [Linear regression](https://migarci2.github.io/leporo/community.html#courses/linear-regression) and [Dimensionality reduction](https://migarci2.github.io/leporo/community.html#courses/dimensionality-reduction) share a unit on projection. Start it in one course and pick up where you left off in the other. The same works for fractions in the Spanish and Python courses. Share a course, a unit or a lesson by link, or edit an exercise and try it before proposing a change on GitHub.
+The library suggests a next step from your progress and the course order. Each lesson contains three worked examples, six practice questions and an independent check. A missed check puts the solution first and prompts a retry in a day. A correct answer doubles the interval, starting at two days and stopping at thirty. A due review comes before new material. You can always open a different lesson.
 
-In [How it works](https://migarci2.github.io/leporo/#method), the hare prints a sample week of Mandarin practice. Press the lever to advance a day. Change Tuesday’s result under **Review** and print Wednesday again to see how the plan changes. The example uses a fixed study budget and a sample graph. It never reads or changes your progress. Key terms include a pronunciation guide and a listen button when your browser offers a local US English voice.
-
-Automatic scheduling for your own courses, prerequisite assessment, lesson plugins and Gemini integration are future work. This preview makes no model calls.
+The [walkthrough](https://migarci2.github.io/leporo/#method) illustrates a longer-term goal. Follow the hare from a sample week through a graph of 1,316 concepts across 18 subjects. Try changing Tuesday’s result and print Wednesday again. This example leaves your library untouched. Graph-based placement, automatic connections between subjects, multi-lesson exams and Gemini integration remain future work.
 
 ## Run locally
 
-On the [landing page](https://migarci2.github.io/leporo/), **Set up with your agent** copies instructions for Antigravity, Codex, Cursor, OpenCode, Claude Code or another coding agent. Each logo copies the same prompt. You can also download the [ZIP](https://github.com/migarci2/leporo/archive/refs/heads/main.zip) and unzip it, or use Git.
+Download the [ZIP](https://github.com/migarci2/leporo/archive/refs/heads/main.zip) and open [app.html](app.html). You can also use Git and Python 3 to give the library a stable local address.
 
 ```sh
 git clone https://github.com/migarci2/leporo.git
 cd leporo
+./leporo check
+./leporo serve --open
 ```
 
-Open [community.html](community.html) directly in a browser to choose a course. [lesson.html](lesson.html) contains all lessons, fonts and artwork and opens on fractions by default. [index.html](index.html) opens the landing page. No server, package installation, account or API key is required.
+The reader runs at `http://127.0.0.1:4317/` until you press **Ctrl+C**. No Node installation, account, model key or subscription is needed to study. [Set up with your agent](https://migarci2.github.io/leporo/) copies the same instructions for Antigravity, Codex, Cursor, OpenCode, Claude Code or another coding agent.
 
-- Use **1–4** to select an answer, **Enter** to check or continue, and **Escape** to pause. All actions also have visible controls.
-- Return to the same file or URL in the same browser profile to resume. The hosted and local copies have separate progress. Local file storage depends on the browser. If unavailable, progress lasts only in the open tab.
-- **Start over** resets this lesson. Moving the file or clearing site data can also make saved progress unavailable.
+- **1–4** selects an answer, **Enter** checks or continues, and **Escape** pauses. The visible controls also work with touch. [lesson.html](lesson.html) includes the font files, illustrations and all example lessons.
+- Progress and editable browser copies stay in this browser profile at this address. Local files, the local server and the hosted version have separate storage. File storage varies by browser. Keep the same port when returning. Clearing site data removes your copies and attempts.
+- **Start over** resets one lesson. **Download course** saves an editable copy without personal answers. For a durable course folder, use the [CLI](docs/cli.md).
 
-## Contribute
+## Courses on GitHub
 
-Start with [one exercise](https://migarci2.github.io/leporo/community.html#contribute) or assemble a course from existing units. Follow the [contribution guide](CONTRIBUTING.md) to prepare a pull request.
+[Community](community.html) shows the syllabus, worked examples and exercises. **Clone in this browser** creates a local copy. **Edit my copy** lets you change a question, compare the two versions and try the result. Add a public GitHub course from **My library → Add course**, or import a `.leporo.json` file. Opening a public repository reads the catalog and selected lesson files at one commit. No repository code runs in the reader.
 
-Check the library from the repository root with Python 3.
+For a real Git checkout, the CLI uses your existing SSH setup and accepts HTTPS too.
 
 ```sh
-python3 examples/check.py
+./leporo clone linear-regression ../algebra
+./leporo -C ../algebra course view linear-regression --json
+./leporo -C ../algebra serve
 ```
 
-With Playwright available to Node and Google Chrome installed, run `node tests/site.cjs` and `node tests/community.cjs`. These optional offline checks cover setup, the walkthrough, shared progress, exercise previews and exports.
+When contributing, use the [exercise workflow](CONTRIBUTING.md), [CLI reference](docs/cli.md) and [pull request guide](docs/pull-requests.md). Git publishes branches. GitHub handles permissions, discussion, reviews and merges. On a course page, **Pull requests** lets you compare the exercises in a public proposal and test both versions without recording attempts. The CLI uses GitHub CLI for authenticated PR operations.
+
+## Host the reader
+
+```sh
+./leporo build ../leporo-site
+```
+
+Serve the resulting directory with any static host. Open `app.html` to go straight to the library. The export includes all validated course content and answer keys. Only publish content you have permission to share. For a single course, first use `./leporo course export linear-regression ../linear` and then `./leporo -C ../linear build ../linear-site`. Run the same command from a trusted installation when working on another author’s course.
+
+The [public app](https://migarci2.github.io/leporo/app.html) is the same reader. It has no account server, automatic progress sync or billing. A public GitHub course link can point to an exact commit. Use the CLI for private repositories.
+
+## Develop the app
+
+Astro builds the pages and shared components. Preact and TypeScript handle the interactive library and GitHub views. The standalone reader and identity sheet embed their resources. The generated HTML stays in the repository so the ZIP and GitHub Pages work immediately.
+
+Use Node matching [package.json](package.json), Python 3 and Git. The browser tests use the Playwright package and an installed Google Chrome.
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run check
+npm test
+```
+
+Use the development URL printed by Astro. The build refreshes the distributable files at the root and creates a static copy in `dist/`. The check verifies types and compares a fresh build against the checked-in outputs. Run `python3 -m unittest discover -s tests` for the CLI and content tests alone.
 
 ## Licences
 

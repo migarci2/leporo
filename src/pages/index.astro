@@ -1,0 +1,62 @@
+---
+import Site from '../layouts/Site.astro';
+import Navigation from '../components/Navigation.astro';
+import Walkthrough from '../components/Walkthrough.astro';
+---
+<Site
+  title="Leporo — Keep what you learn."
+  description="Learn anything with an open-source study planner on your computer. Clone a course, practice and share your improvements."
+  style="method"
+  scripts={['setup', 'hare', 'knowledge', 'atlas', 'method', 'burrow']}
+>
+  <header id="home" class="intro-screen">
+    <Navigation page="home" />
+    <div class="cover">
+      <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
+        <img src="brand/hare.svg" width="128" height="128" alt="">
+        <canvas aria-hidden="true"></canvas>
+      </button>
+      <h1><img src="brand/wordmark.svg" width="216" height="60" alt="Leporo"></h1>
+      <p class="intro">A <b>local</b>, <b>open-source</b> app for learning <strong>anything</strong>.</p>
+      <div class="actions">
+        <button id="setup" class="button" disabled type="button" title="Copy setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"/></svg>
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"/></svg>
+          <span>Set up with your agent</span>
+        </button>
+        <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
+      </div>
+      <div class="links">
+        <button type="button" data-agent="Antigravity" aria-label="Copy setup prompt for Antigravity" disabled><img src="site/agents/antigravity.svg" width="25" height="25" alt=""></button>
+        <button type="button" data-agent="Codex" aria-label="Copy setup prompt for Codex" disabled><img src="site/agents/codex.svg" width="40" height="40" alt=""></button>
+        <button type="button" data-agent="Cursor" aria-label="Copy setup prompt for Cursor" disabled><img src="site/agents/cursor.svg" width="18" height="20" alt=""></button>
+        <button type="button" data-agent="OpenCode" aria-label="Copy setup prompt for OpenCode" disabled><img src="site/agents/opencode.svg" width="16" height="20" alt=""></button>
+        <span aria-hidden="true"></span>
+        <details id="agent">
+          <summary><span>View prompt</span><span>Hide prompt</span></summary>
+          <div class="prompt-panel">
+            <textarea id="prompt" aria-label="Setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run ./leporo check and start ./leporo serve on loopback. Otherwise open app.html directly or give me its absolute path. Show me how to clone a course from community.html and resume it in lesson.html. Never publish changes or upload progress. No account, API key or admin rights are needed to study.</textarea>
+          </div>
+        </details>
+      </div>
+      <p id="feedback" role="status"></p>
+    </div>
+    <div class="ground" aria-hidden="true"><canvas></canvas></div>
+    <a class="enter" href="#harness">Look inside <span aria-hidden="true">↓</span></a>
+  </header>
+  <main>
+    <Walkthrough />
+    <section class="join" aria-labelledby="share-title">
+      <div class="crowd"><canvas aria-hidden="true"></canvas></div>
+      <h2 id="share-title">Teach the next person.</h2>
+      <p class="lede">A geometry lesson can help someone animate their first jump. Share a lesson or build a course together. Your answers stay on your device.</p>
+      <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <footer>
+    <a href="#home">Back to top ↑</a>
+    <a href="lesson.html?lesson=projection&amp;from=home">Try a lesson <span aria-hidden="true">→</span></a>
+    <a href="community.html#contribute">Contribute</a>
+    <a href="identity.html">Identity</a>
+  </footer>
+</Site>

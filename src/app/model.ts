@@ -1,0 +1,90 @@
+interface Entry { title: string; summary?: string; stamp?: string }
+export interface Step {
+  type: 'text' | 'example' | 'question';
+  title?: string;
+  body: string[];
+  table?: string[][];
+  method?: string[];
+  options?: string[];
+  answer?: number;
+  solution?: string[];
+}
+interface Lesson extends Entry { steps: Step[]; held: Step }
+interface Progress {
+  at: number;
+  check: boolean;
+  answers: Record<number, number>;
+  reviewAt?: number;
+  updatedAt?: number;
+}
+export interface Library {
+  courses: Record<string, Entry & { units: string[] }>;
+  units: Record<string, Entry & { lessons: string[] }>;
+  lessons: Record<string, Lesson>;
+}
+export interface Copy extends Library { format: 'leporo-course/1'; course: string }
+
+// Classic scripts also work when the compiled app opens directly from disk.
+declare global {
+  const LEPORO_LIBRARY: Library;
+  const LeporoCourses: {
+    slug(value: unknown): value is string;
+    pack(library: Library, id: string): Copy;
+    parse(raw: string): Copy;
+    key(id: string): string;
+    saveCopy(data: Copy): void;
+    readCopy(id: string): Copy;
+    progressKey(id: string, copy?: string): string;
+    progress(lesson: Lesson, id: string, copy?: string): Progress | null;
+  };
+}
+
+export function copies() {
+  const saved: Copy[] = [];
+  let warning = '';
+  try {
+    for (const key of Object.keys(localStorage)) {
+      const match = /^leporo\.course\.([a-z0-9-]+)\.v1$/.exec(key);
+      if (!match) continue;
+      try { saved.push(LeporoCourses.readCopy(match[1])); }
+      catch { warning = 'A saved course could not be opened. Its data is still on this device.'; }
+    }
+  } catch {
+    warning = 'Storage is unavailable. You can still study, but your work will only last in this tab.';
+  }
+  return { saved, warning };
+}
+
+export function lessonIds(course: Copy) {
+  return [...new Set(course.courses[course.course].units.flatMap(id => course.units[id].lessons))];
+}
+
+export function schedule(data: Copy, local: boolean) {
+  const now = Date.now();
+  const lessons = lessonIds(data).map(id => {
+    const lesson = data.lessons[id];
+    let saved: Progress | null = null;
+    try { saved = LeporoCourses.progress(lesson, id, local ? data.course : undefined); }
+    catch { /* Storage is optional. The reader can run in memory. */ }
+    const done = saved?.check && saved.at === 1;
+    const reviewAt = done ? saved?.reviewAt || 0 : Infinity;
+    const mode = done ? (reviewAt <= now ? 'review' : saved?.answers[0] === lesson.held.answer ? 'done' : 'missed')
+      : saved?.check || saved?.at === lesson.steps.length ? 'check'
+      : saved ? 'resume' : 'learn';
+    const action = mode === 'review' ? '&review=1' : mode === 'check' ? '&check=1' : '';
+    const href = 'lesson.html?lesson=' + id + '&from=' + (local ? 'copy/' : 'app/') + data.course + action;
+    const label = mode === 'resume' ? 'Step ' + (saved!.at + 1) + ' of ' + lesson.steps.length :
+      mode === 'missed' ? 'Try again ' + date(reviewAt) : mode === 'done' ? 'Review ' + date(reviewAt) :
+      mode === 'review' ? 'Review due' : mode === 'check' ? 'Independent check' : 'New';
+    return { id, title: lesson.title, label, mode, href, reviewAt, updatedAt: saved?.updatedAt || 0 } as const;
+  });
+  const firstReview = lessons.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
+  const next = firstReview.reviewAt <= now ? firstReview :
+    lessons.find(l => l.mode === 'missed') || lessons.find(l => l.mode === 'check') || lessons.find(l => l.mode === 'resume') ||
+    lessons.find(l => l.mode === 'learn') || firstReview;
+  return { lessons, next, updated: lessons.reduce((time, lesson) => Math.max(time, lesson.updatedAt), 0) };
+}
+
+export function date(time: number) {
+  return new Date(time).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+}

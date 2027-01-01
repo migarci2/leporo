@@ -74,19 +74,27 @@
   for (const name of ['Inner products', 'Principal component analysis', 'Least squares'])
     link(byName.get('Orthogonal projection'), byName.get(name), 2);
 
-  const pitchNode = byName.get('Pitch');
-  const related = ['Acoustics', 'Musical acoustics', 'Psychophysics', 'Phonetics', 'Melodic contour', 'Mandarin tones']
-    .map(name => byName.get(name));
-  for (const item of related) link(pitchNode, item, 2);
+  for (const name of ['Psychophysics', 'Melodic contour', 'Mandarin tones'])
+    link(byName.get('Pitch'), byName.get(name), 2);
+
+  const path = JUMP_PATH.map(name => byName.get(name));
+  const [curve, fall, jump, keys, timing, animation] = path;
+  for (let i = 1; i < path.length; i++) link(path[i - 1], path[i], 2);
+  const related = [byName.get('Geometry'), fall, byName.get('Gravity'), jump, byName.get('Optics'), animation];
+  for (const item of related) link(curve, item, 2);
+  link(fall, byName.get('Gravity'), 2);
+  link(keys, animation, 2);
+  link(animation, byName.get('Keyframe animation'), 2);
 
   let compact = false;
   /* Six neighbours at most, or three when the magnifier is small. A topic with few links borrows the most connected ones of its field. */
   function neighbours(item) {
-    if (item === pitchNode) return compact ? [related[1], related[3], related[5]] : related;
+    if (item === curve) return compact ? [fall, jump, animation] : related;
+    const route = path.includes(item) ? item.links.filter(other => path.includes(other)) : [];
     const rank = list => [...list].sort((a, b) => b.links.length - a.links.length);
     const direct = item.kind === 2 ? item.links : rank(item.links);
     const more = item.parents.length ? rank(item.parents[0].links) : [];
-    return [...new Set([...direct, ...more])].filter(other => other !== item).slice(0, compact ? 3 : 6);
+    return [...new Set([...route, ...direct, ...more])].filter(other => other !== item).slice(0, compact ? 3 : 6);
   }
 
   /* Drawing surface: one byte per large pixel, from ink to paper. */
@@ -139,7 +147,7 @@
   /* Camera. Every value follows its goal, so any gesture can interrupt the last one. */
   const camera = { x: 0, y: 0, z: 1.1, depth: 0, open: 0, grow: 1, yaw: 0, pitch: 0, zoom: 0 };
   const turn = { yaw: 0, pitch: 0 };
-  let focus = pitchNode, picked = false, group = neighbours(pitchNode), dive = 0, opening = false;
+  let focus = curve, picked = false, group = neighbours(curve), dive = 0, opening = false;
   let hover = null, pointer = null, drag = null, userZoom = 0, wide = true;
   let layout = { lens: { x: 0, y: 0, r: 0 }, anchor: { x: 0, y: 0 }, top: 0, ground: 0 };
   const hare = new Hare({ gaze: 'up', hops: .06, scale: 3 });
@@ -162,7 +170,7 @@
       if (i) {
         label.type = 'button';
         label.onclick = event => pick(item, event.detail === 0);
-        if (focus === pitchNode && !compact && i % 2) label.className = 'quiet';
+        if (focus === curve && !compact && i % 2) label.className = 'quiet';
       }
       if (i === (compact ? 1 : 2) || (!i && compact)) label.classList.add('above');
       label.textContent = item.name;
@@ -173,25 +181,32 @@
 
   const listing = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
   const [conceptTitle, pronunciation, conceptText] = concept.children;
-  const story = [conceptTitle.textContent, conceptText.textContent];
-  const phonetics = new Map([
-    ['Pitch', pronunciation.textContent],
-    ['Acoustics', '/əˈkuː.stɪks/'],
-    ['Musical acoustics', '/ˈmjuː.zɪ.kəl əˈkuː.stɪks/'],
-    ['Psychophysics', '/ˌsaɪ.koʊˈfɪz.ɪks/'],
-    ['Phonetics', '/foʊˈnet̬.ɪks/'],
-    ['Melodic contour', '/məˈlɑː.dɪk ˈkɑːn.tʊr/'],
-    ['Mandarin tones', '/ˈmæn.dɚ.ɪn toʊnz/']
+  const glossary = new Map([
+    [curve.name, [pronunciation.textContent, conceptText.textContent]],
+    [fall.name, ['/ˈfriː.fɔːl/', 'Once the hare leaves the ground, gravity pulls it down. In this model, we ignore air resistance.']],
+    [jump.name, ['/dʒʌmp ɑːrks/', 'Combine free fall with steady forward motion. The hare follows a parabola from takeoff to landing.']],
+    [animation.name, ['/ˌæn.əˈmeɪ.ʃən/', 'Each frame shows the hare a little farther along the curve. Play the frames in order to see the jump.']],
+    [keys.name, ['/ˈkiː.freɪmz/', 'Choose the frames that define the jump. On Wednesday, mark where the hare takes off, peaks and lands.']],
+    [timing.name, ['/freɪm ˈtaɪ.mɪŋ/', 'Decide how long the jump lasts. On Thursday, space the frames so the hare slows near the top.']],
+    ['Geometry', ['/dʒiˈɑː.mə.tri/', 'You can already plot a parabola and find its highest point. That tells you where the hare will stop rising.']],
+    ['Gravity', ['/ˈɡræv.ə.t̬i/', 'Gravity changes the hare’s vertical velocity throughout the jump, even at the very top.']],
+    ['Optics', ['/ˈɑːp.tɪks/', 'A parabolic telescope mirror reflects light rays parallel to its axis toward a single point.']],
+    ['Pitch', ['/pɪtʃ/']],
+    ['Acoustics', ['/əˈkuː.stɪks/']],
+    ['Musical acoustics', ['/ˈmjuː.zɪ.kəl əˈkuː.stɪks/']],
+    ['Psychophysics', ['/ˌsaɪ.koʊˈfɪz.ɪks/']],
+    ['Phonetics', ['/foʊˈnet̬.ɪks/']],
+    ['Melodic contour', ['/məˈlɑː.dɪk ˈkɑːn.tʊr/']],
+    ['Mandarin tones', ['/ˈmæn.dɚ.ɪn toʊnz/']]
   ]);
   function describe(item) {
-    if (item === pitchNode) return story;
     const fields = item.parents.map(parent => parent.name);
-    if (item.kind === 2) return [item.name, fields.length > 1
+    if (item.kind === 2) return fields.length > 1
       ? 'One idea, used in ' + listing(fields.slice(0, 4)) + (fields.length > 4 ? ' and more.' : '.')
-      : 'Part of ' + fields[0] + ', in ' + item.parents[0].parents[0].name + '.'];
+      : 'Part of ' + fields[0] + ', in ' + item.parents[0].parents[0].name + '.';
     const inside = item.links.filter(other => other.kind > item.kind).length;
-    return [item.name, item.kind ? 'A field of ' + fields[0] + ' with ' + inside + ' concepts on this map.'
-      : inside + ' fields on this map. Pick one to go further in.'];
+    return item.kind ? 'A field of ' + fields[0] + ' with ' + inside + ' concepts on this map.'
+      : inside + ' fields on this map. Pick one to go further in.';
   }
 
   function pick(item, keepFocus) {
@@ -214,8 +229,8 @@
     picked = false;
     userZoom = 0;
     hover = null;
-    focus = pitchNode;
-    group = neighbours(pitchNode);
+    focus = curve;
+    group = neighbours(curve);
     writeLens();
     sync();
     return true;
@@ -223,8 +238,10 @@
   function sync() {
     const open = opening || picked;
     if (conceptTitle.textContent !== focus.name) {
-      [conceptTitle.textContent, conceptText.textContent] = describe(focus);
-      pronunciation.firstElementChild.textContent = phonetics.get(focus.name) || '';
+      const [ipa, example] = glossary.get(focus.name) || [];
+      conceptTitle.textContent = focus.name;
+      conceptText.textContent = example || describe(focus);
+      pronunciation.firstElementChild.textContent = ipa || '';
     }
     if (stage.classList.contains('open') !== open) {
       stage.classList.toggle('open', open);
@@ -396,7 +413,7 @@
         const reach = r * .62 * (camera.grow > .99 ? 1 : camera.grow);
         return { x: x + cos(angle) * reach * 1.04, y: y - r * .05 + sin(angle) * reach, item };
       });
-      const main = focus === pitchNode && !compact ? [1, 3, 5] : null;
+      const main = focus === curve && !compact ? [1, 3, 5] : null;
       for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
         if (!spots[i].item.links.includes(spots[j].item)) continue;
         const strong = !i && (!main || main.includes(j - 1));
@@ -406,7 +423,7 @@
       if (!still) spots.slice(1).forEach((spot, i) => {
         if (main && !main.includes(i)) return;
         const t = (time * .55 + i * .37) % 1.6;
-        const backwards = focus === pitchNode && group[i] !== related[1];
+        const backwards = focus === curve;
         if (t < 1) rect(mix(spot.x, spots[0].x, backwards ? 1 - t : t) - 1, mix(spot.y, spots[0].y, backwards ? 1 - t : t) - 1, 4, 4, 23);
       });
       const cubeSize = max(4, r / 16);
@@ -473,6 +490,11 @@
   }, { passive: true });
 
   /* Pointer, touch and keyboard. */
+  scene.querySelector('#trace').onclick = () => {
+    if (scene.getBoundingClientRect().top > 0) scene.scrollIntoView();
+    pick(curve);
+    concept.querySelector('.next').focus({ preventScroll: true });
+  };
   function locate(event) {
     const box = canvas.getBoundingClientRect();
     return { x: (event.clientX - box.left) / pixel, y: (event.clientY - box.top) / pixel };
@@ -534,7 +556,7 @@
       '-': () => { userZoom = clamp(userZoom - .15, -1, 1); },
       // Without a pointer, the way in is the concept of the example. Its connections are buttons.
       Enter: () => {
-        if (!opening && !picked) pick(pitchNode);
+        if (!opening && !picked) pick(curve);
         lens.querySelector('button').focus({ preventScroll: true });
       }
     }[event.key];
@@ -545,19 +567,20 @@
   });
   stage.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (lens.contains(document.activeElement)) canvas.focus({ preventScroll: true });
+    if (lens.contains(document.activeElement) || concept.contains(document.activeElement)) canvas.focus({ preventScroll: true });
     turn.yaw = turn.pitch = userZoom = 0;
     if (!release()) request();
   });
 
   function scroll() {
     const room = scene.offsetHeight - stage.offsetHeight;
-    const t = room > 20 ? clamp(-scene.getBoundingClientRect().top / room) : 0;
+    const top = scene.getBoundingClientRect().top;
+    const t = room > 20 ? clamp(-top / room) : 0;
     const next = t > .4;
     // With reduced motion the view switches once instead of travelling.
     dive = reduced.matches ? Number(next) : clamp((t - .06) / .5);
     if (next !== opening) { opening = next; sync(); }
-    if (picked && t === 0 && camera.scrolled) release();
+    if (picked && t === 0 && (camera.scrolled || top >= innerHeight)) release();
     camera.scrolled = t > 0;
   }
   addEventListener('scroll', scroll, { passive: true });

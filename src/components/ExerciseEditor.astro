@@ -1,0 +1,45 @@
+<dialog id="editor" aria-labelledby="editor-title">
+    <header>
+      <h2 id="editor-title">Edit an exercise</h2>
+      <button type="button" aria-label="Close exercise editor" class="close" id="close-editor">×</button>
+    </header>
+    <p id="editor-lesson"></p>
+    <form id="draft">
+      <label for="exercise">Practice question</label>
+      <select id="exercise"></select>
+      <label for="question">Question</label>
+      <textarea id="question" rows="3" maxlength="900" required></textarea>
+      <div id="data-table"></div>
+      <fieldset id="options"><legend>Mark the correct answer</legend></fieldset>
+      <label for="explanation">Explanation</label>
+      <textarea id="explanation" rows="4" maxlength="2200" required></textarea>
+      <button class="button primary" type="submit">Try your edit <span aria-hidden="true">→</span></button>
+    </form>
+    <section id="trial" hidden>
+      <div id="preview"></div>
+      <div role="status" id="result"></div>
+      <button id="back-to-edit" type="button" class="source">Keep editing</button>
+      <details id="changes">
+        <summary></summary>
+        <div id="comparison"></div>
+      </details>
+      <p class="note" id="draft-note" role="status"></p>
+      <div class="actions">
+        <button type="button" class="button primary" id="save-copy" hidden>Save to my copy</button>
+        <button type="button" class="button primary" id="copy-edit">Copy for agent</button>
+        <a id="download" class="button">Download JSON</a>
+      </div>
+      <details id="cli-review">
+        <summary>Prepare a pull request with the CLI</summary>
+        <p>Work on a branch of your fork. Put the download one folder above the checkout, then run these commands from its root.</p>
+        <pre id="apply-commands"></pre>
+        <button type="button" id="copy-apply" class="source">Copy edit commands</button>
+        <p>Review and commit the change. Preview the push and the pull request locally.</p>
+        <pre id="pr-commands"></pre>
+        <button type="button" id="copy-pr" class="source">Copy preview commands</button>
+        <p>Check the destination and describe how you tested your edit. When ready, replace <code>--dry-run</code> with <code>--confirm</code> on each command in order. Git pushes the branch and GitHub CLI opens the pull request.</p>
+      </details>
+      <p class="status" role="status"></p>
+      <textarea aria-label="Exercise prompt" readonly rows="6" hidden></textarea>
+    </section>
+  </dialog>

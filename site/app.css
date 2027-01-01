@@ -1,0 +1,92 @@
+#app {
+  width: min(100% - 2.5rem, 34rem);
+  margin: clamp(1.7rem, 4.5svh, 3rem) auto 5rem;
+  overflow-wrap: anywhere;
+}
+#app img { image-rendering: pixelated }
+.mark, .plan img { margin-inline: auto }
+#app h1, .plan h2, .confirm h2 {
+  font: var(--lp-weight-normal) clamp(3.55rem, 12vw, 4.7rem)/.97 var(--lp-display);
+  margin: .6rem 0 1.25rem;
+  text-wrap: balance;
+}
+#app .course-title { font-size: clamp(2.85rem, 9.5vw, 4rem); margin: .3rem 0 .8rem }
+#app p, #app small { margin: 0; color: var(--lp-muted); text-wrap: pretty; font-size: .94rem }
+#app .lead { font-size: 1rem }
+#app .bar, #app .bar a, #app .text-link, #app .back {
+  display: flex;
+  align-items: center;
+  font-weight: var(--lp-weight-semibold);
+  font-size: .94rem;
+  min-height: 44px;
+}
+#app .bar { margin-top: 2rem; justify-content: space-between }
+.bar h2 { font: inherit; margin: 0 }
+#app .back, #app .text-link { width: fit-content; margin: 1.7rem auto .3rem }
+#app .back { margin: -.9rem auto .5rem; color: var(--lp-muted) }
+#app:has(.back) { margin-top: 1.45rem }
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 1.15rem;
+  border-top: 1px solid var(--lp-line);
+  padding: 1.25rem .25rem;
+  min-height: 4.25rem;
+  text-wrap: pretty;
+}
+.row:last-of-type, .row:has(+ .text-link) { border-bottom: 1px solid var(--lp-line) }
+.row small { display: block; margin-top: .13rem }
+.row strong, .import-form label { font-weight: var(--lp-weight-bold); letter-spacing: -.015em; font-size: 1.06rem }
+.row > span:last-child { font-size: 1.18rem }
+.number { font-variant-numeric: tabular-nums; color: var(--lp-muted) }
+.row.lesson { padding-block: 1rem }
+.row.lesson small { text-align: right }
+.row.lesson strong { font-size: 1rem; font-weight: var(--lp-weight-semibold) }
+.plan { margin: 2.2rem auto 3rem; max-width: 28rem }
+.plan h2, .confirm h2 { font-size: clamp(2.1rem, 6vw, 2.8rem); margin: .5rem 0 .8rem }
+#app .phase { font-weight: var(--lp-weight-semibold); margin-top: .6rem }
+#app .hint { margin: auto; font-size: .88rem; max-width: 22rem }
+#app .button { width: fit-content; margin: 1.4rem auto 0 }
+#app .problem { color: var(--lp-error); margin: 1rem auto; max-width: 26rem }
+.import-form { margin: 2.3rem auto; text-align: left; width: min(100%, 28rem) }
+.import-form label { display: block; margin-bottom: .6rem }
+.import-form form { margin-bottom: 1.8rem }
+.repo-input { display: flex; gap: .6rem }
+#app .repo-input .button { flex: none; margin: 0; white-space: nowrap }
+.import-form input { width: 100%; min-width: 0; font: inherit; color: inherit; min-height: 44px }
+#repository { border: 1px solid var(--lp-control); border-radius: 6px; padding: .5rem .7rem }
+#upload::file-selector-button { background: white; color: var(--lp-ink); padding: .55rem .85rem; border: 1px solid var(--lp-control); font: inherit; min-height: 44px; margin-right: .9rem; border-radius: 6px; cursor: pointer }
+#app .import-form p { font-size: .9rem; margin-top: .45rem }
+#app .revision { margin: 0 auto 2rem }
+.revision a { text-decoration: underline; text-underline-offset: .21em }
+.confirm { margin: 1.8rem auto }
+.confirm ol { text-align: left; line-height: 1.8; margin: 1rem auto; width: fit-content }
+@media (max-width: 520px) {
+  #app { width: calc(100% - 2rem) }
+  .row { padding: 1rem 0; column-gap: .8rem }
+  .row img { width: 33px }
+  .row.lesson { grid-template-columns: auto 1fr; row-gap: 0 }
+  .row.lesson small { grid-column: 2; text-align: left }
+  #app .bar { margin-top: 1.5rem }
+  #app .back { margin-top: -.5rem }
+  .plan { margin: 1.6rem auto 2rem }
+}
+@media (hover: hover) {
+  .row:hover strong, #app .text-link:hover, #app .back:hover, #app .bar a:hover { text-decoration: underline; text-underline-offset: .25em }
+  #app .primary:hover { background: #333 }
+}
+.row.remote { grid-template-columns: 1fr auto }
+.changes { text-align: left; margin: 2rem auto }
+.change { border-top: 1px solid var(--lp-line); padding-block: .7rem }
+.change summary { display: list-item; padding-block: .65rem; font-weight: var(--lp-weight-bold) }
+.change h3 { margin: 1.4rem 0 .3rem; font: 400 2rem/1 var(--lp-display) }
+#app .exercise p { margin: .6rem 0; color: var(--lp-ink); line-height: 1.55; font-size: 1rem }
+.exercise button { display: block; width: 100%; padding: .6rem 1rem; text-align: left; margin-top: .5rem; border: 1px solid var(--lp-control); min-height: 44px }
+.exercise button[aria-pressed=true] { border-color: var(--lp-ink); background: var(--lp-ink); color: var(--lp-paper) }
+.exercise details { margin-top: .55rem }
+.exercise summary { color: var(--lp-muted); font-weight: var(--lp-weight-medium) }
+.table { overflow-x: auto }
+.table table { border-collapse: collapse }
+.table :is(th,td) { text-align: left; padding: .5rem; border: 1px solid var(--lp-line) }

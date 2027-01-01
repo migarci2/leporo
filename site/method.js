@@ -102,14 +102,15 @@
   const lever = $('#print-plan'), ticket = $('#ticket'), screen = lever.querySelector('span');
   const [learn, studyTime, review, reviewTime, , examTime] = ticket.querySelectorAll('dd');
   const reason = ticket.querySelector('p');
+  const [curve, fall, jump, keys, timing] = JUMP_PATH;
   const plans = [
-    ['Monday', learn.textContent, 15, review.textContent, reason.textContent],
-    ['Tuesday', 'Tone pairs', 10, 'Mandarin tones', 'You recognised single tones yesterday. Now listen for two in a row.'],
-    ['Wednesday', 'Neutral tone', 15, 'Pitch contours', 'Tone pairs can wait until Thursday. Listen for an unstressed syllable.'],
-    ['Thursday', 'Tone changes', 10, 'Tone pairs', 'Listen for a tone that changes when another tone follows it.'],
-    ['Friday', 'No new topic', 0, 'Tone changes', 'A short warm-up, then a listening exam with a new voice.']
+    ['Monday', fall, 15, curve, reason.textContent],
+    ['Tuesday', jump, 10, fall, 'Launch the hare up and forward. Gravity bends its path.'],
+    ['Wednesday', keys, 15, curve, 'Mark the takeoff, peak and landing on the curve.'],
+    ['Thursday', timing, 10, jump, 'The hare rises less between frames as it nears the peak.'],
+    ['Friday', 'No new topic', 0, timing, 'Warm up, then animate a jump across a wider gap in the exam.']
   ];
-  const retry = ['Wednesday', 'Neutral tone', 10, 'Tone pairs', 'Tone pairs were hard yesterday. Try them again after one night.'];
+  const retry = ['Wednesday', keys, 10, jump, 'Sketch the arc again before placing the three keyframes.'];
 
   function showPlan() {
     const [name, topic, minutes, due, why] = day === 2 && missed ? retry : plans[day];
@@ -188,10 +189,15 @@
     };
   })();
 
-  /* Skills on the way to tone pairs. */
+  /* The three stops on the path from the graph. */
   (() => {
     const canvas = $('.route canvas'), context = canvas.getContext('2d');
     const hare = new Hare({ y: 33, scale: 1.6 });
+    for (const name of [curve, fall, jump]) {
+      const stop = document.createElement('li');
+      stop.textContent = name;
+      $('.route ol').append(stop);
+    }
     live(canvas, (now, ms) => {
       const [w, h] = fit(canvas, 2, 2);
       const x = w / 2;
@@ -208,34 +214,43 @@
     });
   })();
 
-  /* One rising contour, first in notes, then in speech. */
+  /* The graph and the sprite trace the same leap, frame by frame. */
   (() => {
-    const canvas = $('.sound canvas'), context = canvas.getContext('2d');
-    live(canvas, now => {
-      const [w, h] = fit(canvas, 2);
+    const canvas = $('.jump canvas'), context = canvas.getContext('2d');
+    const hare = new Hare({ hops: 0 });
+    let width, rest = 450;
+    live(canvas, (now, ms) => {
+      const [w, h] = fit(canvas, 2, 2);
       context.clearRect(0, 0, w, h);
-      const half = w / 2;
-      for (let y = 16; y <= 44; y += 7) line(context, 3, y, half - 12, y, '#ccc');
-      for (let i = 0; i < 4; i++) {
-        const x = 8 + (half - 28) * i / 3, y = 44 - i * 7;
-        square(context, x, y, 5);
-        line(context, x + 1, y - 14, x + 1, y, INK, 2);
+      const half = round(w / 2), left = half + 17, right = w - 14, ground = h - 6, height = ground - 20;
+      if (reduced.matches) {
+        Object.assign(hare, { x: (left + right) / 2, y: ground - height, pose: 'run2', arc: null });
+        width = 0;
+      } else {
+        if (width !== w) {
+          width = w;
+          Object.assign(hare, { x: left, y: ground, flip: false, arc: null });
+        }
+        if (!hare.running && (rest -= ms) <= 0) {
+          hare.leap(hare.x === left ? right : left, ground, height, 1080);
+          rest = 950;
+        }
+        hare.step(ms);
       }
+      line(context, 6, 9, 6, ground + 3, '#aaa');
+      line(context, 3, ground, half - 13, ground, '#aaa');
       line(context, half - 5, 29, half + 4, 29, INK, 2);
       for (const side of [-1, 1]) line(context, half, 29 + side * 4, half + 4, 29, INK, 2);
-      for (let i = 0; i < half - 20; i++) {
-        const t = i / (half - 20), x = half + 12 + i, y = 44 - 24 * t * t;
-        const wave = sin(PI * t) * (4 + 8 * abs(sin(19 * t + 21 * t * t)));
-        line(context, x, y - wave, x, y + wave, '#ddd');
-        square(context, x, y, 2);
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48, y = ground - height * 4 * t * (1 - t);
+        square(context, 6 + (half - 23) * t, y, 2, '#999');
+        if (i % 4 === 0) square(context, left + (right - left) * t, y, 2, '#bbb');
       }
-      if (!reduced.matches) {
-        const t = now / 2900 % 1;
-        if (t < .5) {
-          const i = floor(t * 8);
-          square(context, 8 + (half - 28) * i / 3, 44 - i * 7, 9);
-        } else square(context, half + 12 + (half - 20) * (2 * t - 1), 44 - 24 * (2 * t - 1) ** 2, 6);
-      }
+      const x = 6 + (half - 23) * (hare.x - left) / (right - left);
+      line(context, x, ground, x, hare.y, '#aaa', 1, 3);
+      square(context, x, hare.y, 6);
+      for (const end of [left, right]) line(context, end - 9, ground, end + 8, ground, INK, 2);
+      hare.draw(context);
     });
   })();
 
@@ -266,7 +281,7 @@
       select(results, Number(missed));
       const due = missed ? 2 : 3;
       days.forEach((label, i) => label.classList.toggle('due', i === due));
-      feedback.textContent = missed ? 'Tone pairs come back tomorrow. Wednesday’s ticket now gives you ten minutes to review them.' : success;
+      feedback.textContent = missed ? 'Jump arcs come back tomorrow. The harness moves five minutes from keyframes to review on Wednesday’s ticket.' : success;
       if (day === 2) showPlan();
       if (width) hare.go(width * (due + .5) / days.length);
       request();

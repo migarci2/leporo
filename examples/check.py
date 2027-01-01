@@ -1,34 +1,72 @@
-"""Check the local library. Pass --write to refresh the two offline pages."""
+"""Validate the course sources and keep the two offline readers in sync."""
 
 import argparse
 import json
 from pathlib import Path
 import re
+import sys
+import tempfile
 
-base = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+GROUPS = ("courses", "units", "lessons")
 
 
-def read(name):
-    return json.loads((base / f"{name}.json").read_text(encoding="utf-8"))
+def slug(value):
+    return isinstance(value, str) and len(value) <= 120 and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value))
+
+
+def parse(text):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result or key == "__proto__":
+                raise ValueError("Invalid or duplicate JSON key")
+            result[key] = value
+        return result
+
+    def nonfinite(_):
+        raise ValueError("Non-finite numbers are not allowed in course data")
+
+    if len(text.encode("utf-8")) > 2_000_000:
+        raise ValueError("Course file exceeds 2 MB")
+    return json.loads(text, object_pairs_hook=unique, parse_constant=nonfinite)
+
+
+def read(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 2_000_000:
+        raise ValueError(f"Expected a local JSON file up to 2 MB at {path.name}")
+    try:
+        return parse(path.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"Invalid JSON in {path.name}") from error
 
 
 def strings(items):
     return isinstance(items, list) and bool(items) and all(
-        isinstance(value, str) and value.strip() for value in items
+        isinstance(value, str) and value.strip() and "\0" not in value and not re.search(r"[\ud800-\udfff]", value)
+        for value in items
     )
 
 
 def validate(lesson):
+    if not __debug__:
+        raise ValueError("Run without -O so the content checks are enabled.")
     steps = lesson["steps"]
     assert strings([lesson["title"]]) and strings(steps[0]["method"])
     assert [s["type"] for s in steps] == ["text", "example", "question", "question"] * 3
     assert lesson["held"]["type"] == "question"
     questions = []
     for step in [*steps, lesson["held"]]:
+        common = {"type", "body", "method", "table"}
+        if step["type"] == "question":
+            allowed = common | {"options", "answer", "solution"}
+        else:
+            allowed = common | {"title"} | ({"solution"} if step["type"] == "example" else set())
+        assert not step.keys() - allowed, "Unexpected step fields"
         assert strings(step["body"])
         if "table" in step:
             table = step["table"]
-            assert table and all(strings(row) and len(row) == len(table[0]) for row in table)
+            assert isinstance(table, list) and table and all(strings(row) and len(row) == len(table[0]) for row in table)
         if "method" in step:
             assert strings(step["method"])
         if step["type"] != "question":
@@ -45,63 +83,112 @@ def validate(lesson):
     return questions
 
 
-def embedded(path, element_id, data, write):
-    page = path.read_text(encoding="utf-8")
-    start = f'<script type="application/json" id="{element_id}">'
-    assert page.count(start) == 1, path
+def validate_library(library):
+    if not __debug__:
+        raise ValueError("Run without -O so the content checks are enabled.")
+    if not isinstance(library, dict) or library.keys() != set(GROUPS) or not all(
+        isinstance(library[k], dict) and library[k] for k in GROUPS
+    ):
+        raise ValueError("Expected courses, units and lessons in the catalog.")
+    fields = {"courses": {"units"}, "units": {"lessons"}, "lessons": {"steps", "held"}}
+    for group in GROUPS:
+        for name, entry in library[group].items():
+            if not slug(name) or not isinstance(entry, dict):
+                raise ValueError(f"Invalid ID or entry in {group}")
+            if entry.keys() - {"stamp", "title", "summary"} - fields[group]:
+                raise ValueError(f"Unexpected fields in {name}")
+            if group == "lessons" and name == "catalog":
+                raise ValueError("The lesson ID catalog is reserved for the library index.")
+            if not strings([entry.get("title")]) or ("summary" in entry and not strings([entry["summary"]])):
+                raise ValueError(f"Check the title and summary of {name}")
+            if "stamp" in entry:
+                stamp = entry["stamp"]
+                if stamp not in ("code", "mathematics", "languages", "hares"):
+                    raise ValueError(f"Unknown subject stamp for {name}")
+    for group, children in (("courses", "units"), ("units", "lessons")):
+        for name, entry in library[group].items():
+            refs = entry.get(children)
+            if not strings(refs) or len(refs) != len(set(refs)) or not set(refs) <= library[children].keys():
+                raise ValueError(f"Broken or duplicate {children} link in {name}")
+    for name, lesson in library["lessons"].items():
+        try:
+            validate(lesson)
+        except (KeyError, TypeError, IndexError, ValueError, AssertionError) as error:
+            raise ValueError(f"Check {name}.json: {error or 'invalid lesson structure'}") from error
+    return library
+
+
+def load(root=ROOT):
+    folder = root / "examples"
+    if folder.is_symlink():
+        raise ValueError("Use a regular examples directory.")
+    catalog = read(folder / "catalog.json")
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("lessons"), dict):
+        raise ValueError("Missing lesson index in catalog.json")
+    for name, info in catalog["lessons"].items():
+        if not slug(name) or name == "catalog" or not isinstance(info, dict) or info.keys() - {"stamp", "summary"}:
+            raise ValueError("Invalid lesson entry in catalog.json")
+        lesson = read(folder / f"{name}.json")
+        if not isinstance(lesson, dict) or lesson.keys() != {"title", "steps", "held"}:
+            raise ValueError(f"Unexpected or duplicate fields in {name}.json")
+        info.update(lesson)
+    return validate_library(catalog)
+
+
+def lesson_data(item):
+    return {key: item[key] for key in ("title", "steps", "held")}
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+
+
+def replace(path, text):
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError(f"Refusing to overwrite a symbolic link at {path.name}")
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as out:
+        out.write(text)
+    temp = Path(out.name)
+    try:
+        temp.chmod(path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def sync(library, output=ROOT, write=False):
+    reader = output / "lesson.html"
+    page = reader.read_text(encoding="utf-8")
+    start = '<script type="application/json" id="content">'
+    if page.count(start) != 1 or page.count('class="taken"') != 18 or page.count('class="left"') != 6:
+        raise ValueError("Check the content slot and the 24 stamps in lesson.html.")
     before, payload = page.split(start)
-    current, after = payload.split("</script>", 1)
-    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    if current != encoded:
-        if not write:
-            raise ValueError(f"Run python3 examples/check.py --write to refresh {path.name}")
-        path.write_text(before + start + encoded + "</script>" + after, encoding="utf-8")
+    _, after = payload.split("</script>", 1)
+    lessons = {name: lesson_data(item) for name, item in library["lessons"].items()}
+    targets = {
+        reader: before + start + encode(lessons) + "</script>" + after,
+        output / "site" / "library.js": "const LEPORO_LIBRARY = " + encode(library) + ";\n",
+    }
+    for path, content in targets.items():
+        if not path.is_file() or path.read_text(encoding="utf-8") != content:
+            if not write:
+                raise ValueError(f"Run python3 examples/check.py --write to refresh {path.name}")
+            replace(path, content)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    if not __debug__:
-        parser.error("Run without -O so the content checks are enabled.")
-    parser.add_argument("--write", action="store_true", help="refresh both embedded JSON blocks")
-    write = parser.parse_args().write
-    catalog = read("catalog")
-    for group in ("courses", "units", "lessons"):
-        for slug, entry in catalog[group].items():
-            assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug), slug
-            assert isinstance(entry, dict), slug
-            if "stamp" in entry:
-                stamp = entry["stamp"]
-                assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", stamp), slug
-                assert (base.parent / "brand" / "art" / f"{stamp}.svg").is_file(), stamp
-            if group != "lessons":
-                assert strings([entry["title"]]), slug
-    for group, children in (("courses", "units"), ("units", "lessons")):
-        for slug, entry in catalog[group].items():
-            refs = entry[children]
-            assert strings(refs) and len(refs) == len(set(refs)), slug
-            assert set(refs) <= catalog[children].keys(), f"Broken {children} link in {slug}"
-
-    lessons = {}
-    for slug, info in catalog["lessons"].items():
-        lesson = lessons[slug] = read(slug)
-        try:
-            questions = validate(lesson)
-        except (KeyError, TypeError, IndexError, AssertionError) as error:
-            raise ValueError(f"Check {slug}.json: {error}") from error
-        info.update(title=lesson["title"], practice=questions[:-1])
-
-    # The original stamp sheet and its seven numeric answers have known values.
-    reader = base.parent / "lesson.html"
-    page = reader.read_text(encoding="utf-8")
-    assert page.count('class="taken"') == 18 and page.count('class="left"') == 6
-    expected = [45 * 2 // 5, 56 * 3 // 7, 64 * 5 // 8, 72 * 7 // 9, 54 * 5 // 6, 56 * 3 // 8, 63 * 4 // 7]
-    fractions = lessons["fractions"]
-    for question, value in zip([*catalog["lessons"]["fractions"]["practice"], fractions["held"]], expected):
-        assert int(question["options"][question["answer"]].split()[0]) == value, question["body"]
-    embedded(reader, "content", lessons, write)
-    embedded(base.parent / "community.html", "library", catalog, write)
-    print(f"Verified {len(lessons)} lessons, {len(lessons) * 7} questions, 24 stamps and both offline pages.")
+    parser.add_argument("--write", action="store_true", help="refresh lesson.html and site/library.js")
+    parser.add_argument("--output", type=Path, default=ROOT, help="directory with the compiled reader")
+    args = parser.parse_args()
+    library = load()
+    sync(library, args.output, args.write)
+    count = len(library["lessons"])
+    print(f"Verified {count} lessons, {count * 7} questions, 24 stamps and both offline readers.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))

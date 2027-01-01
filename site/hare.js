@@ -285,6 +285,7 @@ const Hare = (() => {
 /* The hare on the cover runs in, sits on the mark and keeps an eye on the pointer. */
 (() => {
   const button = document.querySelector('#hare');
+  if (!button) return;
   const canvas = button.querySelector('canvas');
   const context = canvas.getContext('2d');
   const cover = document.querySelector('#home');
@@ -360,6 +361,7 @@ const Hare = (() => {
 /* Three more hares live on the ground line. Below it, the page opens into the harness, and one of them leads the way. */
 (() => {
   const ground = document.querySelector('.ground');
+  if (!ground) return;
   const canvas = ground.querySelector('canvas');
   const context = canvas.getContext('2d');
   const { abs, max, min, random, round } = Math;

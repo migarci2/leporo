@@ -1,0 +1,6 @@
+---
+interface Props { id: string; name: string; pronunciation: string }
+const { id, name, pronunciation } = Astro.props;
+---
+<h2 id={id}>{name}</h2>
+<div class="pronunciation" lang="en-US">{pronunciation}</div>

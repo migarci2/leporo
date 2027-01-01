@@ -1,0 +1,123 @@
+---
+import Site from '../layouts/Site.astro';
+import Navigation from '../components/Navigation.astro';
+import JumpFigure from '../components/JumpFigure.astro';
+---
+<Site
+  title="Manifesto · Leporo"
+  description="Why we’re building Leporo. A course can end years before the day you need what you learned."
+  style="manifesto"
+  scripts={['hare', 'manifesto']}
+>
+  <Navigation page="manifesto" />
+  <main>
+    <header>
+      <p class="label">Manifesto</p>
+      <h1>You’ve seen this<br>curve before.</h1>
+      <p class="lede">You last drew a parabola in school. Years later, you’re animating a hare. Something about its jump looks wrong, and you reach for a pencil.</p>
+      <JumpFigure />
+    </header>
+
+    <div class="reading">
+      <nav aria-label="Manifesto sections">
+        <details id="contents">
+          <summary>In this manifesto</summary>
+          <ol>
+            <li><a href="#jump">The jump</a></li>
+            <li><a href="#connections">Connections</a></li>
+            <li><a href="#tomorrow">Tomorrow’s plan</a></li>
+            <li><a href="#evidence">Evidence</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#contributors">Contributors</a></li>
+            <li><a href="#ownership">Ownership</a></li>
+            <li><a href="#ambition">The ambition</a></li>
+          </ol>
+        </details>
+      </nav>
+
+      <article>
+        <section id="jump" aria-labelledby="jump-title">
+          <h2 id="jump-title">What stays with you?</h2>
+          <p id="jump-explanation">The squares mark equally spaced moments in the jump. Join the takeoff, the peak and the landing with straight lines and the hare seems to hit a ceiling. With gravity, each step up gets smaller as the hare nears the top.</p>
+          <p>Somewhere between the classroom and the drawing board, a curve you once had to memorise became a way to see what was wrong.</p>
+          <p>We’re building <strong>Leporo</strong> because we want that earlier work to count. When you take up animation, you should be able to bring your geometry with you. When you take up something else in ten years, you should be able to bring both.</p>
+        </section>
+
+        <section id="connections" aria-labelledby="connections-title">
+          <h2 id="connections-title">What joins two subjects?</h2>
+          <p>A cook needs three quarters of a batch. A programmer needs the first three quarters of a list. For twelve items, both have to find nine. Then the programmer has another decision to make. Which index stops the slice?</p>
+          <p>We want a <strong>knowledge graph</strong> that can hold any subject. Much of its value lies in saying exactly what each connection means.</p>
+          <dl>
+            <div><dt>Prerequisite</dt><dd>To find three quarters, first work out how to split a whole into four equal parts.</dd></div>
+            <div><dt>Transfer</dt><dd>Use what you know about quarters to decide how many items the program should keep.</dd></div>
+          </dl>
+          <p>If you got nine, the next example can focus on how Python counts positions. The slice stops just before index 9. The last item you keep has index 8.</p>
+        </section>
+
+        <section id="tomorrow" aria-labelledby="tomorrow-title">
+          <h2 id="tomorrow-title">What should I do tomorrow?</h2>
+          <p>You have twenty minutes before the train arrives. Your animation is due on Friday. Yesterday you could sketch the jump with the example open. This morning the page is blank.</p>
+          <p>We call the part of Leporo that plans your practice the <strong>learning harness</strong>. It should use your goal, the graph and your past attempts to decide what fits in those twenty minutes.</p>
+          <p>Today, try drawing the arc from memory before you learn to place the keyframes. If you can draw it unaided, the next review can wait a little longer. On Friday, a short exam asks you to animate a different jump.</p>
+          <p>You deserve to know why something is on the plan. You also deserve a way to say the plan is wrong. Perhaps you spent last night drawing a dozen jumps on paper.</p>
+        </section>
+
+        <section id="evidence" aria-labelledby="evidence-title">
+          <h2 id="evidence-title">What would convince you?</h2>
+          <p>You can follow an explanation while it’s in front of you. Later, with the example out of sight, you can ask a more interesting question. What happens when the problem changes?</p>
+          <aside>
+            <p>The gap is now twice as wide. The hare has to reach the same height and land at the same time. What would you change?</p>
+            <details>
+              <summary>See the reasoning</summary>
+              <p>Double the horizontal speed. In each frame the hare moves twice as far across. Keep every vertical position the same and it reaches the same peak, then lands on the same frame.</p>
+            </details>
+          </aside>
+          <p>A useful record would tell you whether you could change the horizontal motion independently of the vertical motion, how much help you needed and when you last tried.</p>
+        </section>
+
+        <p class="signal">A course can end years before the day you need what you learned.</p>
+
+        <section id="agents" aria-labelledby="agents-title">
+          <h2 id="agents-title">What work belongs to an agent?</h2>
+          <p>We’d happily ask an agent to search our notes for the first time we saw a parabola. We’d ask it to compare two explanations, find an unstated assumption, or draft a problem with a wider gap.</p>
+          <p>What we ask next depends on the purpose of the evening. If we’re making a film, we might ask the agent to animate the scene. If we’re learning animation, we want it to leave us the pencil.</p>
+          <aside>
+            <p>An agent finds a correct solution in your notes. Should the harness skip tomorrow’s review?</p>
+            <details>
+              <summary>How we’d decide</summary>
+              <p>First ask where the solution came from. A copied example and an attempt you made unaided can look identical on the page. If the history is unclear, offer a short check and let you decide.</p>
+            </details>
+          </aside>
+        </section>
+
+        <section id="contributors" aria-labelledby="contributors-title">
+          <h2 id="contributors-title">Who gets to improve a lesson?</h2>
+          <p>Sometimes the person best placed to fix an explanation is the one who got stuck on it yesterday. They remember the exact line where the author took a step for granted.</p>
+          <p>We want that reader to be able to change one exercise, try it and ask for review. Someone else should be able to read the revised lesson as a learner would, solve the problem and question the change.</p>
+          <p>Git records the versions. A contributor can push a branch to GitHub over SSH and open a pull request. Leporo’s job is to make the <strong>teaching itself</strong> visible throughout that process.</p>
+        </section>
+
+        <section id="ownership" aria-labelledby="ownership-title">
+          <h2 id="ownership-title">Who keeps the first attempt?</h2>
+          <p>You do. Publish the better exercise if you want to. The three wrong answers that led you to write it can stay private.</p>
+          <p>A course should fit in a folder you can copy, change and study offline. Your history belongs in a separate place under your control. You should be able to share a course without sending along your answers, private notes or recordings.</p>
+          <p>That’s why we start <strong>on your computer</strong>. A tool you use for years should leave you free to take your work somewhere else.</p>
+        </section>
+
+        <section id="ambition" aria-labelledby="ambition-title">
+          <h2 id="ambition-title">How far could this go?</h2>
+          <p>One day you might follow a question about a song into acoustics. Another day, a place name in an old letter might send you looking for a map. You get to decide how far to follow either question.</p>
+          <p>We want the work you put in along the way to be there when a new question brings you back.</p>
+          <p>There’s a small piece of that idea you can try today. Start the shared unit on fractions in <a href="community.html#courses/kitchen-spanish">Cooking in Spanish</a>. Then open <a href="community.html#courses/python-lists">Working with lists in Python</a> in the same browser. You can pick up where you left off.</p>
+          <p>Our <a href="index.html#harness">walkthrough of the jump</a> shows how a planner could use that history. It runs on a sample week. Learning to make good decisions across years and subjects is the work ahead.</p>
+        </section>
+      </article>
+    </div>
+    <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+  </main>
+  <footer>
+    <a href="#top">Back to top ↑</a>
+    <a href="index.html#method">How it works</a>
+    <a href="app.html">Open app</a>
+  </footer>
+</Site>

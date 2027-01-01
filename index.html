@@ -1,12 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leporo — Keep what you learn.</title>
-  <meta name="description" content="An open-source learning app that runs on your computer. Explore a sample study week with the learning harness or set up Leporo with your coding agent.">
+  <meta name="description" content="Learn anything with an open-source study planner on your computer. Clone a course, practice and share your improvements.">
   <meta property="og:title" content="Leporo — Keep what you learn.">
-  <meta property="og:description" content="Open lessons for any subject, on your own computer.">
+  <meta property="og:description" content="Learn anything with an open-source study planner on your computer. Clone a course, practice and share your improvements.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://migarci2.github.io/leporo/brand/share.png">
   <meta property="og:image:alt" content="Leporo’s pixel hare sits above the word leporo.">
@@ -16,31 +16,24 @@
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
   <link rel="stylesheet" href="site/method.css">
-  <script defer src="site/setup.js"></script>
-  <script defer src="site/hare.js"></script>
-  <script defer src="site/knowledge.js"></script>
-  <script defer src="site/atlas.js"></script>
-  <script defer src="site/method.js"></script>
-  <script defer src="site/burrow.js"></script>
+  <script defer src="site/setup.js"></script><script defer src="site/hare.js"></script><script defer src="site/knowledge.js"></script><script defer src="site/atlas.js"></script><script defer src="site/method.js"></script><script defer src="site/burrow.js"></script>
 </head>
-<body>
+<body id="top">
   <header id="home" class="intro-screen">
-    <nav class="navigation" aria-label="Main">
-      <a href="#method">How it works</a>
-      <a href="community.html">Community</a>
-      <a href="lesson.html?lesson=projection&amp;from=home">Try a lesson <span aria-hidden="true">→</span></a>
-    </nav>
+    <nav id="main-nav" class="navigation" aria-label="Main">
+  <a href="#method">How it works</a><a href="community.html">Community</a><a href="manifesto.html">Manifesto</a><a href="app.html">Open app<span aria-hidden="true">→</span></a>
+</nav>
     <div class="cover">
       <button id="hare" type="button" aria-label="Replay the running hare" title="Run again" disabled>
         <img src="brand/hare.svg" width="128" height="128" alt="">
         <canvas aria-hidden="true"></canvas>
       </button>
       <h1><img src="brand/wordmark.svg" width="216" height="60" alt="Leporo"></h1>
-      <p class="intro">A local, open-source app for learning anything.</p>
+      <p class="intro">A <b>local</b>, <b>open-source</b> app for learning <strong>anything</strong>.</p>
       <div class="actions">
         <button id="setup" class="button" disabled type="button" title="Copy setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent">
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"/></svg>
-          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"/></svg>
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="1.5"></rect><path d="M12 4v-.5A1.5 1.5 0 0 0 10.5 2h-7A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H4"></path></svg>
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 4.5 4.5 8.5-9"></path></svg>
           <span>Set up with your agent</span>
         </button>
         <a class="button" href="https://github.com/migarci2/leporo"><img src="site/mark-github.svg" width="18" height="18" alt="">GitHub</a>
@@ -54,7 +47,7 @@
         <details id="agent">
           <summary><span>View prompt</span><span>Hide prompt</span></summary>
           <div class="prompt-panel">
-            <textarea id="prompt" aria-label="Setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run python3 examples/check.py. Open community.html in my browser or give me its absolute path. Show me how to start a course, open lesson.html and resume my progress. No installs, server, API keys or admin rights are needed.</textarea>
+            <textarea id="prompt" aria-label="Setup prompt for Antigravity, Codex, Cursor, OpenCode, Claude Code or any coding agent" rows="8" readonly spellcheck="false">Set up Leporo locally from https://github.com/migarci2/leporo. Reuse an existing checkout or clone into a new folder. Preserve local changes. Read README.md and AGENTS.md. If Python 3 is available, run ./leporo check and start ./leporo serve on loopback. Otherwise open app.html directly or give me its absolute path. Show me how to clone a course from community.html and resume it in lesson.html. Never publish changes or upload progress. No account, API key or admin rights are needed to study.</textarea>
           </div>
         </details>
       </div>
@@ -65,125 +58,129 @@
   </header>
   <main>
     <div id="method" class="method">
-      <nav class="trail" aria-label="How it works">
-        <canvas aria-hidden="true"></canvas>
-        <a href="#harness">Harness</a>
-        <a href="#graph">Graph</a>
-        <a href="#focus">Focus</a>
-        <a href="#reuse">Reuse</a>
-        <a href="#review">Review</a>
-      </nav>
+  <nav class="trail" aria-label="How it works">
+    <canvas aria-hidden="true"></canvas>
+    <a href="#harness">Harness</a>
+    <a href="#graph">Graph</a>
+    <a href="#focus">Focus</a>
+    <a href="#reuse">Reuse</a>
+    <a href="#review">Review</a>
+  </nav>
 
-      <div class="journey">
-        <section id="harness" aria-labelledby="harness-title">
-          <div class="explanation">
-            <h2 id="harness-title">Learning harness</h2>
-            <div class="pronunciation" lang="en-US">/ˈlɝː.nɪŋ ˈhɑːr.nəs/</div>
-            <p class="lede">The harness is Leporo’s study planner. It uses your goal and past answers to decide what to learn, what to review and when to take an exam.</p>
-          </div>
-          <div class="machine">
-            <button type="button" id="print-plan" aria-controls="ticket" disabled>
-              <canvas width="100" height="23" aria-hidden="true"></canvas>
-              <img src="site/printer.svg" width="400" height="116" alt="">
-              <span>Print Tuesday</span>
-            </button>
-            <div class="paper">
-              <div id="ticket" role="status" aria-atomic="true">
-                <div class="heading"><b>Monday</b><span>20 min</span></div>
-                <dl>
-                  <div><dt>Learn</dt><dd>Mandarin tones</dd><dd>15 min</dd></div>
-                  <div><dt>Review</dt><dd>Pitch contours</dd><dd>5 min</dd></div>
-                  <div><dt>Exam</dt><dd>Listening</dd><dd>Fri 10:00</dd></div>
-                </dl>
-                <p>You hear pitch changes in music. Now listen for them in speech.</p>
-              </div>
-            </div>
-            <p class="status">Sample week · Tap the lever to print a plan.</p>
-          </div>
-          <canvas class="burrow" aria-hidden="true"></canvas>
-        </section>
-
-        <section id="graph" class="scene" aria-labelledby="graph-title">
-          <div class="stage">
-            <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open pitch and its connections, and Escape to return."></canvas>
-            <div class="names" aria-hidden="true"></div>
-            <div class="captions">
-              <div>
-                <h2 id="graph-title">Knowledge graph</h2>
-                <div class="pronunciation" lang="en-US">/ˈnɑː.lɪdʒ ɡræf/</div>
-                <p class="lede">Each dot is an idea. Links show where it’s used. Explore 1,309 concepts across 18 subjects. Drag to turn or pick a point.</p>
-              </div>
-              <div id="concept" aria-live="polite">
-                <h3 id="concept-title">Pitch</h3>
-                <div class="pronunciation" lang="en-US"><span>/pɪtʃ/</span></div>
-                <p class="lede">Pitch is how high or low a sound seems. The same point connects musical notes and Mandarin tones.</p>
-              </div>
-            </div>
-            <div class="lens" role="group" aria-label="Connected concepts"></div>
-          </div>
-        </section>
+  <div class="journey">
+    <section id="harness" aria-labelledby="harness-title">
+      <div class="explanation">
+        <h2 id="harness-title">Learning harness</h2>
+<div class="pronunciation" lang="en-US">/ˈlɝː.nɪŋ ˈhɑːr.nəs/</div>
+        <p class="lede">The harness uses your <strong>knowledge graph</strong> and past answers to plan what to learn, review and test. This week’s goal is to <strong>animate the hare’s jump</strong>.</p>
       </div>
-
-      <section id="focus" aria-labelledby="focus-title">
-        <h2 id="focus-title">Cognitive load</h2>
-        <div class="pronunciation" lang="en-US">/ˈkɑːɡ.nə.t̬ɪv loʊd/</div>
-        <p class="lede">Cognitive load is how much you have to hold in mind at once. The harness checks prerequisites so you can focus on one new skill.</p>
-        <div class="route">
-          <canvas aria-hidden="true"></canvas>
-          <ol>
-            <li>Pitch</li>
-            <li>Single tones</li>
-            <li>Tone pairs</li>
-          </ol>
+      <div class="machine">
+        <button type="button" id="print-plan" aria-controls="ticket" disabled>
+          <canvas width="100" height="23" aria-hidden="true"></canvas>
+          <img src="site/printer.svg" width="400" height="116" alt="">
+          <span>Print Tuesday</span>
+        </button>
+        <div class="paper">
+          <div id="ticket" role="status" aria-atomic="true">
+            <div class="heading"><b>Monday</b><span>20 min</span></div>
+            <dl>
+              <div><dt>Learn</dt><dd>Free fall</dd><dd>15 min</dd></div>
+              <div><dt>Review</dt><dd>Parabolas</dd><dd>5 min</dd></div>
+              <div><dt>Exam</dt><dd>Animation</dd><dd>Fri 10:00</dd></div>
+            </dl>
+            <p>You can plot a parabola. Next, see how gravity shapes a jump.</p>
+          </div>
         </div>
-        <p class="note">On Monday you listen for one tone. Pairs wait until you can tell the individual tones apart.</p>
-      </section>
+        <p class="status">Sample week · <a class="next" href="#graph">Why this plan? <span aria-hidden="true">↓</span></a></p>
+      </div>
+      <canvas class="burrow" aria-hidden="true"></canvas>
+    </section>
 
-      <section id="reuse" aria-labelledby="reuse-title">
-        <h2 id="reuse-title">Transfer</h2>
-        <div class="pronunciation" lang="en-US">/ˈtræns.fɝː/</div>
-        <p class="lede">Transfer means using a skill in a new setting. When you start Mandarin, the harness checks what you already know from music.</p>
-        <figure class="sound">
-          <canvas aria-hidden="true"></canvas>
-          <figcaption><span>Melody</span><span>Speech</span></figcaption>
-        </figure>
-        <p class="note">You can already hear a rise in pitch. The new skill is telling when that rise changes the meaning of a word.</p>
-      </section>
+    <section id="graph" class="scene" aria-labelledby="graph-title">
+      <svg class="branches" aria-hidden="true" viewBox="0 0 104 76" shape-rendering="crispEdges">
+        <path d="M52 3V70M14 54L52 28L90 49" stroke="#bdbdbd" stroke-width="2" fill="none"></path>
+        <path d="M49 0h6v6h-6zM48 24h8v8h-8zM11 51h6v6h-6zM87 46h6v6h-6zM49 67h6v6h-6z" fill="currentColor"></path>
+      </svg>
+      <div class="stage">
+        <canvas id="atlas" tabindex="0" role="application" aria-label="A three-dimensional map of connected concepts. Use the arrow keys to turn it, plus and minus to zoom, Enter to open parabolas and their connections, and Escape to return."></canvas>
+        <div class="names" aria-hidden="true"></div>
+        <div class="captions">
+          <div>
+            <h2 id="graph-title">Knowledge graph</h2>
+<div class="pronunciation" lang="en-US">/ˈnɑː.lɪdʒ ɡræf/</div>
+            <p class="lede">The harness follows links from animation back to the geometry you know. Drag or pick a point to explore <strong>1,316 concepts across 18 subjects</strong>.</p>
+            <button class="next" id="trace" type="button" aria-controls="concept">Trace the jump <span aria-hidden="true">↓</span></button>
+          </div>
+          <div id="concept" aria-live="polite">
+            <h3 id="concept-title">Parabolas</h3>
+            <div class="pronunciation" lang="en-US"><span>/pəˈræb.əl.əz/</span></div>
+            <p class="lede">The curve you plotted in geometry is the path the hare takes through the air. Free fall explains why.</p>
+            <a class="next" href="#focus">What comes first? <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="lens" role="group" aria-label="Connected concepts"></div>
+      </div>
+    </section>
+  </div>
 
-      <section id="review" aria-labelledby="review-title">
-        <h2 id="review-title">Spaced repetition</h2>
-        <div class="pronunciation" lang="en-US">/speɪst ˌrep.əˈtɪʃ.ən/</div>
-        <p class="lede">Review a skill after a gap. The harness lengthens the gap when recall comes easily. See how Tuesday’s result changes the week.</p>
-        <div class="options" role="group" aria-label="Tuesday’s result on tone pairs">
-          <button type="button" aria-pressed="true">Recalled it</button>
-          <button type="button" aria-pressed="false">Missed it</button>
-        </div>
-        <div class="timeline">
-          <canvas aria-hidden="true"></canvas>
-          <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
-        </div>
-        <p id="review-feedback" class="note" role="status">Tone pairs can wait until Thursday. Friday’s exam tests them with a voice you haven’t heard before.</p>
-        <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
-        <details class="evidence">
-          <summary>Why this method?</summary>
-          <p>In this example, reviews get the first minutes of a 20-minute study session. The remaining time goes to a new skill. After four days of practice, Friday’s exam checks whether you can use the skill with a new speaker.</p>
-          <p>Breaking a complex task into smaller steps can reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a> while you build up the skills it requires.</p>
-          <p><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Retrieval practice</a> asks you to bring the idea back from memory. Trying it in a different setting can help you <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">apply it to new problems</a>.</p>
-          <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember.</p>
-        </details>
-        <p class="status">This is an interactive example. The machine uses a sample week and graph. It doesn’t read your progress or schedule real exams.</p>
-      </section>
+  <section id="focus" aria-labelledby="focus-title">
+    <h2 id="focus-title">Cognitive load</h2>
+<div class="pronunciation" lang="en-US">/ˈkɑːɡ.nə.t̬ɪv loʊd/</div>
+    <p class="lede">For this jump, the harness picks a short path through the graph. Learning <strong>one new skill at a time</strong> limits how much you have to hold in mind at once.</p>
+    <div class="route">
+      <canvas aria-hidden="true"></canvas>
+      <ol></ol>
     </div>
+    <p class="note">Monday’s ticket isolates gravity. First, let the hare fall straight down. On Tuesday, launch it up and forward.</p>
+    <a class="next" href="#reuse">See the jump <span aria-hidden="true">↓</span></a>
+  </section>
 
+  <section id="reuse" aria-labelledby="reuse-title">
+    <h2 id="reuse-title">Transfer</h2>
+<div class="pronunciation" lang="en-US">/ˈtræns.fɝː/</div>
+    <p class="lede">On Tuesday, you use Monday’s physics to animate the hare. Applying a skill in a different subject is called <strong>transfer</strong>.</p>
+    <figure class="jump">
+      <canvas aria-hidden="true"></canvas>
+      <figcaption><span>Geometry</span><span>Animation</span></figcaption>
+    </figure>
+    <p class="note">Each point on the parabola gives the hare’s height in one frame. It slows on the way up and speeds up as it falls.</p>
+    <a class="next" href="#review">When should you try again? <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <section id="review" aria-labelledby="review-title">
+    <h2 id="review-title">Spaced repetition</h2>
+<div class="pronunciation" lang="en-US">/speɪst ˌrep.əˈtɪʃ.ən/</div>
+    <p class="lede">The harness spaces out reviews based on what you remember. On Tuesday, could you <strong>recreate the jump arc</strong> from memory?</p>
+    <div class="options" role="group" aria-label="Tuesday’s result on jump arcs">
+      <button type="button" aria-pressed="true">Recalled it</button>
+      <button type="button" aria-pressed="false">Missed it</button>
+    </div>
+    <div class="timeline">
+      <canvas aria-hidden="true"></canvas>
+      <ol><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li></ol>
+    </div>
+    <p id="review-feedback" class="note" role="status">Jump arcs can wait until Thursday. Wednesday’s ticket keeps five minutes for parabolas.</p>
+    <a class="reprint" href="#harness">Print Wednesday’s plan <span aria-hidden="true">↑</span></a>
+    <details class="evidence">
+      <summary>Why this method?</summary>
+      <p>In this example, the harness reserves time for reviews before fitting a new skill into your 20 minutes. On Friday, the animation exam asks you to make the hare clear a wider gap.</p>
+      <p>Breaking a complex task into smaller steps can reduce <a href="https://education.nsw.gov.au/content/dam/main-education/about-us/educational-data/cese/2017-cognitive-load-theory-practice-guide.pdf#page=26">cognitive load</a> while you build up the skills it requires.</p>
+      <p><a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Retrieval practice</a> asks you to bring the idea back from memory. Trying it in a different setting can help you <a href="https://pubmed.ncbi.nlm.nih.gov/20804289/">apply it to new problems</a>.</p>
+      <p><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Spacing reviews</a> gives you practice after some forgetting. The best gap depends on how long you need to remember.</p>
+    </details>
+    <p class="status">This is an interactive example. The machine uses a sample week and graph. It doesn’t read your progress or schedule real exams.</p>
+  </section>
+</div>
     <section class="join" aria-labelledby="share-title">
       <div class="crowd"><canvas aria-hidden="true"></canvas></div>
       <h2 id="share-title">Teach the next person.</h2>
-      <p class="lede">Improve one explanation, share a lesson or build a course together. Your answers stay on your device.</p>
+      <p class="lede">A geometry lesson can help someone animate their first jump. Share a lesson or build a course together. Your answers stay on your device.</p>
       <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
     </section>
   </main>
   <footer>
     <a href="#home">Back to top ↑</a>
+    <a href="lesson.html?lesson=projection&amp;from=home">Try a lesson <span aria-hidden="true">→</span></a>
     <a href="community.html#contribute">Contribute</a>
     <a href="identity.html">Identity</a>
   </footer>

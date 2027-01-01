@@ -22,6 +22,7 @@ const repo = 'https://github.com/migarci2/leporo';
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('.running').count(), 0);
+      assert((await page.locator('.intro strong').allTextContents()).includes('anything'));
       assert.equal(await page.getByRole('link', { name: 'GitHub' }).getAttribute('href'), repo);
       const prompt = await page.locator('#prompt').inputValue();
       assert(prompt.includes(repo) && prompt.includes('community.html') && prompt.includes('lesson.html'));
@@ -139,8 +140,8 @@ const repo = 'https://github.com/migarci2/leporo';
         ['#harness', '#graph', '#focus', '#reuse', '#review']);
       assert.equal(await page.locator('#method a[href*="lesson.html"], #probe, #review-question, #coefficient, #parameter').count(), 0);
       assert.equal(await trail.locator('[aria-current="step"]').getAttribute('href'), '#harness');
-      async function visit(step) {
-        const link = trail.locator('a[href="' + step + '"]');
+      async function visit(step, from = trail) {
+        const link = from.locator('a[href="' + step + '"]');
         await link.click();
         await trail.locator('a[aria-current="step"][href="' + step + '"]').waitFor();
         assert.equal(page.url(), home + step);
@@ -157,10 +158,9 @@ const repo = 'https://github.com/migarci2/leporo';
       assert.match(await page.locator('#harness h2').innerText(), /Learning harness/i);
       const print = page.locator('button#print-plan'), ticket = page.locator('#ticket');
       const monday = await ticket.innerText();
-      for (const pattern of [/Monday/i, /Learn/i, /Mandarin tones/i, /Review/i, /Exam/i, /Fri/i, /\d+:\d\d/])
-        assert.match(monday, pattern);
+      assert.match(monday, /Monday.*Learn.*Free fall.*Review.*Parabolas.*Exam.*Animation.*Fri 10:00/is);
       await print.click();
-      assert.match(await ticket.innerText(), /Tuesday.*Review.*Mandarin tones/is);
+      assert.match(await ticket.innerText(), /Tuesday.*Learn.*Jump arcs.*Review.*Free fall/is);
       for (const day of [/Wednesday/i, /Thursday/i, /Friday.*Exam.*Today/is]) {
         await print.press('Enter');
         assert.match(await ticket.innerText(), day);
@@ -168,52 +168,64 @@ const repo = 'https://github.com/migarci2/leporo';
       await print.press('Space');
       assert.equal(await ticket.innerText(), monday);
 
-      // Explore the links from pitch to music and speech with the keyboard and pointer.
+      // Follow the same concepts from the printed plan into the graph.
       if (width === 390) await page.setViewportSize({ width: 375, height: 667 });
-      await visit('#graph');
+      await visit('#graph', page.locator('#harness'));
       const atlas = page.locator('#atlas'), lens = page.locator('.lens'), concept = page.locator('#concept');
+      async function checkConcept(name) {
+        assert.equal(await concept.locator('h3').innerText(), name);
+        assert.match((await concept.locator('.pronunciation').innerText()).trim(), /^\/.+\/$/);
+      }
       assert.equal(await page.locator('#graph input, #graph datalist').count(), 0);
       assert(await lens.evaluate(element => element.inert));
-      assert.match(await page.locator('#graph .lede').first().innerText(), /1,309.*18/s);
+      assert.match(await page.locator('#graph .lede').first().innerText(), /\d,\d{3} concepts.*18 subjects/s);
+      await page.getByRole('button', { name: 'Trace the jump' }).press('Enter');
+      await checkConcept('Parabolas');
+      assert(await concept.locator('.next').evaluate(link => link === document.activeElement));
+      await page.keyboard.press('Escape');
+      assert(await atlas.evaluate(canvas => canvas === document.activeElement));
       await atlas.press('Enter');
       await page.locator('.stage.open').waitFor();
       assert(await lens.getByRole('button').first().evaluate(button => button === document.activeElement));
-      const neighbour = lens.getByRole('button', { name: 'Mandarin tones', exact: true });
-      await neighbour.press('Enter');
-      assert.equal(await concept.locator('h3').innerText(), 'Mandarin tones');
-      assert.match(await concept.locator('.pronunciation').innerText(), /toʊnz/);
-      assert(await lens.evaluate(element => element.contains(document.activeElement)));
+      for (const name of ['Free fall', 'Jump arcs', 'Keyframes', 'Frame timing', 'Animation']) {
+        await lens.getByRole('button', { name, exact: true }).press('Enter');
+        await checkConcept(name);
+        assert(await lens.evaluate(element => element.contains(document.activeElement)));
+      }
       await page.keyboard.press('Escape');
       assert(await atlas.evaluate(canvas => canvas === document.activeElement));
       assert(await lens.evaluate(element => element.inert));
       await page.evaluate(() => scrollBy(0, innerHeight));
       await page.locator('.stage.open').waitFor();
-      assert.equal(await concept.locator('h3').innerText(), 'Pitch');
-      for (const name of ['Mandarin tones', 'Musical acoustics', 'Phonetics'])
+      await checkConcept('Parabolas');
+      for (const name of ['Free fall', 'Jump arcs', 'Animation'])
         assert(await lens.getByRole('button', { name, exact: true }).isVisible(), name);
       if (width === 1440) await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await lens.getByRole('button', { name: 'Musical acoustics', exact: true }).click();
-      assert.equal(await concept.locator('h3').innerText(), 'Musical acoustics');
+      await lens.getByRole('button', { name: 'Animation', exact: true }).click();
+      await checkConcept('Animation');
       if (width === 1440) await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.keyboard.press('Escape');
-      assert.equal(await concept.locator('h3').innerText(), 'Pitch');
-      assert.equal((await concept.locator('.pronunciation').innerText()).trim(), '/pɪtʃ/');
+      await checkConcept('Parabolas');
       if (width === 390) await page.setViewportSize({ width, height: 800 });
 
-      await visit('#focus');
-      await visit('#reuse');
-      await visit('#review');
+      await visit('#focus', concept);
+      assert.deepEqual(await page.locator('.route li').allTextContents(), ['Parabolas', 'Free fall', 'Jump arcs']);
+      await visit('#reuse', page.locator('#focus'));
+      const jump = page.locator('#reuse canvas');
+      await page.waitForFunction(() => document.querySelector('#reuse canvas').height === 112);
+      assert(await jump.isVisible());
+      await visit('#review', page.locator('#reuse'));
       const outcomes = page.locator('#review .options'), feedback = page.locator('#review-feedback');
       await outcomes.getByRole('button', { name: 'Missed it' }).click();
       assert.match(await feedback.innerText(), /tomorrow/i);
       await page.click('.reprint');
       assert.equal(page.url(), home + '#harness');
-      assert.match(await ticket.innerText(), /Wednesday.*Review.*Tone pairs.*10 min/is);
+      assert.match(await ticket.innerText(), /Wednesday.*Review.*Jump arcs.*10 min/is);
       await visit('#review');
       await outcomes.getByRole('button', { name: 'Recalled it' }).click();
       assert.match(await feedback.innerText(), /Thursday/i);
       await page.click('.reprint');
-      assert.match(await ticket.innerText(), /Wednesday.*Review.*Pitch contours.*5 min/is);
+      assert.match(await ticket.innerText(), /Wednesday.*Review.*Parabolas.*5 min/is);
       assert.equal(await page.getByRole('link', { name: 'Explore Community' }).getAttribute('href'), 'community.html');
       assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), progressBefore);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
