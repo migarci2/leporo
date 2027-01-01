@@ -1,7 +1,7 @@
 import type { Copy, Lesson, Media, Shared, Step } from '../app/model';
 
 export interface Person { login: string }
-export interface Me { person: Person | null; name?: string; write: boolean; local: boolean; signin: boolean }
+export interface Me { person: Person | null; name?: string; write: boolean; local: boolean; signin: boolean; gemini: boolean }
 /** A repository that shares an experience, as Discover lists it. */
 export interface Tool {
   repo: string; sha: string; title: string; summary?: string; stamp?: string;

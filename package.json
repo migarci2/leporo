@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "astro check && tsc --noEmit --strict --allowImportingTsExtensions --module nodenext --target es2024 --lib es2024,dom --types node cloud/*.ts tests/cloud.test.ts tests/fake-github.ts && node scripts/build.mjs --check",
+    "check": "astro check && tsc --noEmit --strict --allowJs --allowImportingTsExtensions --module nodenext --target es2024 --lib es2024,dom --types node cloud/*.ts tests/cloud.test.ts tests/fake-github.ts && node scripts/build.mjs --check",
     "dev": "astro dev",
     "cloud": "node cloud/serve.ts",
     "cloud:demo": "node tests/fake-github.ts --port 4401 --demo",

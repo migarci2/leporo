@@ -1,6 +1,7 @@
 import { authentication } from './auth.ts';
 import { fields, fork, load, propose, publish, text, titleBody, moves } from './courses.ts';
 import * as shared from './experiences.ts';
+import { extract } from './gemini.ts';
 import { activity, experiences, head, list, metadata, newest, person, profile, search, starred } from './discover.ts';
 import { check, encode, github, owner, Problem, readJson, repoPath, sha, type Env, type GitHub } from './github.ts';
 import courses from './validator.ts';
@@ -81,7 +82,8 @@ async function route(request: Request, env: Env) {
   if (get && pathname === '/api/me') {
     const user = await auth.session().catch(() => null);
     return json({
-      person: user ? person(user) : null, name: user?.name, write: !!user?.write, local: auth.local, signin: auth.signin
+      person: user ? person(user) : null, name: user?.name, write: !!user?.write, local: auth.local, signin: auth.signin,
+      gemini: !!env.GEMINI_API_KEY
     });
   }
   if (get && pathname === '/api/courses') return json(await search(gh, searchParams));
@@ -99,6 +101,7 @@ async function route(request: Request, env: Env) {
     check(!following || following === '1' || following === '0');
     return json(await activity(gh, following === '1', token));
   }
+  if (post && pathname === '/api/extract') return json(await extract(env, input, user?.login ?? ''));
   if (!get) {
     if (!user) throw new Problem('signin', 401);
     if (!user.write) throw new Problem('scope', 403);

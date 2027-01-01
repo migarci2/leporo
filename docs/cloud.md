@@ -1,9 +1,10 @@
 # Leporo Cloud
 
-A course is a GitHub repository. GitHub owns accounts, permissions, forks, stars, pull requests, reviews and history. Leporo Cloud signs people in with GitHub and turns those objects into something a learner can read. It keeps no database.
+A course is a GitHub repository. GitHub owns accounts, permissions, forks, stars, pull requests, reviews and history. Leporo Cloud signs people in with GitHub and turns those objects into something a learner can read. It keeps no database. With Gemini on, it stores how many passages each person sent on the last day of use.
 
 ```
 browser ── /api/* ──> cloud/api.ts ──> api.github.com
+        │                          └─> Gemini API, with a key
         └─ static files (dist/)
 ```
 
@@ -26,10 +27,24 @@ A public repository with the topic `leporo-course` and an `examples/catalog.json
 | --- | --- |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The GitHub OAuth app |
 | `SESSION_KEY` | 32 random bytes, base64 |
-| `GITHUB_API`, `GITHUB_WEB`, `GITHUB_RAW` | Only for tests. Default to github.com |
+| `GEMINI_API_KEY` | Turns on **Read with Gemini** in the graph. Keep it a secret of the server |
+| `GEMINI_MODEL` | Defaults to `gemini-3.5-flash-lite` |
+| `GEMINI_DAILY` | Passages a day for the whole server. Defaults to 200 |
+| `GITHUB_API`, `GITHUB_WEB`, `GITHUB_RAW`, `GEMINI_API` | Only for tests. Default to GitHub and Google |
 | `LEPORO_GITHUB_TOKEN` | Local mode only |
 
 Without the OAuth variables the server still works, read-only and signed out.
+
+## Read with Gemini
+
+With a key, the graph offers **Read with Gemini**. A person pastes a passage and its address, sends it, reviews the concepts and saves the ones they want in their browser. Signing in is optional.
+
+- The server sends Gemini the title and the passage with `store: false`. It keeps neither of them, nor the answer. The address stays in the browser.
+- The instructions and the schema are the ones the extension uses, in `extension/extraction.json`. `extension/reading.js` checks the answer before anyone sees it.
+- A day runs from midnight to midnight UTC. Each person gets 20 passages. All guests together get half of the day’s total, so one guest can use up that half but not what signed-in people need. A failed answer counts too.
+- The count is a login and a number. The first passage of the next day replaces it. On Cloudflare one Durable Object keeps it for every location. A Node server keeps it in memory and starts again when it restarts.
+- One passage is at most 12,000 characters and one answer at most 4,096 tokens, so the daily total bounds the bill. Set a [monthly spend cap](https://aistudio.google.com/docs/billing) for the key’s project too.
+- Google’s [terms](https://aistudio.google.com/docs/terms) ask for a paid project when people in the European Economic Area, Switzerland or the United Kingdom can use the server. In a free project, Google may use what people send to improve its products.
 
 ## Run it
 
@@ -46,7 +61,7 @@ Merging a change here updates the lesson in `examples/`. In `migarci2/leporo`, r
 
 ## Errors
 
-`{ "error": { "code": string, "message": string } }` with the matching status. `message` is one plain sentence a person can act on. Codes: `signin` (401), `scope` (403, needs `write=1`), `forbidden` (403), `missing` (404), `invalid` (400 or 422), `conflict` (409, the course changed since you started), `limited` (429, with `retryAfter` seconds), `github` (502).
+`{ "error": { "code": string, "message": string } }` with the matching status. `message` is one plain sentence a person can act on. Codes: `signin` (401), `scope` (403, needs `write=1`), `forbidden` (403), `missing` (404), `invalid` (400 or 422), `conflict` (409, the course changed since you started), `limited` (429, with `retryAfter` seconds), `github` (502), `gemini` (422 when a passage has nothing to study, 502, 503 or 504).
 
 ## Endpoints
 
@@ -80,7 +95,8 @@ type Topic = { number: number; title: string; body: string; author: Person; open
 
 | Request | Answer |
 | --- | --- |
-| `GET /api/me` | `{ person: Person \| null, name?: string, write: boolean, local: boolean, signin: boolean }`. Always `200`. `signin` says whether this server can sign people in. |
+| `GET /api/me` | `{ person: Person \| null, name?: string, write: boolean, local: boolean, signin: boolean, gemini: boolean }`. Always `200`. `signin` says whether this server can sign people in and `gemini` whether it has a key. |
+| `POST /api/extract` | Body `{ title, text }`. Answers `{ format: 'leporo-page/1', title, concepts }` with one to eight concepts. The app adds the address before saving it as a reading. Needs no session. |
 | `GET /api/login?return=&write=` · `GET /api/callback` | Redirects |
 | `POST /api/logout` | `{}` and clears the cookie |
 | `GET /api/courses?q=&sort=popular\|recent` | `{ courses: CourseCard[] }`. At most 30 repositories. A repository with a broken catalog is skipped, never an error. Forks are left out unless they have the topic themselves. |

@@ -175,6 +175,66 @@ try {
   await noor.getByLabel('Account noor').waitFor();
   await look(noor, 'app');
 
+  // A guest pastes an article, reads what Gemini proposes and keeps it. The address loses its private part.
+  const student = await (await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' })).newPage();
+  student.setDefaultTimeout(6000);
+  student.on('pageerror', error => errors.push(error.message));
+  await student.goto(server.url + '/app.html?graph');
+  await look(student, 'graph');
+  await button(student, 'Read with Gemini').click();
+  await student.getByLabel('Article title').fill('Halving a recipe');
+  await student.getByLabel('Address').fill('https://blog.test/halves?user=1');
+  await student.getByLabel('Passage').fill('Halve every ingredient. Then check the oven time.');
+  await look(student, 'passage');
+  const sent = fake.gemini.calls.length;
+  await student.getByLabel('Article title').press('Enter');
+
+  // Somebody cancels a slow answer and starts again. The late answer changes nothing.
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await student.route('**/api/extract', async route => { await held; await route.continue(); });
+  await button(student, 'Send to Gemini').click();
+  await button(student, 'Cancel').click();
+  await button(student, 'Read with Gemini').click();
+  await student.getByLabel('Article title').fill('Halving a recipe');
+  const late = student.waitForResponse('**/api/extract');
+  release();
+  await (await late).finished();
+  await student.waitForTimeout(100);
+  assert.equal(await student.getByLabel('Article title').inputValue(), 'Halving a recipe');
+  assert.equal(fake.gemini.calls.length, sent + 1, 'Enter in a field sends nothing');
+  await student.unroute('**/api/extract');
+  await student.getByLabel('Address').fill('https://blog.test/halves?user=1');
+  await student.getByLabel('Passage').fill('Halve every ingredient. Then check the oven time.');
+  fake.gemini.answer = { status: 500, body: {} };
+  await button(student, 'Send to Gemini').click();
+  await student.getByRole('alert').getByText('Gemini could not find valid concepts').waitFor();
+  assert.match(await student.getByLabel('Passage').inputValue(), /oven time/, 'a failed answer keeps the text');
+  fake.gemini.answer = undefined;
+  await button(student, 'Send to Gemini').click();
+  await student.getByRole('heading', { name: 'Review reading' }).waitFor();
+  assert.equal(await student.locator('.reading-preview').count(), 2);
+  await look(student, 'concepts');
+  assert.equal(await student.evaluate(() => localStorage.length), 0, 'nothing is kept before the person saves it');
+  await button(student, 'Save to graph').click();
+  await student.locator('.here', { hasText: 'Halve every ingredient' }).waitFor();
+  assert.equal(await student.locator('.insight .source').getAttribute('href'), 'https://blog.test/halves');
+
+  // The extension hands over a passage with its address. The local reader answers errors with a plain sentence.
+  await student.addInitScript(() => {
+    const reading = { format: 'leporo-page/1', title: 'Ratios', url: 'https://blog.test/ratios', via: 'outline',
+      concepts: [{ id: 'ratios', title: 'Ratios', summary: 'Compare two amounts.', requires: [] }] };
+    Object.assign(window, { chrome: { runtime: { sendMessage: async () => ({ reading, excerpt: 'Compare two amounts.' }) } } });
+  });
+  await student.route('**/api/me', route => route.fulfill({ status: 404, body: '' }));
+  await student.route('**/api/extract', route => route.fulfill({ status: 404, json: { error: 'Start the local reader with --gemini.' } }));
+  await student.goto(server.url + '/app.html?graph&from=extension#leporo=' + 'a'.repeat(32) + '.' + crypto.randomUUID());
+  await student.getByRole('heading', { name: 'Review passage' }).waitFor();
+  assert.equal(await student.getByLabel('Address').count(), 0);
+  await student.getByText('Your local server will send').waitFor();
+  await button(student, 'Send to Gemini').click();
+  await student.getByRole('alert').getByText('Start the local reader with --gemini.').waitFor();
+
   // A server without an OAuth app reads everything and says why it cannot write.
   const { GITHUB_API, GITHUB_WEB, GITHUB_RAW } = fake.env;
   const mirror = await startServer({ port: 0, env: { GITHUB_API, GITHUB_WEB, GITHUB_RAW } });
@@ -183,6 +243,10 @@ try {
   await button(reader, /^Star/).click();
   await reader.getByRole('alert').getByText('read-only').waitFor();
   assert.equal(await button(reader, 'Sign in').count(), 0);
+  await reader.goto(mirror.url + '/app.html?graph');
+  await button(reader, 'Import reading').waitFor();
+  await reader.waitForLoadState('networkidle');
+  assert.equal(await button(reader, 'Read with Gemini').count(), 0);
   await mirror.close();
 
   // Nothing readable by scripts holds the account.

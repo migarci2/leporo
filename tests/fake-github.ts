@@ -60,6 +60,8 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
   const readTokens = Object.fromEntries(logins.map(login => [login, randomBytes(24).toString('hex')]));
   const codes = new Map<string, { token: string, redirect: string, challenge: string }>();
   const stats = { revalidated: 0, maxActive: 0 };
+  // Gemini answers on the same port. Without a prepared answer it turns the first sentences into concepts.
+  const gemini = { key: randomBytes(24).toString('hex'), calls: [] as any[], answer: undefined as undefined | { status?: number, body: unknown } };
   let active = 0, limited = 0, id = 0, clock = Date.now() - 3_600_000;
   function now() {
     return new Date(clock += 1000).toISOString();
@@ -245,6 +247,17 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
       }
       const body = !raw ? {} : req.headers['content-type']?.startsWith('application/x-www-form-urlencoded')
         ? Object.fromEntries(new URLSearchParams(raw)) : JSON.parse(raw);
+      if (post && path === '/v1beta/interactions') {
+        if (req.headers['x-goog-api-key'] !== gemini.key) return send({ error: { code: 'authentication', message: gemini.key } }, 401);
+        gemini.calls.push(body);
+        if (gemini.answer) return send(gemini.answer.body, gemini.answer.status);
+        const sentences: string[] = JSON.parse(body.input).text.match(/[^.!?。]+[.!?。]?/g).map((s: string) => s.trim()).filter(Boolean).slice(0, 3);
+        const concepts = sentences.map((summary, i) => ({
+          id: 'demo-concept-' + hash(summary).slice(0, 8), title: summary.split(/\s+/).slice(0, 5).join(' ').slice(0, 80).replace(/[.!?。]$/, ''),
+          summary: summary.slice(0, 700), requires: i ? ['demo-concept-' + hash(sentences[i - 1]).slice(0, 8)] : []
+        }));
+        return send({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ concepts }) }] }] });
+      }
       if (get && path === '/login/oauth/authorize') {
         const redirect = q.get('redirect_uri')!, target = new URL(redirect);
         const challenge = q.get('code_challenge'), state = q.get('state'), person = q.get('person');
@@ -449,10 +462,11 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
   clock = Date.now() - 1000;
   const env = {
     GITHUB_API: url, GITHUB_WEB: url, GITHUB_RAW: url + '/raw',
-    GITHUB_CLIENT_ID: 'demo', GITHUB_CLIENT_SECRET: 'demo', SESSION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+    GITHUB_CLIENT_ID: 'demo', GITHUB_CLIENT_SECRET: 'demo', SESSION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+    GEMINI_API: url, GEMINI_API_KEY: gemini.key
   };
   return {
-    url, env, tokens, readTokens, stats,
+    url, env, tokens, readTokens, stats, gemini,
     close: () => new Promise<void>(resolve => server.close(() => resolve())),
     limit(seconds: number) { limited = seconds; },
     breakCatalog(name: string) {
