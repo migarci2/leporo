@@ -59,7 +59,7 @@ export function lessonIds(course: Copy) {
   return [...new Set(course.courses[course.course].units.flatMap(id => course.units[id].lessons))];
 }
 
-function schedule(data: Copy, local: boolean, now: number) {
+export function schedule(data: Copy, local: boolean, now: number) {
   const lessons = lessonIds(data).map(id => {
     const lesson = data.lessons[id];
     let saved: Progress | null = null;

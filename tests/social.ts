@@ -112,10 +112,10 @@ try {
   await look(owner, 'history');
   await owner.getByRole('link', { name: 'Course', exact: true }).click();
   await owner.getByText('Where does the normal from the point meet the line?').waitFor();
-  await owner.locator('.files section > a', { hasText: 'Name the normal' }).waitFor();
+  await owner.locator('.box .trail a', { hasText: 'Name the normal' }).waitFor();
   await look(owner, 'course');
-  await owner.locator('.files section > a').first().click();
-  await owner.locator('.tree [aria-current]').waitFor();
+  await owner.locator('.box .trail a').first().click();
+  await owner.locator('.reading .trail [aria-current]').waitFor();
   await look(owner, 'lesson');
 
   // Stars follow a course, forks open as their own course and both survive a reload.

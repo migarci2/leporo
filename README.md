@@ -53,7 +53,7 @@ The app opens on **Today** at `http://127.0.0.1:4317/` and runs until you press 
 
 ## Courses on GitHub
 
-[Community](community.html) opens on **Discover**. A course page follows GitHub’s layout, with lessons where the files would be. Open one to read its syllabus, answer its exercises and edit any of them. **Clone → To my courses** creates a local copy, where your edits stay in this browser. Use **Edit outline** to rename it, add units from the catalog or change their order. Add a public GitHub course from **Courses → Import**, or import a `.leporo.json` file. Opening a public repository reads the catalog and selected lesson files at one commit. No repository code runs in the reader.
+[Community](community.html) opens on **Discover**. A course page keeps a repository’s structure, with a path of lessons where the files would be. Open one to read its syllabus, answer its exercises and edit any of them. **Clone → To my courses** creates a local copy, where your edits stay in this browser. Use **Edit outline** to rename it, add units from the catalog or change their order. Add a public GitHub course from **Courses → Import**, or import a `.leporo.json` file. Opening a public repository reads the catalog and selected lesson files at one commit. No repository code runs in the reader.
 
 For a real Git checkout, the CLI uses your existing SSH setup and accepts HTTPS too.
 

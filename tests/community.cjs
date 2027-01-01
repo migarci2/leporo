@@ -80,11 +80,11 @@ const root = pathToFileURL(resolve(__dirname, '..') + '/').href;
 
     await page.setViewportSize({ width: 1100, height: 830 });
     await page.goto(root + 'community.html#courses/linear-regression');
-    await page.locator('.files section > a').nth(1).click();
-    await page.locator('.tree [aria-current]').getByText('Least squares through the origin').waitFor();
+    await page.locator('.box .trail a').nth(1).click();
+    await page.locator('.reading .trail [aria-current]').getByText('Least squares through the origin').waitFor();
     assert.equal(await page.locator('#lesson-title').innerText(), 'Least squares through the origin');
     assert.equal(await page.locator('.also').count(), 0);
-    await page.locator('.tree a').first().click();
+    await page.locator('.reading .trail a').first().click();
     assert.equal(await page.locator('.also a').getAttribute('href'), '#courses/dimensionality-reduction/projection');
     await page.locator('.example summary').first().click();
     assert((await page.locator('.example .exercise').innerText()).length > 10);

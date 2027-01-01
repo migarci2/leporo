@@ -202,7 +202,7 @@ textarea::selection { color: var(--lp-ink); background: #dce5ef }
 
 /* Accounts are hares, in Community and in the app. */
 .shapes { position: absolute }
-.avatar { display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; --halo: color-mix(in srgb, var(--tint) 14%, #fff); background: var(--halo); box-shadow: inset 0 0 0 1px rgb(31 35 40 / .1) }
+.hare { --halo: none; display: block; flex: none; shape-rendering: crispEdges; overflow: visible }
 .account { position: relative }
 .account summary { display: grid; place-items: center; width: 48px; height: 48px }
 .account div {

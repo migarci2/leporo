@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { api, signin, type Me } from './api';
-import { Avatar } from './Hare';
+import { Hare } from './Hare';
 import { personLink } from './route';
 
 /** The same account in Community and in the app. Without a server there is nothing to sign in to. */
@@ -20,7 +20,7 @@ export function Account({ me }: { me?: Me | null }) {
   }, []);
   if (!me?.person) return me?.signin ? <button type="button" class="button" onClick={() => signin()}>Sign in</button> : null;
   const { login } = me.person;
-  return <details class="account" ref={menu}><summary aria-label={'Account ' + login}><Avatar login={login} size={2} /></summary>
+  return <details class="account" ref={menu}><summary aria-label={'Account ' + login}><Hare login={login} size={2} /></summary>
     <div>
       <a href={'community.html' + personLink(login)}>{login}</a>
       <a href="app.html?courses">My courses</a>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { lessonIds } from '../app/model';
 import { ago, api, count, official, type Activity, type Card, type Me } from './api';
-import { Avatar, Crowd, hop } from './Hare';
+import { Hare, Crowd, hop } from './Hare';
 import { Icon } from './Icon';
 import { courseLink, personLink } from './route';
 import { Empty, Exercise, Name, StateIcon, Top, useLoad, useTitle, Waiting } from './ui';
@@ -18,15 +18,17 @@ export function builtin(): Card[] {
 
 export function CourseCard({ card }: { card: Card }) {
   return <a class="box card" href={courseLink(card.repo, card.id)}>
-    <h3><Icon name="repo" /><span>{card.owner.login} / <strong>{card.title}</strong></span></h3>
-    {card.summary && <p>{card.summary}</p>}
-    <small>
-      {card.stamp && <span><i class={'dot ' + card.stamp} />{subjects[card.stamp] || card.stamp}</span>}
-      <span><Icon name="file" />{count(card.lessons, 'lesson')}</span>
-      {card.stars > 0 && <span aria-label={count(card.stars, 'star')}><Icon name="star" />{card.stars}</span>}
-      {card.forks > 0 && <span aria-label={count(card.forks, 'fork')}><Icon name="fork" />{card.forks}</span>}
-      {card.pulls > 0 && <span aria-label={count(card.pulls, 'open pull request')}><Icon name="pull" />{card.pulls}</span>}
-    </small>
+    <img src={card.stamp ? 'brand/art/' + card.stamp + '.svg' : 'brand/hare.svg'} width="39" height="48" alt="" />
+    <div>
+      <h3>{card.title}</h3>
+      {card.summary && <p>{card.summary}</p>}
+      <small>
+        <span><Hare login={card.owner.login} />{card.owner.login}</span>
+        <span>{count(card.lessons, 'lesson')}</span>
+        {card.stars > 0 && <span aria-label={count(card.stars, 'star')}><Icon name="star" />{card.stars}</span>}
+        {card.pulls > 0 && <span aria-label={count(card.pulls, 'open pull request')}><Icon name="pull" />{card.pulls}</span>}
+      </small>
+    </div>
   </a>;
 }
 
@@ -44,7 +46,7 @@ export function Feed({ items, cards }: { items: Activity[]; cards: Card[] }) {
     const card = cards.find(c => c.repo === item.repo);
     const tab = item.kind === 'discussion' ? 'topics' : item.kind === 'commit' ? 'history' : 'pulls';
     const href = card && (item.number ? courseLink(card.repo, card.id, tab, item.number) : courseLink(card.repo, card.id));
-    return <li key={i}><Avatar login={item.actor.login} />
+    return <li key={i}><Hare login={item.actor.login} size={2} />
       <div><p class="byline"><Name login={item.actor.login} /> {others > 0 && 'and ' + count(others, 'other')} {verbs[item.kind]} <time dateTime={item.at}>{ago(item.at)}</time></p>
         <a href={href}>{item.title || card?.title || item.repo}</a></div></li>;
   })}</ol>;
@@ -62,7 +64,7 @@ function TryOne() {
     <div class="head"><h2 id="try-title">Try one</h2>
       <button type="button" class="quiet" onClick={() => next((at + 11) % all.length)}>Another</button></div>
     <div class="body"><Exercise step={step} key={at} />
-      <a class="from" href={courseLink(official, id, lesson)}><Icon name="repo" />{title}</a></div>
+      <a class="from" href={courseLink(official, id, lesson)}>{title} <span aria-hidden="true">→</span></a></div>
   </section>;
 }
 
@@ -94,7 +96,7 @@ export function Discover({ me }: { me: Me | null }) {
         {me && <div class="bar"><div class="filter" role="group" aria-label="Order">
           <button type="button" aria-pressed={!recent} onClick={() => setRecent(false)}>Popular</button>
           <button type="button" aria-pressed={recent} onClick={() => setRecent(true)}>Recent</button></div>
-          <a class="button primary" href="#new"><Icon name="repo" />New</a></div>}
+          <a class="button primary" href="#new"><Icon name="plus" />New course</a></div>}
         {!courses.data && !courses.error ? <Waiting rows={4} /> : shown.length
           ? <div class="cards">{shown.map(card => <CourseCard card={card} key={card.repo + card.id} />)}</div>
           : <Empty>No course on that yet. {me ? <a href="#new">Share the first one</a> : 'Try another word.'}</Empty>}
@@ -119,7 +121,7 @@ export function PersonView({ login, me }: { login: string; me: Me | null }) {
   useTitle(login);
   return <><Top me={me} path={<><i>/</i><a href={personLink(login)}><strong>{login}</strong></a></>} />
     <section class="wrap person">
-      <header><Avatar login={login} size={10} />
+      <header><Hare login={login} size={10} />
         <h1>{data?.name || login}{data?.name && <span>{login}</span>}</h1>
         {data?.bio && <p>{data.bio}</p>}
         <a class="button" href={'https://github.com/' + login}>GitHub</a></header>

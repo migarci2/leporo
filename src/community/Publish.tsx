@@ -2,7 +2,6 @@ import { useState } from 'preact/hooks';
 import { copies, lessonIds } from '../app/model';
 import { act, api, count, type Copy, type Me } from './api';
 import { CopyButton } from './Editor';
-import { Icon } from './Icon';
 import { courseLink } from './route';
 import { Act, Top, useTitle } from './ui';
 
@@ -36,7 +35,7 @@ export function Publish({ me }: { me: Me | null }) {
         }} />
         {problem && <p class="problem" role="alert">{problem}</p>}
         {course && meta && <div class="ready">
-          <h3><Icon name="repo" />{meta.title}<small>{count(lessonIds(course).length, 'lesson')} · public · CC BY 4.0</small></h3>
+          <h3>{meta.title}<small>{count(lessonIds(course).length, 'lesson')} · public · CC BY 4.0</small></h3>
           <label for="repo-name">Repository name</label>
           <div class="repo-name"><span>{me?.person ? me.person.login : 'you'}</span><i>/</i>
             <input id="repo-name" type="text" maxLength={80} value={name} pattern="[a-z0-9]+(-[a-z0-9]+)*" onInput={e => setName(e.currentTarget.value)} /></div>

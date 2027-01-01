@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { act, api, count, official, type Comment, type Copy, type Me, type PullDetail, type Step } from './api';
-import { Avatar } from './Hare';
+import { Hare, Standing } from './Hare';
 import { Icon } from './Icon';
 import { courseLink, read } from './route';
 import { Act, Conversation, Empty, Exercise, Name, State, useLoad, useText, Waiting } from './ui';
@@ -28,7 +28,7 @@ const outline = (course?: Copy) => course ? [course.courses[course.course].title
 /* The change as a learner would meet it. Both versions can be answered. */
 function ChangeView({ change }: { change: Change }) {
   return <article class="box change">
-    <h3 class="head"><Icon name="file" />{change.title}<i>/</i>{change.name}</h3>
+    <h3 class="head">{change.title}<i>/</i>{change.name}</h3>
     <div class="versions">
       {change.before && <section aria-label="Before" class="before"><h4>− Before</h4><Exercise step={change.before} other={change.after} old /></section>}
       {change.after && <section aria-label="Proposed" class="after"><h4>+ {change.before ? 'Proposed' : 'New'}</h4>
@@ -68,12 +68,13 @@ export function PullView({ repo, id, title, number, me, done }: { repo: string; 
       <p class="byline"><State value={pull.draft && open ? 'draft' : pull.state} />
         {open ? <span><Name login={pull.author.login} /> wants to merge {total} into <a href={courseLink(repo, id)}>{title}</a></span>
           : <span>{total} by <Name login={pull.author.login} /></span>}</p>
+      <Standing people={[pull.author.login, ...conversation.map(item => item.author.login)]} />
     </header>
     <div class="columns">
       <div>
         <Conversation items={[{ id: 0, author: pull.author, body: pull.body, at: pull.createdAt }]} />
         {changes.error ? <Empty>{changes.error}</Empty> : !changes.data ? <Waiting /> : <section class="changes" aria-label="Changes">
-          {moved && <article class="box change"><h3 class="head"><Icon name="folder" />Syllabus</h3><div class="versions">{changes.data.outline.map((lines, i) =>
+          {moved && <article class="box change"><h3 class="head">Syllabus</h3><div class="versions">{changes.data.outline.map((lines, i) =>
             <section key={i} class={i ? 'after' : 'before'}><h4>{i ? '+ Proposed' : '− Before'}</h4>{lines.filter(Boolean).map((line, j) =>
               <p key={j}>{changes.data!.outline[1 - i].includes(line) ? line : <mark>{line}</mark>}</p>)}</section>)}</div></article>}
           {changes.data.steps.map(change => <ChangeView key={change.lesson + change.name} change={change} />)}
@@ -100,7 +101,7 @@ export function PullView({ repo, id, title, number, me, done }: { repo: string; 
       </div>
       <aside><section><h2>Reviewers</h2>
         {reviews.size ? <ul class="plain people">{[...reviews].map(([login, verdict]) => <li key={login} class={verdict}>
-          <Avatar login={login} /><Name login={login} /><Icon name={verdict === 'approved' ? 'check' : 'pencil'} /></li>)}</ul> : <p>No reviews yet</p>}
+          <Hare login={login} /><Name login={login} /><Icon name={verdict === 'approved' ? 'check' : 'pencil'} /></li>)}</ul> : <p>No reviews yet</p>}
       </section></aside>
     </div>
   </div>;
@@ -108,7 +109,7 @@ export function PullView({ repo, id, title, number, me, done }: { repo: string; 
 
 export function Reply({ me, label, text, set, children }: { me: Me; label: string; text: string; set: (text: string) => void; children: ComponentChildren }) {
   return <div class="said reply">
-    {me.person ? <Avatar login={me.person.login} size={2} /> : <span />}
+    {me.person ? <Hare login={me.person.login} size={3} /> : <span />}
     <div class="box">
       <label class="head" for="reply">{label}</label>
       <textarea id="reply" rows={4} maxLength={5000} value={text} onInput={e => set(e.currentTarget.value)} />

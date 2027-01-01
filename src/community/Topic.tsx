@@ -1,4 +1,5 @@
 import { act, api, count, type Comment, type Me, type Topic } from './api';
+import { Standing } from './Hare';
 import { Icon } from './Icon';
 import { Reply } from './Pull';
 import { courseLink } from './route';
@@ -14,8 +15,9 @@ export function TopicView({ repo, number, me }: { repo: string; number: string; 
   return <div class="talk">
     <header class="subject">
       <h1>{topic.title} <span>#{topic.number}</span></h1>
-      <p class="byline"><span class={'state ' + (topic.open ? 'open' : 'merged')}><Icon name="discussion" />{topic.open ? 'open' : 'closed'}</span>
+      <p class="byline"><span class={'state ' + (topic.open ? 'open' : 'merged')}><Icon name="comment" />{topic.open ? 'open' : 'closed'}</span>
         <span><Name login={topic.author.login} /> started this · {count(conversation.length, 'comment')}</span></p>
+      <Standing people={[topic.author.login, ...conversation.map(item => item.author.login)]} />
     </header>
     <Conversation items={[{ id: 0, author: topic.author, body: topic.body, at: topic.createdAt }, ...conversation]} />
     {topic.open && <Reply me={me} label="Add a comment" text={text} set={setText}>

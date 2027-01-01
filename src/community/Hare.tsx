@@ -1,3 +1,5 @@
+import { personLink } from './route';
+
 const colors = ['#e9bb29', '#5c63dd', '#77ab3b', '#9756cd', '#4187e8', '#d75bad', '#26a1b0', '#e88b24', '#1ca77d', '#ec6352', '#ba673b'];
 const poses = ['sit', 'up', 'groom'];
 
@@ -9,13 +11,15 @@ export function hash(text: string) {
 }
 
 /** Everyone is a hare. The login always gives the same one. */
-export function Avatar({ login, size = 1 }: { login: string; size?: number }) {
-  const seed = hash(login), color = colors[seed % colors.length], box = (size === 1 ? 24 : 22 * size) + 'px';
-  return <span class="avatar" style={{ width: box, height: box, '--tint': color }}>
-    <svg viewBox="0 0 16 16" width={16 * size} height={16 * size} fill={color} shape-rendering="crispEdges" aria-hidden="true">
-      <use href={'#hare-' + poses[(seed >>> 8) % 3]} /></svg>
-  </span>;
+export function Hare({ login, size = 1 }: { login: string; size?: number }) {
+  const seed = hash(login);
+  return <svg class="hare" viewBox="0 0 16 16" width={16 * size} height={16 * size} fill={colors[seed % colors.length]} aria-hidden="true">
+    <use href={'#hare-' + poses[(seed >>> 8) % 3]} /></svg>;
 }
+
+/** The people behind something, standing on the same ground. */
+export const Standing = ({ people }: { people: string[] }) => <ul class="standing">{[...new Set(people)].slice(0, 8).map(login =>
+  <li key={login}><a href={personLink(login)} aria-label={login} title={login}><Hare login={login} size={2} /></a></li>)}</ul>;
 
 const crowd: [number, string, number, number, number][] = [
   [1, '#e9bb29', 14, 28, 4], [0, '#5c63dd', 82, 39, 3], [1, '#77ab3b', 186, 18, -4], [0, '#9756cd', 190, 31, 3],

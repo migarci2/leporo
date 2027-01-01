@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { ago, type Comment, type Me, type Step } from './api';
 import { Account } from './Account';
-import { Avatar } from './Hare';
+import { Hare } from './Hare';
 import { Icon, type IconName } from './Icon';
 import { personLink } from './route';
 
@@ -51,10 +51,9 @@ export function Act({ run, children, class: name = 'button', disabled, pressed }
 export function Top({ me, path, children }: { me?: Me | null; path?: ComponentChildren; children?: ComponentChildren }) {
   return <header class="top">
     <nav aria-label="Main">
-      <a href="index.html" class="home" aria-label="Leporo"><img src="brand/hare-16.svg" width="32" height="32" alt="" /></a>
+      <a href="index.html" class="brand"><img src="brand/leporo.svg" width="111" height="31" alt="Leporo" /></a>
       <span class="crumbs"><a href="#">Community</a>{path}</span>
-      <a class="button square" href="#new" aria-label="New course"><Icon name="plus" /></a>
-      <a class="button" href="app.html?courses"><Icon name="book" /><span>My courses</span></a>
+      <a class="mine" href="app.html?courses" aria-label="My courses"><Icon name="book" /><span>My courses</span></a>
       <Account me={me} />
     </nav>
     {children}
@@ -87,9 +86,9 @@ const marks: Record<string, IconName> = { approved: 'check', changes: 'pencil', 
 export function Conversation({ items }: { items: Comment[] }) {
   return <ol class="conversation">{items.map(item => <li key={(item.review || '') + item.id}>
     {item.review && <p class={'event ' + item.review}><span class="badge"><Icon name={marks[item.review]} /></span>
-      <Avatar login={item.author.login} /><Name login={item.author.login} /> {verdicts[item.review]} <time dateTime={item.at}>{ago(item.at)}</time></p>}
+      <Hare login={item.author.login} /><Name login={item.author.login} /> {verdicts[item.review]} <time dateTime={item.at}>{ago(item.at)}</time></p>}
     {(!item.review || item.body.trim()) && <div class="said">
-      <Avatar login={item.author.login} size={2} />
+      <Hare login={item.author.login} size={3} />
       <div class="box">
         <p class="head"><span><Name login={item.author.login} /> commented <time dateTime={item.at}>{ago(item.at)}</time></span></p>
         <Prose text={item.body || 'No description.'} />
