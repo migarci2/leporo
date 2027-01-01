@@ -37,7 +37,7 @@ The reader runs at `http://127.0.0.1:4317/` until you press **Ctrl+C**. No Node 
 
 ## Courses on GitHub
 
-[Community](community.html) shows the syllabus, worked examples and exercises. **Clone in this browser** creates a local copy. **Edit my copy** lets you change a question, compare the two versions and try the result. Add a public GitHub course from **My library → Add course**, or import a `.leporo.json` file. Opening a public repository reads the catalog and selected lesson files at one commit. No repository code runs in the reader.
+[Community](community.html) opens on **Discover**. A course page follows GitHub’s layout, with lessons where the files would be. Open one to read its syllabus, answer its exercises and edit any of them. **Clone → To my library** creates a local copy, where your edits stay in this browser. Add a public GitHub course from **My library → Add course**, or import a `.leporo.json` file. Opening a public repository reads the catalog and selected lesson files at one commit. No repository code runs in the reader.
 
 For a real Git checkout, the CLI uses your existing SSH setup and accepts HTTPS too.
 
@@ -49,6 +49,17 @@ For a real Git checkout, the CLI uses your existing SSH setup and accepts HTTPS 
 
 When contributing, use the [exercise workflow](CONTRIBUTING.md), [CLI reference](docs/cli.md) and [pull request guide](docs/pull-requests.md). Git publishes branches. GitHub handles permissions, discussion, reviews and merges. On a course page, **Pull requests** lets you compare the exercises in a public proposal and test both versions without recording attempts. The CLI uses GitHub CLI for authenticated PR operations.
 
+### Accounts
+
+[Leporo Cloud](docs/cloud.md) is the same site with a small server that signs people in with GitHub. Star or fork a course, propose a change from the exercise itself, review, merge, discuss and publish new courses without leaving the page. GitHub stays the only place where any of it is stored. To use your own `gh` account from this computer, run
+
+```sh
+npm ci && npm run build
+npm run cloud -- --gh
+```
+
+To try it with made-up people and no GitHub account, run `npm run cloud:demo` and follow the command it prints.
+
 ## Host the reader
 
 ```sh
@@ -57,7 +68,7 @@ When contributing, use the [exercise workflow](CONTRIBUTING.md), [CLI reference]
 
 Serve the resulting directory with any static host. Open `app.html` to go straight to the library. The export includes all validated course content and answer keys. Only publish content you have permission to share. For a single course, first use `./leporo course export linear-regression ../linear` and then `./leporo -C ../linear build ../linear-site`. Run the same command from a trusted installation when working on another author’s course.
 
-The [public app](https://migarci2.github.io/leporo/app.html) is the same reader. It has no account server, automatic progress sync or billing. A public GitHub course link can point to an exact commit. Use the CLI for private repositories.
+The [public app](https://migarci2.github.io/leporo/app.html) is the same reader. It has no account server, automatic progress sync or billing, so Community is read-only there. A public GitHub course link can point to an exact commit. Use the CLI for private repositories.
 
 ## Develop the app
 

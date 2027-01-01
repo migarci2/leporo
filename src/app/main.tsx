@@ -2,6 +2,8 @@ import { render } from 'preact';
 import { copies, date, schedule, type Copy } from './model';
 import { ImportCourse } from './ImportCourse';
 import { Proposals } from './Proposals';
+import { Account } from '../community/Account';
+import { connect } from '../community/api';
 
 const params = new URLSearchParams(location.search);
 const app = document.getElementById('app')!;
@@ -104,5 +106,6 @@ function route() {
 
 function show() { render(route(), app); }
 show();
+connect().then(me => render(<Account me={me} />, document.getElementById('account')!));
 window.addEventListener('pageshow', event => { if (event.persisted) show(); });
 window.addEventListener('storage', event => { if (event.key?.startsWith('leporo.') && !params.has('repo') && !params.has('add')) show(); });

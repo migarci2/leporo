@@ -18,7 +18,7 @@ Keep the hare, lettering and actions on a single centre line. Use dark ink on wh
 | [Favicon](brand/favicon.svg) · [16 px](brand/favicon-16.png) · [32 px](brand/favicon-32.png) | The SVG reverses on dark browser chrome. |
 | [App icon](brand/app-icon.svg) · [192 px](brand/app-icon-192.png) · [512 px](brand/app-icon-512.png) | Let the platform mask the corners. |
 | [Animated hare](site/hare.js) | Reuse the same poses for running, jumping, resting and looking up at the map. |
-| [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. |
+| [Community](brand/community.png) · [Hare row](brand/art/hares.svg) | Reserve the multicolour crowd for Community and invitations to join it. Keep the original silhouettes and white space between neighbours. Course pages follow GitHub’s layout, colours and icons, and every account’s avatar is a hare. A login always gives the same one. |
 | [Maths](brand/art/mathematics.svg) · [Languages](brand/art/languages.svg) · [Code](brand/art/code.svg) | Example subject stamps. Give each new subject a distinct symbol and a text label. |
 | [Identity sheet](brand/identity.png) · [Link preview](brand/share.png) | Static exports for reference and sharing. |
 

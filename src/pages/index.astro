@@ -47,15 +47,17 @@ import Walkthrough from '../components/Walkthrough.astro';
   <main>
     <Walkthrough />
     <section class="join" aria-labelledby="share-title">
-      <div class="crowd"><canvas aria-hidden="true"></canvas></div>
       <h2 id="share-title">Teach the next person.</h2>
       <p class="lede">A geometry lesson can help someone animate their first jump. Share a lesson or build a course together. Your answers stay on your device.</p>
-      <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+      <div class="actions">
+        <a class="button primary" href="community.html">Explore Community <span aria-hidden="true">→</span></a>
+        <a class="button" href="lesson.html?lesson=projection&amp;from=home">Try a lesson</a>
+      </div>
+      <div class="crowd"><canvas aria-hidden="true"></canvas></div>
     </section>
   </main>
   <footer>
     <a href="#home">Back to top ↑</a>
-    <a href="lesson.html?lesson=projection&amp;from=home">Try a lesson <span aria-hidden="true">→</span></a>
     <a href="community.html#contribute">Contribute</a>
     <a href="identity.html">Identity</a>
   </footer>

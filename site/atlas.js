@@ -304,10 +304,10 @@
 
   /* Keep the copy readable by fading the drawing behind it. */
   function clearBehind() {
-    const { left, right, top, bottom } = layout.copy, soft = 16;
+    const { left, right, top, bottom } = layout.copy, soft = 24, wider = 3;
     for (let y = max(0, floor(top - soft)); y < min(H, bottom + soft); y++) {
-      for (let x = max(0, floor(left - soft)); x < min(W, right + soft); x++) {
-        const outside = hypot(max(left - x, 0, x - right), max(top - y, 0, y - bottom));
+      for (let x = max(0, floor(left - soft * wider)); x < min(W, right + soft * wider); x++) {
+        const outside = hypot(max(left - x, 0, x - right) / wider, max(top - y, 0, y - bottom));
         const at = y * W + x;
         if (outside < soft) grey[at] = mix(grey[at], 255, 1 - ease(outside / soft));
       }

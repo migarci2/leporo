@@ -23,7 +23,8 @@ if(selected!==null){
  }else if(available && ['home','focus','reuse'].includes(from)){
   link.href=from==='home'?'index.html':'index.html#'+from;
  }else{
-  link.href='community.html#'+(/^(courses|units)\/[a-z0-9-]+$/.test(from)?from:'lessons'+(available?'/'+slug:''));
+  const place=/^(courses|units)\/[a-z0-9-]+$/.test(from)?from:'lessons';
+  link.href='community.html#'+place+(available && !place.startsWith('units')?'/'+slug:'');
   link.lastChild.textContent=' Back to Community';
  }
 }

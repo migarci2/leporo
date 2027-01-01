@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import Navigation from '../components/Navigation.astro';
+import HareShapes from '../components/HareShapes.astro';
 ---
 <Site
   title="My library · Leporo"
@@ -9,6 +10,8 @@ import Navigation from '../components/Navigation.astro';
   scripts={['library', 'courses', 'app']}
 >
   <Navigation page="app" />
+  <HareShapes />
+  <div id="account" class="app-account"></div>
   <main id="app">
     <noscript>Enable JavaScript to open your library. You can also <a href="manifesto.html">read the manifesto</a>.</noscript>
   </main>

@@ -4,14 +4,14 @@ A useful change can be one explanation that helps someone see where they went wr
 
 ## Improve one exercise
 
-1. In [Community](https://migarci2.github.io/leporo/community.html#lessons), open a lesson and choose **Edit exercise**. Pick a practice question, edit the four choices and mark the correct one.
-2. Choose **Try your edit**. Try both a right and a wrong answer. Check that the explanation helps in both cases.
-3. Use **Copy for agent** to prepare a local change with your coding agent, or **Download JSON** to make it yourself. Save a copy before leaving the page. Drafts live only in the open page until saved. On a cloned course, **Save to my copy** keeps your changes in this browser.
+1. In [Community](https://migarci2.github.io/leporo/community.html), open a course, pick a practice question and choose **Edit exercise**. Edit the four choices and mark the correct one.
+2. Choose **Try it**. Try both a right and a wrong answer. Check that the solution helps in both cases.
+3. On [Leporo Cloud](docs/cloud.md), **Open pull request** sends the change from your GitHub account. Elsewhere, use **Copy for agent** to prepare it with your coding agent, or **Download JSON** to make it yourself. Drafts last until you close the tab. On a cloned course, **Save to my copy** keeps your changes in this browser.
 4. For a manual change, fork the repository and work on a branch. Follow the [CLI workflow](docs/cli.md#edit-one-exercise) to apply the downloaded question. For example, `spanish-portions-exercise-2.json` replaces the second object of type `question` in the `steps` array of [spanish-portions.json](examples/spanish-portions.json). The download contains just that question. Keep `held` for the independent check.
 
 ## Share a lesson, unit or course
 
-[Community](https://migarci2.github.io/leporo/community.html#contribute) can prepare a prompt for each kind of contribution. You can also edit the files directly.
+[Community](https://migarci2.github.io/leporo/community.html#contribute) can prepare a prompt for your coding agent and publish a finished course. You can also edit the files directly.
 
 - **Lesson.** Follow [the standard lesson](IDENTITY.md#the-standard-lesson) and the shape of [list-slices.json](examples/list-slices.json). Each of the three sections has a short explanation, a worked example and two questions. Each question needs four distinct options, an `answer` index from 0 to 3 and a worked solution. Write a fresh question for `held`.
 - **Unit.** Add a title and an ordered array of lesson IDs to `units` in [catalog.json](examples/catalog.json).

@@ -32,7 +32,7 @@ declare global {
     pack(library: Library, id: string): Copy;
     parse(raw: string): Copy;
     key(id: string): string;
-    saveCopy(data: Copy): void;
+    saveCopy(data: Copy, previous?: Copy): void;
     readCopy(id: string): Copy;
     progressKey(id: string, copy?: string): string;
     progress(lesson: Lesson, id: string, copy?: string): Progress | null;

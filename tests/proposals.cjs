@@ -43,7 +43,7 @@ const pr = {
         await route.fulfill({ json });
       });
       await page.goto(root + 'community.html#courses/linear-regression');
-      await page.click('#pulls');
+      await page.getByRole('link', { name: 'Pull requests' }).click();
       await page.getByText(pr.title).click();
       const change = page.locator('.change');
       await change.waitFor();
