@@ -1,5 +1,6 @@
 {
   "title": "Selecting a batch of jobs",
+  "requires": ["list-slices"],
   "experience": "code",
   "languages": ["python", "javascript"],
   "steps": [
@@ -81,5 +82,46 @@
       "The provisional reading is at index `-1`. Use that as the stop so the slice ends just before it. The three readings we want start three places earlier, at `-4`.",
       "Write `return value[-4:-1]` in Python or `return value.slice(-4, -1)` in JavaScript. A start of `-3` would leave room for only two confirmed readings."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "code",
+      "title": "Trim the recording",
+      "body": [
+        "The first and last samples in a recording are sync signals. Return the samples strictly between them in their original order. If there are fewer than three samples, return an empty list."
+      ],
+      "cases": [
+        {"input": [90, 8, 6, 8, 91], "expected": [8, 6, 8]},
+        {"input": [4, 4, 4], "expected": [4]},
+        {"input": [7, 1, 2, 3, 4, 5, 6], "expected": [1, 2, 3, 4, 5]},
+        {"input": [11, 12], "expected": []},
+        {"input": [11], "expected": []},
+        {"input": [], "expected": []}
+      ],
+      "solution": [
+        "Start at index 1 to skip the first sample. Stop at index `-1` to leave out the last sample.",
+        "Use `return value[1:-1]` in Python or `return value.slice(1, -1)` in JavaScript. When the stop is at or before the start, the slice is empty."
+      ]
+    },
+    {
+      "type": "code",
+      "title": "Read the latest scores",
+      "body": [
+        "A player’s first two throws are warm-ups. Scores arrive in order, oldest first. Return the last three scores from official throws in the order they occurred. If fewer than three official scores exist, return all of them."
+      ],
+      "cases": [
+        {"input": [2, 5, 8, 9, 6, 9], "expected": [9, 6, 9]},
+        {"input": [9, 9, 2, 9, 1], "expected": [2, 9, 1]},
+        {"input": [8, 4, 7, 0], "expected": [7, 0]},
+        {"input": [7, 4, 2], "expected": [2]},
+        {"input": [8, 5], "expected": []},
+        {"input": [6], "expected": []},
+        {"input": [], "expected": []}
+      ],
+      "solution": [
+        "Slice from index 2 to remove the warm-ups. Take the last three items of that shorter list. This order keeps warm-ups out even when there are only one or two official throws.",
+        "Use `return value[2:][-3:]` in Python or `return value.slice(2).slice(-3)` in JavaScript."
+      ]
+    }
+  ]
 }

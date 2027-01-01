@@ -75,6 +75,8 @@ def view(args, library):
             if group == "units":
                 lines.extend(f"  {name}  {library['lessons'][name]['title']}" for name in child["lessons"])
     else:
+        if "requires" in item:
+            lines.append("Requires " + ", ".join(item["requires"]))
         if item.get("experience") == "mixed":
             lines.append("Mixed lesson")
         if "languages" in item:

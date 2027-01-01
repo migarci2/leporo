@@ -13,8 +13,26 @@ class Library(unittest.TestCase):
     def test_fraction_answers(self):
         questions = check.validate(check.load()["lessons"]["fractions"])
         expected = [45 * 2 // 5, 56 * 3 // 7, 64 * 5 // 8, 72 * 7 // 9,
-                    54 * 5 // 6, 56 * 3 // 8, 63 * 4 // 7]
+                    54 * 5 // 6, 56 * 3 // 8, 63 * 4 // 7, 84 * 5 // 7, 80 - 80 * 3 // 8]
         self.assertEqual([int(q["options"][q["answer"]].split()[0]) for q in questions], expected)
+
+    def test_prerequisites_must_work_in_each_course(self):
+        data = check.load()
+        data["courses"]["linear-regression"]["units"].reverse()
+        lessons = data["lessons"]
+        check.validate_library(data)
+        for refs in ([], None, "projection", [None], ["Bad ID"], ["projection"] * 2,
+                     ["missing"], ["fractions"], ["least-squares"]):
+            with self.subTest(refs=refs), self.assertRaises(ValueError):
+                lessons["least-squares"]["requires"] = refs
+                check.validate_library(data)
+        lessons["least-squares"]["requires"] = ["projection"]
+        lessons["projection"]["requires"] = ["least-squares"]
+        with self.assertRaisesRegex(ValueError, "loop"):
+            check.validate_library(data)
+        del lessons["least-squares"]["requires"]
+        with self.assertRaisesRegex(ValueError, "dimensionality-reduction"):
+            check.validate_library(data)
 
     def test_invalid_inputs(self):
         for text in ['{"x":0,"x":1}', '{"__proto__":1}', '[NaN]', '["' + 'é' * 1_000_000 + '"]']:
@@ -89,6 +107,11 @@ class Library(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 verify(steps=[dict(step, **change)])
 
+        # Fresh data make a fresh review, whatever the order of its keys.
+        verify(reviews=[dict(step, data=dict(target=0.6, parts=5))])
+        for bad in ([held], [reordered], [dict(step, type="question")]):
+            with self.subTest(reviews=bad), self.assertRaises(ValueError):
+                verify(reviews=bad)
         # The same activity as one block of a mixed lesson needs the same pin.
         block = dict(step, experience="ada/number-line")
         question = dict(experience="standard", type="question", body=["Half of 8?"], options=["2", "3", "4", "5"],
@@ -183,7 +206,7 @@ class Library(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 verify(held=dict(flight, **change))
 
-    def test_video_blocks_and_legacy_boundaries(self):
+    def test_video_blocks(self):
         data = check.load()
         question = dict(data["lessons"]["fractions"]["steps"][2], experience="standard")
         held = dict(data["lessons"]["fractions"]["held"], experience="standard")
@@ -206,16 +229,29 @@ class Library(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 data["lessons"]["projection"] = dict(lesson, **change)
                 check.validate_library(data)
+
+    def test_standard_and_code_reviews(self):
         for key in ("fractions", "slice-lab"):
+            data = check.load()
             original = data["lessons"][key]
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                data["lessons"]["projection"] = dict(original, reviews=[held])
-                check.validate_library(data)
+            practice = next(step for step in original["steps"] if step["type"] in check.EXERCISES)
+            reviews = [dict(original["held"], body=[str(i)]) for i in range(8)]
+            original["reviews"] = reviews
+            check.validate_library(data)
+            other = data["lessons"]["slice-lab" if key == "fractions" else "fractions"]["held"]
+            for bad in ([], None, reviews + [dict(reviews[0], body=["9"])], [original["held"]], [practice],
+                        [reviews[0]] * 2, [dict(reviews[0], body=[" "])], [dict(reviews[0], media=[])],
+                        [other], [data["lessons"]["fractions"]["steps"][0]], [dict(reviews[0], history="private")],
+                        [dict(reviews[0], id="result")], [{**reviews[0], "from": "other"}],
+                        [dict(reviews[0], experience=original.get("experience", "standard"))]):
+                with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                    data["lessons"][key] = dict(original, reviews=bad)
+                    check.validate_library(data)
             for name in ("id", "from", "experience"):
                 altered = deepcopy(original)
                 altered["steps"][0][name] = "code"
                 with self.subTest(key=key, field=name), self.assertRaises(ValueError):
-                    data["lessons"]["projection"] = altered
+                    data["lessons"][key] = altered
                     check.validate_library(data)
 
     def test_offline_script_payload_contains_data_only(self):

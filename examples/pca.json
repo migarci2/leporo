@@ -1,5 +1,6 @@
 {
   "title": "Principal component analysis",
+  "requires": ["projection"],
   "steps": [
     {
       "type": "text",
@@ -205,5 +206,41 @@
       "The trace is 7 + 13 = 20. The line retains 15/20 = 75% of the variance, leaving a mean squared distance of 20 − 15 = 5.",
       "The remaining eigenvalue is smaller, so the proposed line is also the first principal component axis."
     ]
-  }
+  },
+  "reviews": [
+    {
+      "type": "question",
+      "body": [
+        "A camera compresses the point (10, 3) to one score using mean (3, 4) and principal direction u = (4, 3) / 5. Which point does the decoder reconstruct on the original scale?"
+      ],
+      "options": [
+        "(4, 3)",
+        "(7, 7)",
+        "(10, 3)",
+        "(−1, 1)"
+      ],
+      "answer": 1,
+      "solution": [
+        "Subtract the mean to get (7, −1). The score is (4 · 7 − 3) ÷ 5 = 5.",
+        "The projection 5u = (4, 3) is a displacement from the mean. Add (3, 4) to get (7, 7)."
+      ]
+    },
+    {
+      "type": "question",
+      "body": [
+        "Six centered readings give S = [[5, 3], [3, 5]] with divisor 6. A program switches from projecting onto the line through (1, 1) to the line through (1, −1). By how much does the **sum** of squared reconstruction errors increase?"
+      ],
+      "options": [
+        "36",
+        "6",
+        "12",
+        "48"
+      ],
+      "answer": 0,
+      "solution": [
+        "S maps (1, 1) to (8, 8) and (1, −1) to (2, −2). Switching lines reduces the retained variance from 8 to 2.",
+        "That loss adds 6 to the mean squared error per reading. Across six readings, the increase is 6 × 6 = 36."
+      ]
+    }
+  ]
 }

@@ -36,7 +36,7 @@ const url = root + 'lesson.html?lesson=projection&from=';
     }), lesson);
     const copy = await context.newPage();
     await copy.goto(url + 'copy/test&return=reviews');
-    assert.equal(await copy.locator('#pause a').getAttribute('href'), 'app.html?reviews');
+    assert.equal(await copy.locator('#pause a').getAttribute('href'), 'app.html');
     await page.evaluate(() => {
       const old = document.querySelector('#steps .action');
       old.click();
@@ -65,8 +65,8 @@ const url = root + 'lesson.html?lesson=projection&from=';
     await enter();
     assert.equal((await activity())['2027-01-02'], 11);
     await enter();
-    assert.equal(await back('#steps a'), 'app.html?reviews');
-    assert.match(await page.locator('#steps a').innerText(), /Back to reviews/);
+    assert.equal(await back('#steps a'), 'app.html');
+    assert.match(await page.locator('#steps a').innerText(), /Back to Today/);
     await page.reload();
     assert.deepEqual(await activity(), { '2027-01-01': 2, '2027-01-02': 12 });
 

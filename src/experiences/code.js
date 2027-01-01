@@ -22,10 +22,8 @@ export const code = {
   fields: ['languages'],
   validStep,
   validLanguages,
-  validate({steps, held, languages: ids}) {
-    return validLanguages(ids)
-      && steps.length <= 24 && validStep(held)
-      && steps.every(s => validStep(s) && JSON.stringify(s.body) !== JSON.stringify(held.body));
+  validate({steps, held, reviews = [], languages: ids}) {
+    return validLanguages(ids) && steps.length <= 24 && [...steps, held, ...reviews].every(validStep);
   },
   graded: () => true,
   canOpen: () => true,
@@ -105,7 +103,7 @@ function renderCode({card, head, prose, lesson, step, active, open, answer, draf
     field.readOnly = true;
     field.oninput = field.onkeydown = null;
     if (!feedback.childElementCount) feedback.append(make('p', 'verdict ' + (result.passed ? 'right' : 'wrong'),
-      result.passed ? 'All cases passed.' : 'Review the solution.'));
+      result.passed ? 'All cases passed.' : 'Unsolved'));
     solution.hidden = false;
     paragraphs(solution, step.solution);
     work.querySelector('.actions')?.remove();
@@ -120,10 +118,8 @@ function renderCode({card, head, prose, lesson, step, active, open, answer, draf
   const skip = make('button', 'plain', check ? 'I don’t know' : 'Show solution');
   skip.hidden = !check;
   go.parentElement.append(skip);
-  const note = make('p', 'note', check
-    ? 'Your first result sets the next review. You can fix errors before it runs.'
-    : 'Runs ' + step.cases.length + (step.cases.length === 1 ? ' case' : ' cases') + ' in this browser.');
-  work.append(note);
+  const note = make('p', 'note', 'Your first completed run counts.');
+  if (check) work.append(note);
   let running;
   function changed() {
     sources[language] = field.value;

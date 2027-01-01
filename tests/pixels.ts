@@ -11,7 +11,7 @@ const fake = await startFakeGitHub({ seed: true });
 const server = await startServer({ port: 0, env: fake.env });
 const browser = await chromium.launch({ channel: 'chrome' });
 const pages = ['index.html', 'manifesto.html', 'web.html', 'identity.html', 'lesson.html', 'lesson.html?lesson=slice-lab', 'lesson.html?lesson=paired-angles',
-  'app.html', 'app.html?courses', 'app.html?course=python-lists', 'app.html?reviews', 'app.html?plan', 'app.html?graph',
+  'app.html', 'app.html?courses', 'app.html?course=python-lists', 'app.html?plan', 'app.html?graph',
   'community.html', 'community.html#experiences', 'community.html#experiences/lin/orbit', 'community.html#courses/linear-regression',
   'community.html#courses/linear-regression/projection', 'community.html#courses/projectile-motion', 'community.html#courses/linear-regression/pulls/1', 'community.html#@ada'];
 

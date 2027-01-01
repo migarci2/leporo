@@ -74,6 +74,9 @@ const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () =>
       return tries.map(data => { try { LeporoCourses.pack(data, 'line'); return false; } catch { return true; } });
     }, repo);
     assert.deepEqual(refused, [true, true, true]);
+    const fresh = await page.evaluate(([steps, held]) => [{ target: 0.6, parts: 5 }, held.data, Object.fromEntries(Object.entries(steps[0].data).reverse())]
+      .map(data => LeporoCourses.lesson({ title: 'Line', experience: 'ada/number-line', steps, held, reviews: [{ ...held, body: steps[0].body, data }] })), [about.steps, about.held]);
+    assert.deepEqual(fresh, [true, JSON.stringify(about.held.body) !== JSON.stringify(about.steps[0].body), false]);
     await context.close();
   }
 
@@ -107,6 +110,16 @@ const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () =>
     await press(page, 'Show solution');
     await press(page, 'Continue');
     assert.match(await page.locator('#steps section').last().innerText(), /1 of 2 correct/);
+
+    // Only the missed activity returns, and the first answer stays as it was.
+    assert.equal(await page.getByRole('button', { name: 'Open independent check' }).count(), 0);
+    await press(page, 'Practice mistakes');
+    await frame.locator('#line i').nth(2).waitFor();
+    await frame.locator('input').fill('0.5');
+    await frame.getByRole('button').click();
+    await page.locator('.verdict.right').waitFor();
+    await press(page, 'Continue');
+    assert.deepEqual([(await saved()).answers[1].passed, (await saved()).fixed[1].passed], [false, true]);
 
     // The first answer counts in the check, and the marks that help are gone.
     await press(page, 'Open independent check');

@@ -37,7 +37,15 @@ Give the lesson a `title`, a list of practice `steps` and an independent `held` 
 - Each step has 1–12 cases. The first is a visible example. Include boundary cases. Inputs and expected values can be booleans, integers from −1,000,000 to 1,000,000, strings of up to 256 Unicode characters or flat lists of up to 64 such values. Order and types matter.
 - A practice run shows each actual result, the expected result for failures and any printed output. Learners can retry, consult an optional hint or reveal the solution after an unsuccessful run. Revealing it records a miss.
 - The independent check starts with fresh code in the last language used. Its first completed run counts. Syntax errors, exceptions, stopping and timeouts allow a retry. **I don’t know** records a miss. Solutions and answer keys are available in the offline file, so use this for self-assessment.
-- **Continue** records one activity step. A missed check returns in one day. A pass starts at two days and doubles the previous interval up to 30. Only checks and reviews set the next review date. A course copy keeps separate progress. Drafts, submitted code, video positions, activity and results stay out of course exports.
+- **Continue** records one activity step. Drafts, submitted code, video positions, activity and results stay out of course exports.
+
+## Prerequisites and reviews
+
+For any lesson type, add an optional `requires` array of distinct lesson IDs, as in `"requires": ["fractions", "list-slices"]`. Include each prerequisite in every course containing the lesson. Omit the field for a starting skill. The validators reject missing links and cycles. Use the prerequisite in the new problems, as [Splitting lists](../examples/splitting-lists.json) does with fractions and slice boundaries.
+
+Choose a fresh graded problem for `held`. An optional `reviews` array holds 1–8 further problems. Use questions for standard lessons, coding challenges for code labs, graded blocks for mixed lessons and activities for a [shared experience](#share-an-experience). Give each a distinct prompt. In a lesson made of one shared experience, new `data` also makes a new problem. Omit `id` and `from` on all assessments so they work on their own.
+
+Practice mistakes need a successful correction before the check. The first check uses `held`. Passing rotates to the next problem on the next due date, wrapping back to `held`. A miss repeats the same problem the next day. With no alternatives, the same check recurs. See [the study plan](learning.md) for intervals, prerequisites and optional drills.
 
 ## Combine experiences
 
@@ -75,8 +83,6 @@ Use the [complete lesson](../examples/paired-angles.json) as a template. These t
 Give a code or trajectory block a unique `id` to share a result. A later practice block can reference it with `from`. The reader displays the result and passes it to the plugin as data. Code shares the first case's actual output after all cases pass. A trajectory shares the angle launched. Reloading uses the recorded answer without running the code again. If no result is available, the reader says so and the simulator starts at its configured angle.
 
 The simulator accepts a previous launch angle or a code result in whole degrees from 5 to 85. Set integer `speed` (5–40 m/s), `angle` (5–85°), `target` (1–160 m) and `tolerance` (1–10 m). At least one integer angle must reach the target. For launch and landing at the same height without air resistance, range is `speed² × sin(2 × angle) / 9.81` metres. The slider and arrow keys adjust the angle. Press **Enter** to launch. A missed practice shot can be retried. The first shot counts in a check or review.
-
-Choose a graded block for `held`. To vary later practice, add 1–8 graded blocks to `reviews`. Use fresh prompts and omit `id` and `from` on all assessments. The first check uses `held`. Each pass advances to the next problem at the next due date, wrapping back to `held`. A miss repeats the same problem the next day. With no alternatives, the same check recurs.
 
 ## Add an image or video
 

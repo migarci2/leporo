@@ -23,7 +23,7 @@ function valid<T>(fn: () => T): T {
   catch { throw new Problem('invalid', 422, 'Check the lesson structure, choices and answer, then try again.'); }
 }
 
-const lessonFields = ['title', 'experience', 'languages', 'steps', 'held', 'reviews'];
+const lessonFields = ['title', 'requires', 'experience', 'languages', 'steps', 'held', 'reviews'];
 
 export async function catalog(gh: GitHub, repo: string, commit: string) {
   const root = '/' + repoPath(repo) + '/' + sha(commit) + '/examples/';
@@ -140,11 +140,6 @@ function content(value: string) {
   return base64(new TextEncoder().encode(value));
 }
 
-const pins = (lesson: any) => {
-  const used = courses.needs([lesson]);
-  return used.length ? Object.fromEntries(used.map(repo => [repo, '0'.repeat(40)])) : undefined;
-};
-
 export async function propose(gh: GitHub, repo: string, info: any, session: Session, input: any, web: string) {
   fields(input, 'sha', 'lesson', 'step', 'value', 'title', 'body');
   const { title, body } = titleBody(input);
@@ -166,12 +161,8 @@ export async function propose(gh: GitHub, repo: string, info: any, session: Sess
       check(Array.isArray(item.steps) && Number.isInteger(step) && step >= 0 && step < item.steps.length);
       item.steps[step] = value;
     }
-    courses.pack({
-      // The lesson keeps its pin in the catalog. Any commit will do to check its shape.
-      courses: { edit: { title, units: ['edit'], dependencies: pins(item) } },
-      units: { edit: { title, lessons: [lesson] } },
-      lessons: { [lesson]: item }
-    }, 'edit');
+    // Only one step changes. The pins and the prerequisites live outside it and stay as they are.
+    check(courses.lesson(item));
     check(new TextEncoder().encode(json(item)).length <= 2_000_000);
     return item;
   });

@@ -240,7 +240,7 @@ export function videoPlayer(item, {position, onPosition} = {}) {
     if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
     stage.hidden = true;
     load.hidden = false;
-    load.textContent = 'Video unavailable. Try again or read the transcript below.';
+    load.textContent = 'Video unavailable. Try again.';
   };
   if (!remote) start();
   return figure;

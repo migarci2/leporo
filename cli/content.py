@@ -13,7 +13,7 @@ from examples import check
 from .repository import _call
 
 FORMAT = "leporo-course/1"
-META = ("title", "stamp", "summary", "experience", "languages")
+META = ("title", "stamp", "summary", "requires", "experience", "languages")
 
 
 def local(path):
