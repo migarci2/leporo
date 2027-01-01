@@ -17,7 +17,7 @@ PAGES = ("index", "app", "lesson", "community", "identity", "manifesto")
 ASSETS = {
     "brand": "tokens.css favicon.svg app-icon-192.png wordmark.svg leporo.svg hare.svg hare-16.svg share.png community.png",
     "brand/fonts": "dm-sans.woff2 jersey-10.woff2 dm-sans-OFL.txt jersey-10-OFL.txt",
-    "brand/art": "languages.svg mathematics.svg code.svg hares.svg",
+    "brand/art": "languages.svg mathematics.svg code.svg hares.svg meadow.svg",
     "site": ("style.css method.css community.css manifesto.css app.css setup.js hare.js burrow.js atlas.js "
              "method.js knowledge.js courses.js community.js manifesto.js mark-github.svg printer.svg "
              "octicons-LICENSE.txt preact-LICENSE.txt"),

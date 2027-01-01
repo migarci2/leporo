@@ -42,7 +42,7 @@ class ReaderCLI(unittest.TestCase):
         for name in ("app.html", "manifesto.html", "site/app.js",
                      "site/courses.js", "site/style.css", "site/app.css", "brand/tokens.css",
                      "brand/fonts/dm-sans.woff2", "brand/fonts/jersey-10.woff2", "brand/favicon.svg",
-                     "brand/art/mathematics.svg"):
+                     "brand/art/mathematics.svg", "brand/art/meadow.svg", "site/hare.js"):
             self.assertEqual((self.output / name).read_bytes(), (ROOT / name).read_bytes(), name)
         self.assertIn('data-portable', (self.output / "community.html").read_text())
         self.assertNotIn('?lesson=projection', (self.output / "index.html").read_text())

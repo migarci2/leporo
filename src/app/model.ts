@@ -32,14 +32,14 @@ declare global {
     pack(library: Library, id: string): Copy;
     parse(raw: string): Copy;
     key(id: string): string;
-    saveCopy(data: Copy): void;
+    saveCopy(data: Copy, previous?: Copy): void;
     readCopy(id: string): Copy;
     progressKey(id: string, copy?: string): string;
     progress(lesson: Lesson, id: string, copy?: string): Progress | null;
   };
 }
 
-export function copies() {
+function copies() {
   const saved: Copy[] = [];
   let warning = '';
   try {
@@ -59,8 +59,7 @@ export function lessonIds(course: Copy) {
   return [...new Set(course.courses[course.course].units.flatMap(id => course.units[id].lessons))];
 }
 
-export function schedule(data: Copy, local: boolean) {
-  const now = Date.now();
+function schedule(data: Copy, local: boolean, now: number) {
   const lessons = lessonIds(data).map(id => {
     const lesson = data.lessons[id];
     let saved: Progress | null = null;
@@ -76,15 +75,31 @@ export function schedule(data: Copy, local: boolean) {
     const label = mode === 'resume' ? 'Step ' + (saved!.at + 1) + ' of ' + lesson.steps.length :
       mode === 'missed' ? 'Try again ' + date(reviewAt) : mode === 'done' ? 'Review ' + date(reviewAt) :
       mode === 'review' ? 'Review due' : mode === 'check' ? 'Independent check' : 'New';
-    return { id, title: lesson.title, label, mode, href, reviewAt, updatedAt: saved?.updatedAt || 0 } as const;
+    const passed = !!done && saved?.answers[0] === lesson.held.answer;
+    const remaining = mode === 'learn' ? lesson.steps.length : mode === 'resume' ? lesson.steps.length - saved!.at : 1;
+    return { id, title: lesson.title, label, mode, href, reviewAt, passed, remaining, updatedAt: saved?.updatedAt || 0 } as const;
   });
   const firstReview = lessons.reduce((a, b) => a.reviewAt <= b.reviewAt ? a : b);
   const next = firstReview.reviewAt <= now ? firstReview :
     lessons.find(l => l.mode === 'missed') || lessons.find(l => l.mode === 'check') || lessons.find(l => l.mode === 'resume') ||
     lessons.find(l => l.mode === 'learn') || firstReview;
-  return { lessons, next, updated: lessons.reduce((time, lesson) => Math.max(time, lesson.updatedAt), 0) };
+  return { lessons, next };
 }
 
 export function date(time: number) {
   return new Date(time).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 }
+
+export function library(now: number) {
+  const { saved, warning } = copies();
+  const all = [...saved, ...Object.keys(LEPORO_LIBRARY.courses).map(id => LeporoCourses.pack(LEPORO_LIBRARY, id))];
+  const courses = all.map((data, i) => {
+    const local = i < saved.length, id = data.course, key = (local ? 'copy=' : 'course=') + id;
+    const entry = data.courses[id], progress = schedule(data, local, now);
+    const passed = progress.lessons.filter(lesson => lesson.passed).length;
+    return { ...progress, data, local, id, key, entry, passed, href: 'app.html?' + key };
+  });
+  return { courses, warning };
+}
+export type Course = ReturnType<typeof library>['courses'][number];
+export type Task = Course['next'];

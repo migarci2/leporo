@@ -169,7 +169,7 @@ function browse() {
     $('listing').hidden = false;
     $('listing').replaceChildren(element('h1', 'Copy unavailable'),
       element('p', 'Open your library in the browser where you cloned this course.'),
-      link('My library →', 'app.html', 'button primary'));
+      link('My courses →', 'app.html?courses', 'button primary'));
     return;
   }
   if (show) {
