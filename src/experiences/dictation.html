@@ -1,0 +1,66 @@
+<style>
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+  .row + .row { margin-top: 14px }
+  input { flex: 1 1 14em; min-width: 0; min-height: 46px; padding: 8px 12px; border: 1px solid #767676; background: #fff }
+  .check { color: #fff; background: #171717; border-color: #171717; font-weight: 600 }
+  button, .hare p, textarea, input, li { border-radius: 0 }
+  button:disabled { color: #6b6b6b; background: #e9e9e9; border-color: #e9e9e9; cursor: default }
+  #heard { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none }
+  #heard li { padding: 2px 8px; border: 1px solid #c9c9c9; }
+  #heard .gap { border: 2px solid #a3262b; color: #a3262b; padding: 1px 7px }
+  .problem { margin: 12px 0 0; color: #a3262b }
+  [hidden] { display: none !important }
+</style>
+<div class="row"><button id="play">Listen</button></div>
+<div class="row"><input id="text" aria-label="What you hear" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="400"><button class="check" id="check">Check</button></div>
+<ol id="heard" aria-label="Words so far" hidden></ol>
+<p class="problem" id="problem" role="alert" hidden></p>
+<script>
+leporo.start(({ data, check, draft }) => {
+  const at = id => document.getElementById(id), play = at('play'), text = at('text'), heard = at('heard'), problem = at('problem');
+  const words = value => value.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  const wanted = words(data.text);
+  text.lang = heard.lang = data.lang;
+  text.value = draft ?? '';
+  text.oninput = () => leporo.save(text.value);
+
+  play.onclick = async () => {
+    problem.hidden = true;
+    play.disabled = true;
+    try { await leporo.speak(data.text, data.lang); }
+    catch (error) { problem.textContent = error.message; problem.hidden = false; }
+    play.disabled = false;
+    text.focus();
+  };
+
+  /** Which words of the sentence are there, in order. A word too many or too few doesn’t spoil the rest. */
+  function match(given) {
+    const best = Array.from({ length: wanted.length + 1 }, () => Array(given.length + 1).fill(0));
+    for (let i = wanted.length - 1; i >= 0; i--) for (let j = given.length - 1; j >= 0; j--) {
+      best[i][j] = wanted[i] === given[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+    }
+    const found = wanted.map(() => false);
+    for (let i = 0, j = 0; i < wanted.length && j < given.length;) {
+      if (wanted[i] === given[j]) { found[i++] = true; j++; } else if (best[i + 1][j] >= best[i][j + 1]) i++; else j++;
+    }
+    return found;
+  }
+  function answer() {
+    const given = words(text.value);
+    if (!given.length) return text.focus();
+    const found = match(given), passed = found.every(Boolean) && given.length === wanted.length;
+    if (!passed && !check) {
+      heard.hidden = false;
+      heard.replaceChildren(...wanted.map((word, i) => {
+        const item = document.createElement('li');
+        item.textContent = found[i] ? word : '…';
+        if (!found[i]) { item.className = 'gap'; item.setAttribute('aria-label', 'missing'); }
+        return item;
+      }));
+    }
+    leporo.finish(passed, text.value);
+  }
+  at('check').onclick = answer;
+  text.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) answer(); };
+});
+</script>

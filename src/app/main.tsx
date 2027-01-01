@@ -65,7 +65,7 @@ function App() {
   if (params.has('graph')) {
     tab = 'graph';
     title = 'Graph';
-    content = <Graph courses={active} initial={params.get('concept')} me={me} />;
+    content = <Graph courses={active} initial={params.get('concept')} />;
   } else if (params.has('changes')) {
     title = 'Pull requests';
     content = <Proposals params={params} />;

@@ -13,8 +13,8 @@ export class Meter {
   storage: Storage;
   constructor(state: { storage: Storage }) { this.storage = state.storage; }
   async fetch(request: Request) {
-    const { who, total } = await request.json();
-    const use = take(await this.storage.get('use'), who, total);
+    const { who, cost, total } = await request.json();
+    const use = take(await this.storage.get('use'), who, cost, total);
     if (use) await this.storage.put('use', use);
     return Response.json(!!use);
   }
@@ -24,9 +24,9 @@ export default {
   async fetch(request: Request, env: Bindings) {
     const url = new URL(request.url);
     if (/^\/api(?:\/|$)/.test(url.pathname) || request.method !== 'GET') {
-      const meter = async (who: string, total: number) => {
+      const meter = async (who: string, cost: number, total: number) => {
         const counter = env.METER.get(env.METER.idFromName('gemini'));
-        return (await counter.fetch(new Request(url.origin, { method: 'POST', body: JSON.stringify({ who, total }) }))).json();
+        return (await counter.fetch(new Request(url.origin, { method: 'POST', body: JSON.stringify({ who, cost, total }) }))).json();
       };
       return handle(request, { ...env, LEPORO_GITHUB_TOKEN: undefined, meter });
     }

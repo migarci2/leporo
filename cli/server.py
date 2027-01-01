@@ -36,7 +36,10 @@ def add_parser(subparsers):
     serve.add_argument("--course", metavar="ID", help="open the selected course first")
     serve.add_argument("--port", type=int, default=4317)
     serve.add_argument("--open", action="store_true", help="open in your browser")
-    serve.add_argument("--gemini", action="store_true", help="enable optional article extraction using GEMINI_API_KEY")
+    serve.add_argument("--gemini", action="store_true",
+                       help="extract articles, check answers and use voice with GEMINI_API_KEY")
+    serve.add_argument("--antigravity", action="store_true",
+                       help="use the local agy command for articles and answers, keeping --gemini for voice")
 
 
 def copy_assets(directory):
@@ -82,10 +85,22 @@ class Reader(SimpleHTTPRequestHandler):
         self.start = start
         super().__init__(*args, **kwargs)
 
-    def send_head(self):
+    def setup(self):
+        if getattr(self.server, "antigravity", False):
+            self.timeout = 5
+        super().setup()
+
+    def local_host(self):
         port = self.server.server_port
-        if self.headers.get("Host") not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
+        host = self.headers.get("Host")
+        return host in {f"127.0.0.1:{port}", f"localhost:{port}"} and self.headers.get_all("Host") == [host]
+
+    def send_head(self):
+        if not self.local_host():
             self.send_error(403)
+        elif self.path == "/api/tutor":
+            from . import gemini
+            gemini.reply(self, 200, gemini.tutor(self.server))
         elif self.path.split("?", 1)[0] == "/":
             self.send_response(302)
             self.send_header("Location", self.start)
@@ -126,6 +141,8 @@ def run(args, root, library):
 
     if not 0 <= args.port <= 65535:
         raise ValueError("Choose a port between 0 and 65535.")
+    if args.antigravity and not shutil.which("agy"):
+        raise ValueError("Install the Antigravity CLI (agy) or start the reader without --antigravity.")
     course = args.course
     if not course and (root / ".git").exists() and shutil.which("git"):
         course = _call(root, "git", "config", "--local", "--get", "leporo.course", allow=(1,))
@@ -137,6 +154,9 @@ def run(args, root, library):
         handler = partial(Reader, directory=directory, start=start)
         with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
             server.gemini = args.gemini
+            server.antigravity = args.antigravity
+            # Let active requests reap agy and remove their workspaces on Ctrl+C.
+            server.daemon_threads = not args.antigravity
             url = f"http://127.0.0.1:{server.server_port}/"
             print(json.dumps({"url": url}) if args.json else f"Open {url} · Ctrl+C to stop", flush=True)
             if args.open:

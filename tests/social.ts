@@ -208,7 +208,7 @@ try {
   await student.getByLabel('Passage').fill('Halve every ingredient. Then check the oven time.');
   fake.gemini.answer = { status: 500, body: {} };
   await button(student, 'Send to Gemini').click();
-  await student.getByRole('alert').getByText('Gemini could not find valid concepts').waitFor();
+  await student.getByRole('alert').getByText('Gemini could not give a valid answer').waitFor();
   assert.match(await student.getByLabel('Passage').inputValue(), /oven time/, 'a failed answer keeps the text');
   fake.gemini.answer = undefined;
   await button(student, 'Send to Gemini').click();
@@ -227,11 +227,12 @@ try {
     Object.assign(window, { chrome: { runtime: { sendMessage: async () => ({ reading, excerpt: 'Compare two amounts.' }) } } });
   });
   await student.route('**/api/me', route => route.fulfill({ status: 404, body: '' }));
+  await student.route('**/api/tutor', route => route.fulfill({ json: { source: 'Antigravity', can: ['extract', 'judge'] } }));
   await student.route('**/api/extract', route => route.fulfill({ status: 404, json: { error: 'Start the local reader with --gemini.' } }));
   await student.goto(server.url + '/app.html?graph&from=extension#leporo=' + 'a'.repeat(32) + '.' + crypto.randomUUID());
   await student.getByRole('heading', { name: 'Review passage' }).waitFor();
   assert.equal(await student.getByLabel('Address').count(), 0);
-  await student.getByText('Your local server will send').waitFor();
+  await student.getByText('through Antigravity').waitFor();
   await button(student, 'Send to Gemini').click();
   await student.getByRole('alert').getByText('Start the local reader with --gemini.').waitFor();
 

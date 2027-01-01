@@ -1,7 +1,7 @@
 import { authentication } from './auth.ts';
 import { fields, fork, load, propose, publish, text, titleBody, moves } from './courses.ts';
 import * as shared from './experiences.ts';
-import { extract } from './gemini.ts';
+import * as gemini from './gemini.ts';
 import { activity, experiences, head, list, metadata, newest, person, profile, search, starred } from './discover.ts';
 import { check, encode, github, owner, Problem, readJson, repoPath, sha, type Env, type GitHub } from './github.ts';
 import courses from './validator.ts';
@@ -82,10 +82,10 @@ async function route(request: Request, env: Env) {
   if (get && pathname === '/api/me') {
     const user = await auth.session().catch(() => null);
     return json({
-      person: user ? person(user) : null, name: user?.name, write: !!user?.write, local: auth.local, signin: auth.signin,
-      gemini: !!env.GEMINI_API_KEY
+      person: user ? person(user) : null, name: user?.name, write: !!user?.write, local: auth.local, signin: auth.signin
     });
   }
+  if (get && pathname === '/api/tutor') return json(gemini.abilities(env));
   if (get && pathname === '/api/courses') return json(await search(gh, searchParams));
   if (get && pathname === '/api/experiences') return json(await experiences(gh, searchParams));
   const profilePath = /^\/api\/people\/([^/]+)$/.exec(pathname);
@@ -101,7 +101,8 @@ async function route(request: Request, env: Env) {
     check(!following || following === '1' || following === '0');
     return json(await activity(gh, following === '1', token));
   }
-  if (post && pathname === '/api/extract') return json(await extract(env, input, user?.login ?? ''));
+  const ability = /^\/api\/(extract|judge|speak|listen)$/.exec(pathname);
+  if (post && ability) return gemini.request(env, ability[1], user?.login ?? '', input);
   if (!get) {
     if (!user) throw new Problem('signin', 401);
     if (!user.write) throw new Problem('scope', 403);

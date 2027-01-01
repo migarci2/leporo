@@ -3,7 +3,7 @@ import { languages } from '../experiences/code.js';
 
 // The standalone reader and the library load the same trusted plugins, even over file://.
 export const courses = buildSync({
-  entryPoints: ['src/courses.js'], globalName: 'LeporoCourses',
+  entryPoints: ['src/courses.js'], globalName: 'LeporoCourses', loader: { '.html': 'text' },
   bundle: true, minify: true, write: false, target: 'es2022'
 }).outputFiles[0].text;
 

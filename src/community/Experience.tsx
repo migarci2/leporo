@@ -118,7 +118,8 @@ const contract = `Write two files for a Leporo experience, a new kind of exercis
 experience.html is one self-contained page of up to 1 MB. It runs in a closed frame with no network, storage, cookies, workers or nested frames, so put styles, scripts and images inside it. Draw only the activity. Leporo shows the title, the instructions, the solution and the buttons around it.
 
 Call leporo.start(({ data, check, draft }) => { ... }) once. "data" is the JSON object of the exercise, "draft" is the last saved value or undefined, and "check" is true in the independent check, where you must not show hints.
-Call leporo.save(value) when the learner changes something, and leporo.finish(passed, value) with true or false when they answer. Values are JSON of up to 4 KB. In practice the learner can finish again after a miss.
+Call leporo.save(value) when the learner changes something, and leporo.finish(passed, value) with true or false when they answer. Values are JSON of up to 8 KB. In practice the learner can finish again after a miss.
+Leporo can also help, outside the page. Await leporo.can('judge' | 'listen' | 'speak') first, and work without it when it is false. leporo.speak(text, lang) reads up to 400 characters aloud. leporo.listen() returns what the learner says, in writing. leporo.judge(points, answer) returns { points: [{ met, quote }], question }. Call them from a click and show error.message when they fail.
 
 Read everything that changes between exercises from "data", so an author can write new ones without touching the page. Make it work with a keyboard, a screen reader, touch and a 300 px wide screen. Respect prefers-reduced-motion.
 

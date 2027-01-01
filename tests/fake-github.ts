@@ -1,3 +1,4 @@
+import { simulate } from './fake-gemini.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -251,12 +252,7 @@ export async function startFakeGitHub({ port = 0, seed = false } = {}) {
         if (req.headers['x-goog-api-key'] !== gemini.key) return send({ error: { code: 'authentication', message: gemini.key } }, 401);
         gemini.calls.push(body);
         if (gemini.answer) return send(gemini.answer.body, gemini.answer.status);
-        const sentences: string[] = JSON.parse(body.input).text.match(/[^.!?。]+[.!?。]?/g).map((s: string) => s.trim()).filter(Boolean).slice(0, 3);
-        const concepts = sentences.map((summary, i) => ({
-          id: 'demo-concept-' + hash(summary).slice(0, 8), title: summary.split(/\s+/).slice(0, 5).join(' ').slice(0, 80).replace(/[.!?。]$/, ''),
-          summary: summary.slice(0, 700), requires: i ? ['demo-concept-' + hash(sentences[i - 1]).slice(0, 8)] : []
-        }));
-        return send({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ concepts }) }] }] });
+        return send(simulate(body));
       }
       if (get && path === '/login/oauth/authorize') {
         const redirect = q.get('redirect_uri')!, target = new URL(redirect);

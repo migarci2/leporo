@@ -5,7 +5,6 @@ import { changeReading, connections, provenance, readings, receive, type Deliver
 import type { Course } from './model';
 import { ReadingEditor } from './ReadingEditor';
 import { Passage } from './Passage';
-import type { Me } from '../community/api';
 
 function Neighborhood({ current, ideas, focus }: { current: Idea; ideas: Map<string, Idea>; focus: (id: string) => void }) {
   function neighbors(links: Map<string, string>, side: string) {
@@ -40,7 +39,7 @@ function Clipper({ open }: { open: boolean }) {
 
 const blank: Reading = { format: 'leporo-page/1', title: '', url: '', via: 'outline', concepts: [] };
 
-export function Graph({ courses, initial, me }: { courses: Course[]; initial: string | null; me: Me | null }) {
+export function Graph({ courses, initial }: { courses: Course[]; initial: string | null }) {
   const { sources, warning } = readings();
   const ideas = connections(courses, sources);
   const [picked, setPicked] = useState(() => new URLSearchParams(location.hash.slice(1)).get('concept') || initial);
@@ -50,7 +49,9 @@ export function Graph({ courses, initial, me }: { courses: Course[]; initial: st
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState<Reading>();
   const [loading, setLoading] = useState(location.hash.startsWith('#leporo='));
+  const [helper, setHelper] = useState<Awaited<ReturnType<typeof LeporoCourses.abilities>>>();
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { LeporoCourses.abilities().then(setHelper); }, []);
 
   function top() {
     requestAnimationFrame(() => {
@@ -98,7 +99,7 @@ export function Graph({ courses, initial, me }: { courses: Course[]; initial: st
   }
   if (loading) return <p role="status">Opening your draft…</p>;
   if (editor) return <section class="reading-editor">
-    {editor.item.excerpt !== undefined ? <Passage item={editor.item} cloud={!!me} done={reading => review({ reading })}
+    {editor.item.excerpt !== undefined ? <Passage item={editor.item} source={helper?.source ?? null} done={reading => review({ reading })}
       cancel={() => { setEditor(undefined); top(); }} /> :
     <ReadingEditor {...editor} ideas={ideas} finish={id => {
       setEditor(undefined);
@@ -118,7 +119,7 @@ export function Graph({ courses, initial, me }: { courses: Course[]; initial: st
         event.currentTarget.value = '';
       }} />
       <div class="button-row">
-        {me?.gemini && <button class="button primary" onClick={() => review({ reading: blank, excerpt: '' })}>Read with Gemini</button>}
+        {helper?.can.includes('extract') && <button class="button primary" onClick={() => review({ reading: blank, excerpt: '' })}>Read with Gemini</button>}
         <button class="button" onClick={() => input.current?.click()}>Import reading</button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 ---
 import videoCss from '../experiences/video.css?raw';
+import tutorCss from '../experiences/tutor.css?raw';
 interface Props {
   title: string;
   description: string;
@@ -31,7 +32,7 @@ const { title, description, style, scripts, preview = 'share', previewAlt = 'Lep
   <link rel="apple-touch-icon" href="brand/app-icon-192.png">
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
-  {[style].flat().map(name => <link rel="stylesheet" href={`site/${name}.css`} />)}{scripts.includes('courses') && <style is:inline set:html={videoCss} />}
+  {[style].flat().map(name => <link rel="stylesheet" href={`site/${name}.css`} />)}{scripts.includes('courses') && <style is:inline set:html={videoCss + tutorCss} />}
   {scripts.map(name => import.meta.env.DEV && ['app', 'community'].includes(name)
     ? <script is:inline type="module" src={`/src/${name}/main.tsx`}></script>
     : <script is:inline defer src={`site/${name}.js`}></script>)}

@@ -79,10 +79,13 @@ declare global {
     keep(repo: string, sha: string, html: string): Promise<unknown>;
     kept(repo: string, sha: string): Promise<string | undefined>;
     download(repo: string, sha: string): Promise<string>;
+    pages: Record<string, string>;
+    abilities(): Promise<{ source: 'Gemini' | 'Antigravity' | null; can: string[] }>;
+    ask(ability: string, input: unknown): Promise<unknown>;
     play(html: string, options: {
-      title: string; data?: unknown; check?: boolean; draft?: unknown;
+      title: string; task?: string; data?: unknown; check?: boolean; draft?: unknown;
       onfinish?(result: { passed: boolean; value?: unknown }): void; onsave?(value: unknown): void; onerror?(message: string): void;
-    }): { element: HTMLIFrameElement; stop(): void };
+    }): { element: HTMLElement; stop(): void };
     pack(library: Library, id: string): Copy;
     parse(raw: string): Copy;
     key(id: string): string;

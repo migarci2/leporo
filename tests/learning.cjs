@@ -179,7 +179,7 @@ const day = 86400000;
         assert.equal((await progress()).drill, undefined);
         assert.equal((await progress()).passes, 2);
       }
-      if (xp === 35) assert.match(await page.locator('.rewards summary').innerText(), /1 of 10 skills fluent/);
+      if (xp === 35) assert.match(await page.locator('.rewards summary').innerText(), /1 of 12 skills fluent/);
       if (interval === 1) {
         assert.match(await page.locator('#start').innerText(), /Review solution/);
         await page.getByText('Practice one step').click();

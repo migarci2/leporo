@@ -69,7 +69,7 @@ class ReaderCLI(unittest.TestCase):
         script = (self.output / "site/library.js").read_text()
         library = json.loads(script.removeprefix("const LEPORO_LIBRARY = ").rstrip(";\n"))
         self.assertEqual(set(library["courses"]), {COURSE})
-        self.assertEqual(set(library["lessons"]), {"projection", "least-squares"})
+        self.assertEqual(set(library["lessons"]), {"projection", "least-squares", "explain-fit"})
         self.assertEqual(library["lessons"]["projection"]["title"], edited["title"])
         page = (self.output / "lesson.html").read_text()
         data = page.split('<script type="application/json" id="content">', 1)[1].split("</script>", 1)[0]

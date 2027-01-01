@@ -3,7 +3,7 @@ import { parsePage, sourceUrl, type Reading } from '../../extension/reading.js';
 import type { Delivery } from './readings';
 
 /** The text a person is about to send, and where it comes from. Gemini’s answer goes on to review. */
-export function Passage({ item, cloud, done, cancel }: { item: Delivery; cloud: boolean; done: (reading: Reading) => void; cancel: () => void }) {
+export function Passage({ item, source, done, cancel }: { item: Delivery; source: string | null; done: (reading: Reading) => void; cancel: () => void }) {
   const { reading, excerpt } = item;
   const [title, setTitle] = useState(reading.title);
   const [address, setAddress] = useState(reading.url);
@@ -18,15 +18,7 @@ export function Passage({ item, cloud, done, cancel }: { item: Delivery; cloud: 
     setWaiting(true);
     try {
       const url = sourceUrl(address);
-      const response = await fetch('/api/extract', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error',
-        body: JSON.stringify({ title, text }), signal: AbortSignal.timeout(45000)
-      });
-      const result = await response.json().catch(() => null);
-      // The local reader answers with a plain sentence and Leporo Cloud with a code and a sentence.
-      if (!response.ok || !result) throw new Error(result?.error?.message || result?.error ||
-        (cloud ? 'The server did not answer. Try again in a moment.' : 'Start the local app with leporo serve --gemini and a server-side GEMINI_API_KEY.'));
-      const page = parsePage(result);
+      const page = parsePage(await LeporoCourses.ask('extract', { title, text }));
       if (open.current) done({ ...page, url, via: 'agent' });
     } catch (e) {
       setError(e instanceof Error && e.constructor === Error ? e.message : 'Could not reach Gemini. Check your connection and try again.');
@@ -36,8 +28,7 @@ export function Passage({ item, cloud, done, cancel }: { item: Delivery; cloud: 
   // Only the button sends. Enter in a field does not.
   return <form onSubmit={event => event.preventDefault()}>
     <h1>{excerpt ? 'Review passage' : 'Read with Gemini'}</h1>
-    <p class="intro">{cloud ? 'Google’s Gemini API will read this title and passage. Leave out anything private.' :
-      'Your local server will send this title and passage to Gemini. API charges may apply.'}</p>
+    <p class="intro">Gemini will read this title and passage{source === 'Antigravity' && ' through Antigravity'}. Leave out anything private.</p>
     <label>Article title<input value={title} required maxLength={200} disabled={waiting}
       onInput={e => setTitle(e.currentTarget.value)} /></label>
     {!reading.url && <label>Address<input type="url" value={address} required maxLength={4096} disabled={waiting} placeholder="https://"

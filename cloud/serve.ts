@@ -38,8 +38,8 @@ export async function startServer({
   }
   // ponytail: one process counts in memory, so a restart starts the day again. Keep it on disk if that matters.
   let use: Use | undefined;
-  const meter = async (who: string, total: number) => {
-    const next = take(use, who, total);
+  const meter = async (who: string, cost: number, total: number) => {
+    const next = take(use, who, cost, total);
     use = next ?? use;
     return !!next;
   };
@@ -110,9 +110,10 @@ export async function startServer({
 if (import.meta.main) {
   const { values } = parseArgs({ options: { port: { type: 'string' }, gh: { type: 'boolean' } } });
   const { HOST, PORT, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY, GITHUB_API,
-    GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN, GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL, GEMINI_DAILY } = process.env;
+    GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN, GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL,
+    GEMINI_TTS_MODEL, GEMINI_DAILY } = process.env;
   const env = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY, GITHUB_API, GITHUB_WEB, GITHUB_RAW, LEPORO_GITHUB_TOKEN,
-    GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL, GEMINI_DAILY };
+    GEMINI_API, GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TTS_MODEL, GEMINI_DAILY };
   const server = await startServer({ host: HOST, port: Number(values.port ?? PORT ?? 4400), gh: values.gh, env });
   console.log('Open ' + server.url);
 }

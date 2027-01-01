@@ -9,9 +9,10 @@ export interface Env {
   GEMINI_API?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GEMINI_TTS_MODEL?: string;
   GEMINI_DAILY?: string;
-  /** Takes one of the day’s passages for a login, or for the guests. */
-  meter?: (who: string, total: number) => Promise<boolean>;
+  /** Takes part of the day’s requests for a login, or for the guests. */
+  meter?: (who: string, cost: number, total: number) => Promise<boolean>;
 }
 
 export const messages = {
@@ -23,7 +24,7 @@ export const messages = {
   conflict: 'Refresh the course and check the latest changes before trying again.',
   limited: 'Wait for the GitHub rate limit to reset and try again.',
   github: 'GitHub could not complete this request, please try again later.',
-  gemini: 'Gemini could not find valid concepts. Try again or change the passage.'
+  gemini: 'Gemini could not give a valid answer. Try again or change the text.'
 };
 
 export class Problem extends Error {

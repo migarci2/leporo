@@ -151,6 +151,34 @@ def _activity(step):
     assert len(data.encode("utf-16-le")) <= 2 * 16384, "Keep the data of an activity under 16 KB"
 
 
+LIMITS = json.loads((ROOT / "src/experiences/tutor.json").read_text(encoding="utf-8"))["limits"]
+
+
+def _short(value, limit):
+    return strings([value]) and len(value.encode("utf-16-le")) <= 2 * limit
+
+
+def _language(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*", value)
+
+
+def _teach(step):
+    _activity(step)
+    data = step["data"]
+    assert "points" in data and data.keys() <= {"points", "lang"} and isinstance(data["points"], list), "Expected the points of a full answer"
+    assert 1 <= len(data["points"]) <= LIMITS["points"] and all(_short(point, LIMITS["point"]) for point in data["points"]), \
+        f"Write 1 to {LIMITS['points']} points of up to {LIMITS['point']} characters"
+    assert "lang" not in data or _language(data["lang"]), "Expected a language such as es-ES"
+
+
+def _dictation(step):
+    _activity(step)
+    data = step["data"]
+    assert data.keys() == {"text", "lang"} and _language(data["lang"]), "Expected a text and a language such as es-ES"
+    assert _short(data["text"], LIMITS["speak"]) and not re.search(r"[\x00-\x1f\x7f-\x9f]", data["text"]) \
+        and any(map(str.isalnum, data["text"])), f"Dictate one line of up to {LIMITS['speak']} characters"
+
+
 def _trajectory(step):
     limits = {"speed": (5, 40), "angle": (5, 85), "target": (1, 160), "tolerance": (1, 10)}
     assert step.keys() <= {"type", "title", "body", "solution", "media", *limits}, "Unexpected trajectory fields"
@@ -167,7 +195,8 @@ def _video(step):
     assert len(step["media"]) == 1 and step["media"][0]["type"] == "video", "Expected one video"
 
 
-EXPERIENCES = {"standard": _standard, "code": _code, "trajectory": _trajectory, "video": _video}
+EXPERIENCES = {"standard": _standard, "code": _code, "trajectory": _trajectory, "video": _video,
+               "teach": _teach, "dictation": _dictation}
 
 
 def _links(step, sources):
@@ -189,7 +218,7 @@ def validate(lesson):
     mode = lesson.get("experience", "standard")
     assert isinstance(mode, str), "Unknown lesson experience"
     shared = REPOSITORY.fullmatch(mode)
-    assert shared or mode in ("standard", "code", "mixed"), "Unknown lesson experience"
+    assert shared or mode in ("standard", "code", "mixed", "teach", "dictation"), "Unknown lesson experience"
     steps = lesson["steps"]
     assert strings([lesson["title"]]) and isinstance(steps, list) and 1 <= len(steps) <= 24
     if "requires" in lesson:
@@ -234,7 +263,7 @@ def validate(lesson):
         assert len(plugins) >= 2, "A mixed lesson needs two different plugins"
 
     def prompt(step):
-        extra = {"standard": "table"}.get(mode, "data" if shared else None)
+        extra = {"standard": "table"}.get(mode, "data" if shared or mode in ("teach", "dictation") else None)
         return [step["body"], step.get(extra)]
 
     seen = [prompt(step) for step in steps]

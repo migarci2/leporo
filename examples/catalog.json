@@ -40,7 +40,7 @@
     "linear-models": {
       "title": "Fitting a linear model",
       "stamp": "mathematics",
-      "lessons": ["least-squares"]
+      "lessons": ["least-squares", "explain-fit"]
     },
     "principal-components": {
       "title": "Variance and reconstruction",
@@ -55,7 +55,7 @@
     "recipes": {
       "title": "Reading and scaling a recipe",
       "stamp": "languages",
-      "lessons": ["spanish-portions", "scaling-recipes"]
+      "lessons": ["spanish-portions", "scaling-recipes", "kitchen-dictation"]
     },
     "slicing": {
       "title": "Slices and boundaries",
@@ -74,6 +74,14 @@
     }
   },
   "lessons": {
+    "explain-fit": {
+      "stamp": "hares",
+      "summary": "Teach the hare what a fitted line does, in your own words."
+    },
+    "kitchen-dictation": {
+      "stamp": "languages",
+      "summary": "Hear a recipe in Spanish and write down each step."
+    },
     "projection": {"stamp": "mathematics", "summary": "Find the closest point on a line and measure what’s left over."},
     "least-squares": {"stamp": "mathematics", "summary": "Use projection to calibrate a sensor from noisy measurements."},
     "pca": {"stamp": "mathematics", "summary": "Choose a line that keeps as much variation as possible in a set of readings."},
