@@ -16,6 +16,12 @@ Use the same executable from other folders by putting a symlink to it on your PA
 
 Outside a course checkout, `leporo serve`, `leporo course list` and the three `view` commands open the installed library. Commands that write files use the selected working directory.
 
+## Extract concepts from articles
+
+The [Chrome extension](web.md) works with the regular local reader on port 4317. For optional Gemini API extraction, set `GEMINI_API_KEY` in the server environment and start `./leporo serve --gemini`. Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Keep the key out of the extension, the page and the repository.
+
+**Send to Gemini** submits the reviewed title and passage to the local reader. It calls the [Gemini API with structured output](https://aistudio.google.com/docs/structured-output) and returns proposed concepts for review. Usage may incur charges. The endpoint only accepts same-origin requests to the loopback server and stays disabled without the flag. Static exports have no extraction endpoint.
+
 ## Clone the history
 
 ```sh

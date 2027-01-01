@@ -128,7 +128,7 @@ export function CloneDialog({ repo, course, close, library }: { repo: string; co
   return <dialog ref={dialog} id="clone-dialog" aria-labelledby="clone-title" onClose={close}>
     <header><h2 id="clone-title">Clone</h2>
       <button type="button" class="close" aria-label="Close" onClick={() => dialog.current!.close()}>×</button></header>
-    <a class="button primary" id="clone-local" href={library}>To my library</a>
+    <a class="button primary" id="clone-local" href={library}>To my courses</a>
     <div class="tabs" role="group" aria-label="Git protocol">
       <button type="button" aria-pressed={!https} onClick={() => setHttps(false)}>SSH</button>
       <button type="button" aria-pressed={https} onClick={() => setHttps(true)}>HTTPS</button>

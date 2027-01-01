@@ -11,7 +11,8 @@
     "dev": "astro dev",
     "cloud": "node cloud/serve.ts",
     "cloud:demo": "node tests/fake-github.ts --port 4401 --demo",
-    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node --test tests/cloud.test.ts && node tests/social.ts"
+    "test": "python3 -m unittest discover -s tests && python3 examples/check.py && node tests/site.cjs && node tests/community.cjs && node tests/manifesto.cjs && node tests/app.cjs && node tests/proposals.cjs && node tests/workspace.cjs && node tests/editor.cjs && node tests/activity.cjs && node tests/capture.cjs && node tests/web.cjs && node tests/graph.cjs && node --test tests/cloud.test.ts && node tests/social.ts",
+    "test:extension": "node tests/extension.cjs"
   },
   "dependencies": {
     "preact": "11.3.0"

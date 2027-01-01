@@ -1,0 +1,98 @@
+---
+import Site from '../layouts/Site.astro';
+
+const page = {
+  format: 'leporo-page/1',
+  title: 'How far is the trail?',
+  concepts: [
+    {
+      id: 'segment-clamping',
+      title: 'Clamping a projection to a segment',
+      summary: 'Project onto the whole line. If the projection falls beyond an endpoint, use that endpoint instead.',
+      requires: ['projection']
+    },
+    {
+      id: 'point-segment-distance',
+      title: 'Distance from a point to a segment',
+      summary: 'Measure the straight-line distance from the point to its clamped projection on the segment.',
+      requires: ['segment-clamping']
+    }
+  ]
+};
+const json = JSON.stringify(page, null, 2).replaceAll('<', '\\u003c');
+const snippet = `<script type="application/leporo+json">\n${json}\n</script>`;
+---
+<Site title={page.title + ' · Leporo'} description="Move the hare to see where a projection meets the end of a trail. Try saving this article to your Leporo graph." style="web" scripts={['web']}>
+  <script is:inline type="application/leporo+json" set:html={json} />
+  <nav class="navigation" aria-label="Main">
+    <a href="index.html"><img src="brand/leporo.svg" width="101" height="28" alt="Leporo" /></a>
+    <a href="#publish">For authors</a>
+    <a href="app.html?graph">My graph <span aria-hidden="true">→</span></a>
+  </nav>
+  <main>
+    <article>
+      <header>
+        <h1>{page.title}</h1>
+        <p class="lede">A hare sits three metres north of a straight trail, four metres past its end. How close is the nearest patch of trail?</p>
+      </header>
+
+      <figure>
+        <svg viewBox="0 0 576 202" aria-hidden="true" shape-rendering="crispEdges">
+          <defs>
+            <pattern id="dots" width="32" height="32" y="12" patternUnits="userSpaceOnUse">
+              <rect x="-1" y="15" width="3" height="3" fill="#ccc"/>
+            </pattern>
+            <path id="pine" d="M-2 0h4v-9h12v-4h-4v-4H7v-4h3v-4H7v-5H4v-6H2v-6h-4v6h-2v6h-3v5h-3v4h3v4h-3v4h-4v4h12z"/>
+          </defs>
+          <path fill="url(#dots)" d="M20 53h536v112H20z"/>
+          <g fill="#e1e1e1">
+            <path d="M8 135h12v-4h12v4h8v4h16v-4h6v-4h16v4h10v4h10v4H8z"/>
+            <use href="#pine" x="48" y="142"/>
+            <use href="#pine" x="75" y="142"/>
+            <path d="M355 32h12v-4h8v-4h16v4h6v4h14v4h-56zM310 46h8v-4h13v4h9v4h-30z"/>
+          </g>
+          <g fill="currentColor">
+            <use href="#pine" transform="translate(24 146) scale(1.25)"/>
+            <path d="M1 144h38v3h15v3H1zm59 0h15v3H60zm70-6h4v6h4v-3h4v6h-16v-4h4z"/>
+          </g>
+          <path d="M16 156H560" stroke="#bbb" stroke-width="2" stroke-dasharray="6 6"/>
+          <path d="M160 156H416" stroke="currentColor" stroke-width="6"/>
+          <path fill="currentColor" d="M154 150h12v12h-12zM410 150h12v12h-12z"/>
+          <path id="drop" d="M544 60V156" stroke="#929292" stroke-width="2" stroke-dasharray="5 6"/>
+          <path id="route" d="M544 60L416 156" stroke="currentColor" stroke-width="4" stroke-dasharray="6 5"/>
+          <rect id="nearest" x="409" y="149" width="14" height="14" fill="white" stroke="currentColor" stroke-width="4"/>
+          <image id="walker" href="brand/hare.svg" width="48" height="48" transform="translate(568 12) scale(-1 1)"/>
+          <g fill="currentColor" text-anchor="middle" font-size="21">
+            <text x="160" y="192">A · 0 m</text>
+            <text x="416" y="192">B · 8 m</text>
+          </g>
+        </svg>
+        <figcaption>
+          <label for="position" hidden>Move the hare</label>
+          <input type="range" id="position" min="-4" max="12" value="12" hidden />
+          <output for="position">At x = 12 m, the nearest point is B, 5 m away.</output>
+        </figcaption>
+      </figure>
+
+      <h2>Where the trail ends</h2>
+      <p>The <a href="lesson.html?lesson=projection&amp;from=app/linear-regression">projection</a> drops straight down to the line at 12 m. But the trail only runs from 0 to 8 m. The closest point is B.</p>
+      <p>To <strong>clamp</strong> a projection, keep it if it lands on the trail. If it falls outside, move it to the nearer endpoint. Here the remaining gap is four metres across and three down.</p>
+      <p>Those two distances form the legs of a right triangle. The shortest route measures <strong>√(4² + 3²) = 5 m</strong>. Move the hare between A and B and the horizontal gap vanishes.</p>
+    </article>
+    <aside aria-labelledby="save">
+      <h2 id="save">Keep this in your graph</h2>
+      <p>Click the Leporo icon in Chrome to save both ideas with a link back here. Reading the article leaves your lesson progress untouched.</p>
+      <a href="site/leporo-chrome.zip" download>Download the Chrome extension ↓</a>
+      <details id="publish">
+        <summary>Make your own article work with Leporo</summary>
+        <p>Copy this block into the HTML of your post and replace the example. Give each concept a stable ID. List the IDs it builds on in <code>requires</code>.</p>
+        <p>The block contains data only. It needs no JavaScript, server, tracking or API key.</p>
+        <textarea readonly aria-label="HTML for this article" rows="10" spellcheck="false">{snippet}</textarea>
+        <button id="copy" class="button primary" type="button" hidden>Copy HTML</button>
+        <span role="status"></span>
+        <p>Open the published page, click the Leporo icon and check the concepts and prerequisites before saving.</p>
+        <a href="https://github.com/migarci2/leporo/blob/main/docs/web.md">Read the format guide ↗</a>
+      </details>
+    </aside>
+  </main>
+</Site>

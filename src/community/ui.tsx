@@ -54,7 +54,7 @@ export function Top({ me, path, children }: { me?: Me | null; path?: ComponentCh
       <a href="index.html" class="home" aria-label="Leporo"><img src="brand/hare-16.svg" width="32" height="32" alt="" /></a>
       <span class="crumbs"><a href="#">Community</a>{path}</span>
       <a class="button square" href="#new" aria-label="New course"><Icon name="plus" /></a>
-      <a class="button" href="app.html"><Icon name="book" /><span>My library</span></a>
+      <a class="button" href="app.html?courses"><Icon name="book" /><span>My courses</span></a>
       <Account me={me} />
     </nav>
     {children}

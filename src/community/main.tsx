@@ -28,8 +28,8 @@ function App() {
   }, []);
   const route = copy ? { page: 'course' as const, repo: 'migarci2/leporo', id: copy.course, tab: 'course' as const,
     lesson: hash.replace(/^#/, '').split('/').slice(hash.startsWith('#courses/') ? 2 : 1)[0] } : read(hash);
-  if (missing) return <><Top me={me} /><section class="wrap narrow"><h1>Copy unavailable</h1><p class="empty">Open your library in the browser where you cloned this course.</p>
-    <a class="button primary" href="app.html">My library</a></section></>;
+  if (missing) return <><Top me={me} /><section class="wrap narrow"><h1>Copy unavailable</h1><p class="empty">Open your courses in the browser where you cloned this course.</p>
+    <a class="button primary" href="app.html?courses">My courses</a></section></>;
   if (me === undefined && !copy) return <Top />;
   const who = me || null;
   return route.page === 'course' ? <CourseView key={route.repo + '/' + route.id} route={route} me={who} copy={copy} portable={portable} />

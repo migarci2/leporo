@@ -45,8 +45,8 @@ export function ImportCourse({ params }: { params: URLSearchParams }) {
   }
 
   return <>
-    <a class="back" href="app.html">← My library</a>
-    <h1>{repo ? 'Open from GitHub' : 'Add a course'}</h1>
+    <a class="back" href="app.html?courses">← Courses</a>
+    <h1>{repo ? 'Open from GitHub' : 'Import a course'}</h1>
     {!repo && <div class="import-form">
       <form method="get" action="app.html">
         <label for="repository">Public GitHub repository</label>

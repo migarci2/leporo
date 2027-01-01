@@ -279,10 +279,16 @@ const {steps,held,title}=available?lessons[slug]:{steps:[],title:'Lesson unavail
 document.title=title+' · Leporo';
 byId('paused-title').textContent=title;
 if(selected!==null){
- const link=document.querySelector('#pause a');
- if(course){
+ const link=document.querySelector('#pause a'),back=params.get('return');
+ if(course&&!copy&&available&&back==='graph'){
+  link.href='app.html?graph&concept='+slug;
+  link.lastChild.textContent=' Back to graph';
+ }else if(course&&(back==='today'||back==='reviews')){
+  link.href=back==='today'?'app.html':'app.html?reviews';
+  link.lastChild.textContent=back==='today'?' Back to Today':' Back to reviews';
+ }else if(course){
   link.href='app.html?'+(copy?'copy':'course')+'='+course;
-  link.lastChild.textContent=' Back to my library';
+  link.lastChild.textContent=' Back to course';
  }else if(available && ['home','focus','reuse'].includes(from)){
   link.href=from==='home'?'index.html':'index.html#'+from;
  }else{
@@ -349,14 +355,29 @@ function reveal(el,where='start'){
  el.focus({preventScroll:true});
  el.scrollIntoView({block:where,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
-function advance(){
+function recordStep(){
+ const key='leporo.activity.v1',now=new Date();
+ const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ let days;
+ try{days=JSON.parse(localStorage.getItem(key))}catch(e){if(!(e instanceof SyntaxError))return}
+ if(!days||typeof days!=='object'||Array.isArray(days))days={};
+ for(const [date,count] of Object.entries(days)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(count)||count<0)delete days[date];
+ }
+ days[day]=(days[day]||0)+1;
+ try{localStorage.setItem(key,JSON.stringify(days))}catch{ /* Lesson progress has priority. */ }
+}
+function advance(event){
+ if(byId('reader').hidden||!page.lastElementChild.contains(event.currentTarget))return;
  page.lastElementChild.querySelector('.actions')?.remove();
  if(state.check){
   const recalled=state.answers[0]===held.answer;
   state.intervalDays=recalled?Math.min(30,(state.intervalDays||1)*2):1;
   state.reviewAt=Date.now()+state.intervalDays*86400000;
  }
- state.at++;state.open=false;state.choice=null;save();progress();add(state.at);
+ state.at++;state.open=false;state.choice=null;save();
+ if(canSave)recordStep();
+ progress();add(state.at);
  reveal(page.lastElementChild);
 }
 function feedback(card,s,chosen){

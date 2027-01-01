@@ -25,7 +25,7 @@ export function Publish({ me }: { me: Me | null }) {
         <CopyButton text={brief}>Copy for your agent</CopyButton>
       </div></section>
       <section class="box"><h2 class="head">Share it</h2><div class="body">
-        {saved.length > 0 && <><label for="mine">From my library</label>
+        {saved.length > 0 && <><label for="mine">From my courses</label>
           <select id="mine" onChange={e => { const found = saved.find(s => s.course === e.currentTarget.value); if (found) choose(found); }}>
             {saved.map(s => <option value={s.course} key={s.course}>{s.courses[s.course].title}</option>)}</select></>}
         <label for="file">{saved.length ? 'Or a file' : 'Course file'}</label>

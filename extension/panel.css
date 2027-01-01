@@ -1,0 +1,53 @@
+* { box-sizing: border-box }
+body { margin: 0; background: var(--lp-paper); color: var(--lp-ink); font: 400 .94rem/1.53 var(--lp-ui); overflow-wrap: anywhere }
+main { width: min(100% - 2.4rem, 27rem); margin: auto; padding-bottom: 2rem }
+header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 0; border-bottom: 1px solid var(--lp-line) }
+header img { image-rendering: pixelated; max-width: 46% }
+a, button, summary { cursor: pointer; min-height: 44px; color: inherit; font: inherit; font-weight: var(--lp-weight-semibold); touch-action: manipulation }
+header a { display: inline-flex; align-items: center; text-decoration: none; font-size: .9rem }
+a:hover, summary:hover, .link:hover { text-decoration: underline; text-underline-offset: .21em }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
+section { padding: 1.65rem 0 1.2rem }
+p { color: var(--lp-muted); margin: .55rem 0 .9rem; text-wrap: pretty; font-size: .9rem }
+p:empty, [hidden] { display: none }
+h1 { margin: 0; font: 400 2.35rem/.99 var(--lp-display); text-wrap: balance }
+h2 { font-size: 1rem; margin: 1.2rem 0 .3rem }
+.origin, .caption, .limit, small { font-size: .815rem; color: var(--lp-muted) }
+.origin { margin: 0 0 .7rem }
+.caption { margin-top: .9rem }
+.concepts { list-style: none; margin: 1.55rem 0 .3rem; padding: 0 }
+.concepts li { position: relative; padding: 0 0 1.25rem 1.35rem }
+.concepts li::before { content: ""; position: absolute; top: .42rem; left: 0; width: 9px; height: 9px; background: var(--lp-ink) }
+.concepts li:not(:last-child)::after { content: ""; position: absolute; top: calc(.42rem + 9px); bottom: -.42rem; left: 4px; border-left: 1px dashed #ababab }
+.concepts p { color: #424242; margin: .3rem 0 }
+small { display: block }
+button { width: 100%; background: white; border: 1px solid var(--lp-line); padding: .6rem; border-radius: 4px }
+button:hover { background: var(--lp-wash) }
+button:disabled { opacity: .58; cursor: default }
+button.primary { min-height: 46px; color: var(--lp-paper); background: var(--lp-ink); border-color: var(--lp-ink) }
+.primary:enabled:hover { background: #333 }
+.primary:focus-visible { outline-color: var(--lp-ink) }
+.link { font-size: .86rem; background: none; border: 0; padding-inline: 0; color: var(--lp-muted) }
+.download { display: block; margin-top: .35rem; font-weight: 400 }
+.settings { border-top: 1px solid var(--lp-line); padding-top: .35rem; font-size: .875rem }
+.settings summary { font-weight: 400 }
+summary { line-height: 1.55; padding: .71rem 0 }
+form { padding-top: .55rem }
+label { display: block; margin-bottom: .85rem; font-size: .86rem; font-weight: var(--lp-weight-semibold) }
+.passage { margin-top: 1.3rem }
+textarea, input, select {
+  display: block; width: 100%; min-height: 44px; margin-top: .4rem; border-radius: 4px;
+  resize: vertical; font: 400 .9rem/1.5 var(--lp-ui); color: inherit; background: white;
+  padding: .7rem; border: 1px solid var(--lp-control);
+}
+.agent { border-top: 1px solid var(--lp-line) }
+.agent[open] { padding-bottom: 1rem }
+.agent label { margin-top: .8rem }
+.agent:last-of-type { margin-bottom: 1rem; border-bottom: 1px solid var(--lp-line) }
+.agent p:first-of-type { margin-top: .15rem }
+[role="alert"], .warning { color: var(--lp-error) }
+[role="status"] { color: var(--lp-good) }
+@media (prefers-reduced-motion: no-preference) {
+  button:active { transform: scale(.98) }
+  button { transition: transform 120ms ease-out, background-color 120ms ease-out }
+}

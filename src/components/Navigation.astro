@@ -1,12 +1,12 @@
 ---
-interface Props { page: 'home' | 'community' | 'app' | 'manifesto' }
+interface Props { page: 'home' | 'community' | 'manifesto' }
 const { page } = Astro.props;
 const links = [
   page === 'home' ? ['#method', 'How it works'] : ['index.html', 'Leporo', 'back'],
   page === 'community' ? ['#contribute', 'Contribute'] : ['community.html', 'Community']
 ];
-if (page === 'home' || page === 'app') links.push(['manifesto.html', 'Manifesto']);
-if (page !== 'app') links.push(['app.html', page === 'community' ? 'My library' : 'Open app', 'forward']);
+if (page === 'home') links.push(['manifesto.html', 'Manifesto']);
+links.push(['app.html', 'Open app', 'forward']);
 ---
 <nav id="main-nav" class="navigation" aria-label="Main">
   {links.map(([href, label, direction]) => (

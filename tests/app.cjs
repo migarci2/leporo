@@ -31,6 +31,9 @@ const key = 'leporo.projection.preview.v1';
     };
     await goto('index.html');
     await page.click('#main-nav a[href="app.html"]');
+    await page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+    assert.equal(await page.locator('.task').count(), 2);
+    await page.getByRole('navigation', { name: 'Study' }).getByText('Courses').click();
     await page.locator('.row').first().waitFor();
     assert.equal(await page.locator('.row').count(), 4);
     const original = await page.evaluate(id => LeporoCourses.pack(LEPORO_LIBRARY, id), course);
@@ -163,7 +166,7 @@ const key = 'leporo.projection.preview.v1';
     await remote.goto(root + 'app.html?add');
     await remote.fill('#repository', 'org/course');
     await remote.locator('form button').click();
-    await remote.getByText('Linear regression', { exact: true }).click();
+    await remote.locator('.row.remote').getByText('Linear regression', { exact: true }).click();
     await remote.locator('.confirm').waitFor();
     assert.deepEqual(paths, ['/repos/org/course/commits', ...['catalog','catalog','projection','least-squares'].map(name =>
       '/org/course/' + sha + '/examples/' + name + '.json')]);

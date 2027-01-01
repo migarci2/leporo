@@ -23,7 +23,7 @@ export function Account({ me }: { me?: Me | null }) {
   return <details class="account" ref={menu}><summary aria-label={'Account ' + login}><Avatar login={login} size={2} /></summary>
     <div>
       <a href={'community.html' + personLink(login)}>{login}</a>
-      <a href="app.html">My library</a>
+      <a href="app.html?courses">My courses</a>
       <a href="community.html#new">New course</a>
       {!me.local && <button type="button" onClick={async () => { await api('logout', 'POST'); location.reload(); }}>Sign out</button>}
     </div>

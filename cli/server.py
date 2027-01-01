@@ -12,14 +12,15 @@ import webbrowser
 from examples import check
 from .repository import _call, github_repo
 
-PAGES = ("index", "app", "lesson", "community", "identity", "manifesto")
+PAGES = ("index", "app", "lesson", "community", "identity", "manifesto", "web")
 # Keep local study files, credentials, work in progress and the Git checkout out of the web root.
 ASSETS = {
     "brand": "tokens.css favicon.svg app-icon-192.png wordmark.svg leporo.svg hare.svg hare-16.svg share.png community.png",
     "brand/fonts": "dm-sans.woff2 jersey-10.woff2 dm-sans-OFL.txt jersey-10-OFL.txt",
-    "brand/art": "languages.svg mathematics.svg code.svg hares.svg",
+    "brand/art": "languages.svg mathematics.svg code.svg hares.svg meadow.svg",
     "site": ("style.css method.css community.css manifesto.css app.css setup.js hare.js burrow.js atlas.js "
-             "method.js knowledge.js courses.js community.js manifesto.js mark-github.svg printer.svg "
+             "method.js knowledge.js courses.js community.js manifesto.js web.js web.css graph.css "
+             "mark-github.svg printer.svg "
              "octicons-LICENSE.txt preact-LICENSE.txt"),
     "site/agents": "antigravity.svg codex.svg cursor.svg opencode.svg NOTICE.md",
     ".": "NOTICE.md LICENSE",
@@ -34,6 +35,7 @@ def add_parser(subparsers):
     serve.add_argument("--course", metavar="ID", help="open the selected course first")
     serve.add_argument("--port", type=int, default=4317)
     serve.add_argument("--open", action="store_true", help="open in your browser")
+    serve.add_argument("--gemini", action="store_true", help="enable optional article extraction using GEMINI_API_KEY")
 
 
 def copy_assets(directory):
@@ -49,7 +51,7 @@ def copy_assets(directory):
 
 def render(directory, library, root):
     copy_assets(directory)
-    for name in [*(page + ".html" for page in PAGES), "site/app.js"]:
+    for name in [*(page + ".html" for page in PAGES), "site/app.js", "site/leporo-chrome.zip"]:
         src = check.ROOT / name
         if src.resolve() != src or not src.is_file():
             raise ValueError(f"Missing application page: {name}")
@@ -66,6 +68,11 @@ def render(directory, library, root):
         home = directory / "index.html"
         html = home.read_text(encoding="utf-8").replace("lesson.html?lesson=projection&amp;from=home", "lesson.html")
         check.replace(home, html)
+        if "linear-regression" not in library["courses"] or "projection" not in library["lessons"]:
+            article = directory / "web.html"
+            example = "lesson.html?lesson=projection&amp;from=app/linear-regression"
+            check.replace(article, article.read_text(encoding="utf-8").replace(
+                example, "https://migarci2.github.io/leporo/lesson.html?lesson=projection"))
     check.sync(library, directory, write=True)
 
 
@@ -90,6 +97,10 @@ class Reader(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         super().end_headers()
+
+    def do_POST(self):
+        from . import gemini
+        gemini.handle_post(self)
 
     def list_directory(self, path):
         self.send_error(404)
@@ -124,6 +135,7 @@ def run(args, root, library):
         render(Path(directory), library, root)
         handler = partial(Reader, directory=directory, start=start)
         with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+            server.gemini = args.gemini
             url = f"http://127.0.0.1:{server.server_port}/"
             print(json.dumps({"url": url}) if args.json else f"Open {url} · Ctrl+C to stop", flush=True)
             if args.open:

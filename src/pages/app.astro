@@ -1,18 +1,15 @@
 ---
 import Site from '../layouts/Site.astro';
-import Navigation from '../components/Navigation.astro';
 import HareShapes from '../components/HareShapes.astro';
 ---
 <Site
-  title="My library · Leporo"
+  title="Today · Leporo"
   description="Choose a course, pick up a lesson or review what you learned. Your answers stay in this browser."
-  style="app"
-  scripts={['library', 'courses', 'app']}
+  style={['app', 'graph']}
+  scripts={['library', 'courses', 'hare', 'app']}
 >
-  <Navigation page="app" />
   <HareShapes />
-  <div id="account" class="app-account"></div>
-  <main id="app">
+  <div id="app">
     <noscript>Enable JavaScript to open your library. You can also <a href="manifesto.html">read the manifesto</a>.</noscript>
-  </main>
+  </div>
 </Site>
