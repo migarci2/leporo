@@ -82,26 +82,24 @@
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
 
-  /*
-   * One of the hares on the ground leads the way. The scroll alone decides how far it has come, so the same path
-   * takes it back: a run to the edge, a jump through the mouth and a long fall to the map.
-   */
+  // Scroll controls the path of one hare from the ground to the map and back.
   const lead = document.createElement('canvas'), ink = lead.getContext('2d');
   Object.assign(lead, { className: 'lead', width: 32, height: 40, hidden: true });
   lead.setAttribute('aria-hidden', 'true');
   scene.after(lead);
   const EDGE = .14, JUMP = .16, LAND = .95, REST = .98;
-  let mark = 0, moved = 0, back = false;
+  let mark = 0, moved = 0, back = false, drift = 0;
 
   live(stage, (now, ms) => {
     const { way: p } = Hare.descent(now), hare = Hare.lead(p);
     const hidden = !hare || p === 1;
     if (lead.hidden !== hidden) lead.hidden = hidden;
-    if (hidden) { mark = p; return; }
+    if (hidden) { mark = p; drift = 0; return; }
     if (abs(p - mark) > .004) { back = p < mark; mark = p; moved = now; }
     const from = Hare.takeoff(hare), { edge, headroom } = from, to = Hare.perch();
     const middle = stage.clientWidth / 2, left = from.x < middle, idle = now - moved > 140;
-    let { x, size } = from, y = 0;
+    let { x, size } = from, y = 0, wind = 0;
+    drift = p > JUMP && p < LAND ? clamp(drift + (idle ? ms : -ms) / 180) : 0;
 
     if (p < EDGE) {
       x = mix(from.x, edge, p / EDGE);
@@ -118,6 +116,13 @@
       const flat = headroom + y < 22 * size || (t > over * .4 && t < over * .65);
       const pose = p < JUMP ? 'crouch' : flat ? 'run2' : t < over * .5 ? 'jump' : 'fall';
       Object.assign(hare, { pose, flip: !left, script: [], lift: 0 });
+      // Fade the drift at both ends so the paws meet the ground at the same spot in either direction.
+      if (drift) {
+        const sway = smooth(drift) * smooth(clamp(min(t, 1 - t) * 10));
+        x += size * sway * .8 * sin(now / 310);
+        y += size * sway * (1.3 * sin(now / 215) + .3 * sin(now / 94));
+        if (pose === 'fall') wind = sway;
+      }
     } else {
       ({ x, y, size } = to);
       if (idle || p > REST) Object.assign(hare, { pose: to.hare.pose, flip: to.hare.flip, lift: to.hare.running ? 0 : to.hare.lift });
@@ -128,6 +133,17 @@
     const spot = { x: hare.x, y: hare.y, scale: hare.scale }, ratio = devicePixelRatio || 1;
     const snap = value => round(value * ratio) / ratio;
     ink.clearRect(0, 0, 32, 40);
+    if (wind) {
+      hare.clock += ms;
+      if (wind > .5) hare.pose = hare.still('fall');
+      ink.fillStyle = '#777';
+      for (const column of [3, 12, 28]) {
+        const t = (now / 630 + column / 36) % 1;
+        ink.globalAlpha = .55 * wind * sin(PI * t);
+        ink.fillRect(column, round(34 - t * 24), 1, column === 12 ? 2 : 3);
+      }
+      ink.globalAlpha = 1;
+    }
     Object.assign(hare, { x: 16, y: 33, scale: 1 });
     hare.draw(ink);
     Object.assign(hare, spot);

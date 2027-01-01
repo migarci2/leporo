@@ -92,6 +92,14 @@ const repo = 'https://github.com/migarci2/leporo';
               seen.clear();
               await frame();
               counts.push([seen.size, !!lead && !lead.hidden]);
+              if (top > 0) {
+                const paused = scrollY, start = performance.now(), positions = new Set();
+                while (performance.now() - start < 1100) {
+                  const now = await frame();
+                  if (now - start > 400) positions.add(lead.style.transform);
+                }
+                if (scrollY !== paused || positions.size < 3) throw new Error('The hare should keep falling while the page is still');
+              }
             }
           } finally { Hare.prototype.draw = draw; }
           return counts;

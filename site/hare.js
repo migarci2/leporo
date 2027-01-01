@@ -32,7 +32,8 @@ const Hare = (() => {
   const sprite = (() => {
     const [art, ready] = load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAogAAAAZCAAAAACXh4CpAAAEfElEQVR42u1Z7WHjOgxD824ED4EhOoRH6BgaQWNkBA3xhsAQHuJ+2I4/RMqyLtemPetH2gamLIIgRanAtxvENS4WX4DB+8XhD2Tx9qMS9t+TaLvHITMl+T2EyM/TDQNLFLLB6mfqsOBxkQtFhK3wyE/P5PX7b08RRxsfbbpRjC2E8RMT7DOHy+EBu4oR99y/ZocbBMCwWuLtbxeV1glDaZ+4e961FMvGBHuJkRe2Go2OpsDH81KO5xOCIcalKN6eJI7Q1F+4Vm7ZI3tsGfzzYvmdh1PYjjQ6K09zIAJJgvToI5/fQUatMuC/Hdi9v6sbTLtB/wM2VoDaJkQH3NMKY9d13QACA7thYXDGBtOqahlt0KuMoUMCBodehw2A78NKh3iPkthBdkDYjXT4VPhMucgwrOP1VkyUDLp/2FgZqp1wfpSgsDHjflfJ9xTlViOoimU0QK90bNZZjAAhpu23vWBbcMs8vUdOCmD9vtuZDszdEw8ga0LmmyyXSwSRZxVgWXFzNiv41Qa9wOhbdQhlOpyfpT8ds0NGFVM2wnW83lCZFAAJeY75kD0hl8wSKsveWO+o3VwLlL+HK6dt2KyjIwIb2pP5lZBd2NbM+zVqNI4mX9qVPS5/MzFM3d0RiRVllsC0+LccklucF7MTkDUhl59pT6slKc7aGD+Vv12eELneTuSsQs52Dz/B5pPfxxdCs++q3ny3OkwelICN3BYeKSBE1ZBYo6gF+LVHROYLJPw6eQQZE65ajrWdCJECIdMlzZ0g0cccoumvpmSVryd5eVK0epH2sNDcilZ5fThnaVQ9BIralj31E5HU47RbDGWdorha/S+zLNffclZAshchc7OZfDUKW5p+TT0BhGVTGaGDRo5evNS4T04tSfo6iE0afUTFdi31Y2C2chtlO5nePypJPFSUCPZTIN8st+R7/Axo6TgIxrzfy9pABMEJUMAD6p3aRgg0mH/0qVnw+ZBgYWubdaovhign1U1o2rEl//Rj1YKACPRIvYxrCacJWPVf8rShR0G5Pa306ZSVREDGsY0p32EDkqvD+IBSQnbnKgFIkmVfPIiI7vLpu3cIkWyw8qks3DK7kMzrlx0v9+13EWHkWLvoHJ3mRhUyBOuACyHOhehm0C8/MgUI1Varg0Wuj4SQp2v05o8bxJZr8pOhFA4W0m78J8RYaTOIJD1oLFMnrcx3rVyQryfHw1RsOJTyy7iF6B1rKncvIoBEI4K77fz25IawClrdDuwW2PfBYC/WN/BZ5vX9zD3tOCZlmtOm+/ScIku9p99g8qzVwbtODR3pME1PqVq+Donrd8boLSUXoh5XATQtngnBXXaMMcQ/4DkZM4atIvfHxGAgUs8kkQUVjh/pPIQmqxzSNBXNGJPpuLVwYZ1qtBwS/csl5bO9ZYkno44+HQLCqUJXXxFjoVhGt4ZG+2nThCAIKPWZY58JjSgdekki2kZMB3tKPA8FxOAKIPo7yt+QwDW+x2D/ksu6XZH5x8Zr6vAS4j9YEi8KrvEKI1wUXOMa3vgNVJZNb0wWY5wAAAAASUVORK5CYII=');
     const names = ['sit', 'rise', 'rise2', 'sit2', 'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'run6',
-      'nap0', 'nap1', 'nap2', 'nap3', 'nap4', 'up', 'crouch', 'jump', 'fall', 'land', 'gather', 'groom', 'startle', 'blink', 'upblink'];
+      'nap0', 'nap1', 'nap2', 'nap3', 'nap4', 'up', 'crouch', 'jump', 'fall', 'land', 'gather', 'groom', 'startle', 'blink', 'upblink',
+      'fallIn', 'fallOut'];
     const sheets = {};
     function sheet(color) {
       if (sheets[color]) return sheets[color];
@@ -44,12 +45,17 @@ const Hare = (() => {
       const tones = [null, body, body, body, ear, eye];
       const strip = layer(names.length * 29, 27), target = strip.getContext('2d');
       names.forEach((name, i) => {
-        const shut = name === 'blink' ? 0 : name === 'upblink' ? 16 : -1, from = shut < 0 ? i : shut;
+        const shut = name === 'blink' ? 0 : name === 'upblink' ? 16 : -1;
+        const kick = name === 'fallIn' ? -1 : name === 'fallOut' ? 1 : 0;
+        const from = kick ? names.indexOf('fall') : shut < 0 ? i : shut;
         for (let y = 0; y < 25; y++) for (let x = 0; x < 27; x++) {
           const tone = round(pixels[(y * plain.width + from * 27 + x) * 4] / 40);
           if (!tone) continue;
           target.fillStyle = tones[tone === 5 && shut >= 0 ? 1 : tone];
-          target.fillRect(i * 29 + 1 + x, 1 + y, 1, 1);
+          // In free fall the front paw paddles while the hind foot and ear tip flutter.
+          const dx = y >= 16 && x < 18 ? kick : 0;
+          const dy = x < 8 ? -kick : x >= 24 ? kick : 0;
+          target.fillRect(i * 29 + 1 + x + dx, 1 + y + dy, 1, 1);
         }
       });
       return sheets[color] = outline(strip);
@@ -59,6 +65,7 @@ const Hare = (() => {
       index: pose => names.indexOf(pose),
       run: travelled => 'run' + floor(travelled / 5) % 7,
       loops: {
+        fall: [['fall', 120], ['fallIn', 130], ['fall', 190], ['fallOut', 110]],
         sit: [['sit', 250], ['rise', 100], ['rise2', 250], ['sit2', 100]],
         nap: [['nap0', 330], ['nap1', 100], ['nap2', 180], ['nap3', 100], ['nap4', 100]]
       },
