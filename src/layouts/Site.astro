@@ -2,7 +2,7 @@
 interface Props {
   title: string;
   description: string;
-  style: string;
+  style: string | string[];
   scripts: string[];
   preview?: string;
   previewAlt?: string;
@@ -26,7 +26,7 @@ const { title, description, style, scripts, preview = 'share', previewAlt = 'Lep
   <link rel="apple-touch-icon" href="brand/app-icon-192.png">
   <link rel="stylesheet" href="brand/tokens.css">
   <link rel="stylesheet" href="site/style.css">
-  <link rel="stylesheet" href={`site/${style}.css`}>
+  {[style].flat().map(name => <link rel="stylesheet" href={`site/${name}.css`} />)}
   {scripts.map(name => import.meta.env.DEV && name === 'app'
     ? <script is:inline type="module" src="/src/app/main.tsx"></script>
     : <script is:inline defer src={`site/${name}.js`}></script>)}

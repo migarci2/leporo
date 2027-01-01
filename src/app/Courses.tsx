@@ -80,6 +80,7 @@ export function CoursePage({ course, plan, update, notice }: Props & { course: C
     <div class="tools">
       {local ? <><a href={course.href + '&edit'}>Edit outline</a><a href={sample}>Edit my copy →</a></>
         : <><a href={sample}>View syllabus</a><a href={'app.html?clone=' + id}>Clone course to edit</a></>}
+      {!local && !plan.archived.includes(course.key) && <a href={'app.html?graph&concept=' + course.next.id}>View in graph</a>}
       <a download={id + '.leporo.json'} href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data))}>Download course</a>
     </div>
     <p class="hint">{local ? 'Your copy lives in this browser. The download leaves out your answers.' :

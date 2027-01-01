@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from urllib.parse import urlsplit
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,8 @@ class ReaderCLI(unittest.TestCase):
                        check=True, stdout=subprocess.PIPE, timeout=10)
         # A checkout can contain both private files and its own copy of the app.
         for name in (".git/config", "notes.txt", "examples/other.json", "examples/check.py",
-                     "app.html", "lesson.html", "site/app.js", "site/library.js", "site/extra.js"):
+                     "app.html", "lesson.html", "web.html", "site/app.js", "site/library.js",
+                     "site/leporo-chrome.zip", "site/extra.js"):
             path = self.course / name
             path.parent.mkdir(exist_ok=True)
             path.write_text("course-local file")
@@ -39,11 +41,23 @@ class ReaderCLI(unittest.TestCase):
         source.write_text(json.dumps(edited))
         subprocess.run([CLI, "build", self.output], cwd=self.course,
                        check=True, stdout=subprocess.PIPE, timeout=10)
-        for name in ("app.html", "manifesto.html", "site/app.js",
+        for name in ("app.html", "manifesto.html", "web.html", "site/app.js", "site/graph.css",
+                     "site/web.css", "site/web.js", "site/leporo-chrome.zip",
                      "site/courses.js", "site/style.css", "site/app.css", "brand/tokens.css",
                      "brand/fonts/dm-sans.woff2", "brand/fonts/jersey-10.woff2", "brand/favicon.svg",
                      "brand/art/mathematics.svg", "brand/art/meadow.svg", "site/hare.js"):
             self.assertEqual((self.output / name).read_bytes(), (ROOT / name).read_bytes(), name)
+        with ZipFile(self.output / "site/leporo-chrome.zip") as extension:
+            self.assertIsNone(extension.testzip())
+            manifest = json.loads(extension.read("manifest.json"))
+            self.assertEqual(manifest["manifest_version"], 3)
+            self.assertEqual(set(manifest["permissions"]), {"activeTab", "scripting", "sidePanel", "storage"})
+            self.assertNotIn("host_permissions", manifest)
+            self.assertNotIn("content_scripts", manifest)
+            for path in (manifest["side_panel"]["default_path"], manifest["background"]["service_worker"],
+                         *manifest["icons"].values(), "panel.js", "panel.css", "LICENSE", "NOTICE.md",
+                         "preact-LICENSE.txt", "brand/fonts/jersey-10-OFL.txt", "brand/fonts/dm-sans-OFL.txt"):
+                self.assertIn(path, extension.namelist())
         self.assertIn('data-portable', (self.output / "community.html").read_text())
         self.assertNotIn('?lesson=projection', (self.output / "index.html").read_text())
         for name in (".git", "notes.txt", "examples/other.json", "examples/check.py", "site/extra.js"):

@@ -14,7 +14,7 @@ export default defineConfig({
         return () => server.middlewares.stack.unshift({
           route: '',
           handle(req, _, next) {
-            req.url = req.url?.replace(/^\/(index|app|community|manifesto|lesson|identity)\.html(?=\?|$)/,
+            req.url = req.url?.replace(/^\/(index|app|community|manifesto|lesson|identity|web)\.html(?=\?|$)/,
               (_, page) => page === 'index' ? '/' : '/' + page);
             next();
           }

@@ -20,8 +20,19 @@ Open [Linear regression](https://migarci2.github.io/leporo/app.html?course=linea
 - [Courses](https://migarci2.github.io/leporo/app.html?courses) lets you open any lesson, import a course or assemble a new one from the units in the catalog. Clone a course to edit it. Archive a course to take it out of your plan and restore it later with your work intact.
 - [Reviews](https://migarci2.github.io/leporo/app.html?reviews) shows independent checks and upcoming reviews. A missed check puts the solution first and prompts a retry in a day. A correct answer doubles the interval, starting at two days and stopping at thirty.
 - [Plan](https://migarci2.github.io/leporo/app.html?plan) sets course priorities and a goal for each weekday. The default is 24 steps. A lesson takes 12 steps, including three worked examples and six practice questions. Each check or review takes one more. Set a day to zero to leave new lessons off the list while keeping due reviews and checks.
+- [Graph](https://migarci2.github.io/leporo/app.html?graph) connects saved articles to concepts and active lessons. Follow a prerequisite, open a lesson and return to the same concept. Saving an article leaves your lesson progress untouched.
 
-The [walkthrough](https://migarci2.github.io/leporo/#method) illustrates a longer-term goal. Follow the hare from a sample week through a graph of 1,316 concepts across 18 subjects. Try changing Tuesday’s result and print Wednesday again. This example leaves your library untouched. Graph-based placement, automatic connections between subjects, multi-lesson exams and Gemini integration remain future work.
+The [walkthrough](https://migarci2.github.io/leporo/#method) illustrates a longer-term goal. Follow the hare from a sample week through a graph of 1,316 concepts across 18 subjects. Try changing Tuesday’s result and print Wednesday again. This example leaves your library untouched. Graph-based placement, automatic connections between subjects and multi-lesson exams remain future work.
+
+## Read the web
+
+1. [Download the Chrome extension](https://migarci2.github.io/leporo/site/leporo-chrome.zip) and unzip it into a folder you can keep. In `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
+2. Open [How far is the trail?](https://migarci2.github.io/leporo/web.html), move the hare and click Leporo in the Chrome toolbar. **Send to** defaults to your local reader on port 4317. You can also choose the public web app or your own HTTPS installation.
+3. Choose **Review in Leporo** and check the two concepts. **Save to graph** connects them to the projection lesson. To move a reading between installations, use **Download** and **Graph → Import reading**.
+
+On other pages, select a passage or let the extension find the article. Review the text and keep a passage, use your own agent, or extract ideas with Gemini. [Read about extraction and privacy](docs/web.md#read-a-page-without-a-leporo-block).
+
+Publish a blog? [Copy the example HTML](https://migarci2.github.io/leporo/web.html#publish) and edit the titles, summaries and prerequisites. One inline block works on a static page.
 
 ## Run locally
 
@@ -79,6 +90,8 @@ npm test
 ```
 
 Use the development URL printed by Astro. The build refreshes the distributable files at the root and creates a static copy in `dist/`. The check verifies types and compares a fresh build against the checked-in outputs. Run `python3 -m unittest discover -s tests` for the CLI and content tests alone.
+
+For extension development, load `dist/chrome` after building. Run `CHROME=/path/to/chrome npm run test:extension` with a recent Chrome for Testing (tested with 159). The test uses a disposable browser profile, local fixtures and a simulated Gemini response.
 
 ## Licences
 

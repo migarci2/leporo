@@ -280,7 +280,10 @@ document.title=title+' · Leporo';
 byId('paused-title').textContent=title;
 if(selected!==null){
  const link=document.querySelector('#pause a'),back=params.get('return');
- if(course&&(back==='today'||back==='reviews')){
+ if(course&&!copy&&available&&back==='graph'){
+  link.href='app.html?graph&concept='+slug;
+  link.lastChild.textContent=' Back to graph';
+ }else if(course&&(back==='today'||back==='reviews')){
   link.href=back==='today'?'app.html':'app.html?reviews';
   link.lastChild.textContent=back==='today'?' Back to Today':' Back to reviews';
  }else if(course){

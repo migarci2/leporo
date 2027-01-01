@@ -102,7 +102,7 @@ img, svg, .links > span { pointer-events: none; user-select: none }
   transition: color 150ms ease-out, transform 150ms ease-out;
 }
 .intro-screen .navigation { position: absolute; inset: 0 0 auto }
-footer { color: var(--lp-muted); padding-bottom: max(2rem, env(safe-area-inset-bottom)) }
+footer { color: var(--lp-muted); flex-wrap: wrap; row-gap: 0; padding-bottom: max(2rem, env(safe-area-inset-bottom)) }
 .lede {
   margin: 1rem auto 0;
   max-width: 29rem;

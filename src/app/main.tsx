@@ -9,6 +9,7 @@ import { CourseEditor } from './CourseEditor';
 import { WeekPlan } from './WeekPlan';
 import { ImportCourse } from './ImportCourse';
 import { Proposals } from './Proposals';
+import { Graph } from './Graph';
 
 const params = new URLSearchParams(location.search);
 const app = document.getElementById('app')!;
@@ -58,7 +59,11 @@ function App() {
 
   let selected: Course | undefined;
   let tab: Tab = 'courses', title = 'Courses', content;
-  if (params.has('changes')) {
+  if (params.has('graph')) {
+    tab = 'graph';
+    title = 'Graph';
+    content = <Graph courses={active} initial={params.get('concept')} />;
+  } else if (params.has('changes')) {
     title = 'Pull requests';
     content = <Proposals params={params} />;
   } else if (params.has('repo') || params.has('add')) {
